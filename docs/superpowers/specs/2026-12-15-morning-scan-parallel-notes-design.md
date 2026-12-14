@@ -208,3 +208,29 @@
 - PR 제목/본문 문구.
 - 다이제스트 스킬의 폴더 기본값: 모닝루틴 제목이면 `morning-routine`, 그 밖에는 `invest`.
 - 패널 버튼을 직전 업로드 줄에도 다는 것 (터미널 목록과 대칭).
+
+## 9. 실측 결과 (2026-12-15)
+
+`origin/main` 에서 판 worktree(`ms-spike-1`)를 cwd 로 `claude -p` 를 돌려 잰 값이다. 원본 이벤트는 `.superpowers/sdd/2026-12-15-morning-scan-parallel-notes/spike*.jsonl`. (worktree 는 origin/main 기준이라 `commit-note.sh` 가 옛 버전이었다 — 푸시를 막으려고 feature 브랜치의 `ms-*` 분기 버전을 덮어씌워 돌렸다.)
+
+- ① **PostToolUse 훅은 돈다.** Write 한 번에 worktree 에서 `invest: 000000_spike.html` 커밋이 생겼다. `ms-*` 분기로 푸시·PR 은 없었고 `git ls-remote origin ms-spike-1` 은 비었다.
+- ② **`skill-worktree.sh` 는 안 돈다.** 출력 어디에도 "main 워크트리" 지시가 없고, Skill 툴로 `youtube-study-note` 를 부르면 그대로 로드된다 (배선이 gitignore 된 `settings.local.json` 이라 worktree 에 없다).
+- ③ **Bash 패턴.** `Bash(.venv/bin/python scripts/transcript.py:*)` 는 상대경로 명령만 허용한다. `--permission-mode dontAsk` 에서 절대경로 명령은 `Permission to use Bash has been denied ...` 로 거부되고 result 의 `permission_denials` 에 남는다. 절대경로를 허용하려면 **패턴 자체를 절대경로로** 따로 적는다: `Bash(/Users/ymac/IdeaProjects/ai-projects/rich-to-be/.venv/bin/python scripts/transcript.py:*)` — 실측에서 통과했다. 주의: 사용자 설정이 `auto` 모드면 허용 목록 밖 명령도 분류기가 통과시키므로(첫 실행에서 절대경로가 그냥 돌았다) **워커는 `--permission-mode dontAsk` 를 명시**해야 목록이 실제 제한이 된다.
+- ④ **`--model` 은 init 의 `model` 에 반영된다** (`claude-sonnet-5-5`, `claude-opus-5-5`). `--effort` 는 오류 없이 받아들여지지만 init 에 값으로 찍히지는 않는다(`per_turn_effort_active: true` 만).
+- ⑤ **툴 호출 이벤트.** 한 줄이 JSON 하나. 호출: `type=="assistant"` → `message.content[]` 중 `type=="tool_use"` → `name`(`Write`/`Bash`/`Skill`/`Read`), `input.file_path`(Write), `input.command`(Bash), `input.skill`(Skill). 결과: `type=="user"` → `message.content[].type=="tool_result"`(`is_error`). 끝: `type=="result"` → `subtype`, `is_error`, `num_turns`, `duration_ms`, `total_cost_usd`, `permission_denials[]`. 그 밖에 `system`(`init`·`hook_started`·`hook_response`·`thinking_tokens`·`commands_changed`)과 `rate_limit_event` 가 섞여 나오므로 무시한다. Skill 호출은 `{"skill": "youtube-study-note"}` 로 오고 에러 없이 끝났다.
+- ⑥ **사용자 SessionStart 훅이 끼어든다.** 기본 설정에서 `hook_response` 로 약 10KB(agent-skills) + 3.6KB(superpowers) 가 컨텍스트에 주입됐다. `--setting-sources project` 를 주면 둘 다 사라지고(SessionStart 응답 4건 → 2건, 빈 값) 프로젝트 `PostToolUse` 훅은 그대로 돌아 커밋이 만들어졌다. **워커에 `--setting-sources project` 를 쓴다.**
+
+**확정 `ALLOWED_TOOLS`** (각각 `--allowedTools` 의 별도 인자):
+
+```
+Skill  Read  Write  Edit  Glob  Grep
+Bash(.venv/bin/python scripts/transcript.py:*)
+Bash(/Users/ymac/IdeaProjects/ai-projects/rich-to-be/.venv/bin/python scripts/transcript.py:*)
+Bash(git status:*)  Bash(git log:*)  Bash(git diff:*)
+```
+
+(`Glob`·`Grep`·`git *` 항목은 이번에 호출해 보지 않았다 — 문법은 위 Bash 패턴과 같다.)
+
+**확정 실행 인자**: `claude -p "<프롬프트>" --model <sonnet|opus> --effort <medium|high> --setting-sources project --permission-mode dontAsk --output-format stream-json --verbose --allowedTools <위 항목들>`, cwd 는 워커 worktree, stdin 은 `/dev/null`. `--verbose` 는 모든 실측에서 붙여 돌렸다(빼는 경우는 안 재봤다).
+
+**`stage_from_event` 가 볼 경로**: `ev["type"]=="assistant"` → `ev["message"]["content"]` 순회 → `c["type"]=="tool_use"` → `c["name"]` 과 `c["input"].get("file_path"|"command"|"skill")`. 종료·실패 판정은 `ev["type"]=="result"` 의 `is_error` · `subtype` · `permission_denials`. 소요 시간은 sonnet 노트 한 줄 작업이 약 19초, 비용 약 $0.22 (SessionStart 주입 포함).
