@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엔비디아 보증이 흔들리자 AI 약한 고리의 돈줄이 막혔다 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.step p { margin: 0 0 6px; }
+.step p:last-child { margin-bottom: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0 10px; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: var(--wash); font-weight: 600; font-size: 12.5px; }
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+  a { text-decoration: underline; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · AI 인프라와 자금 조달</div>
+    <h1>엔비디아가 보증을 조이자 공사가 멈췄다 — AI 약한 고리의 돈줄 문제</h1>
+    <div class="meta">소수몽키 · 2026.12.14 · 23분 51초 · <a href="https://www.youtube.com/watch?v=j20BI5jMd7I">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    데이터센터 공사가 멈춘 이유는 수요가 아니라 돈이다. 엔비디아가 보증 조건을 강화하고 상장과 대출까지 막히면서 네오 클라우드·소프트뱅크·오라클 같은 약한 고리가 흔들리고 있다. 다만 빅테크까지 걱정할 일은 아니며, 네오 클라우드가 무너지면 그 컴퓨팅은 현금 많은 빅테크가 헐값에 가져간다. 긴축과 AI 불확실성 중 하나라도 풀리기 전까지는 지루한 장이 이어질 수 있다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 두 개의 악재 축, 그리고 하나도 안 풀린 상태</h2>
+    <p class="sub">영상의 출발점 — "속 시원한 불확실 해소가 안 되고 있는 장" <time>0:00–0:57</time></p>
+    <div class="split">
+      <div class="card">
+        <h4>축 1 — 긴축 우려</h4>
+        <p>물가가 안정되지 않아 다음 물가 발표와 다음 FOMC까지 끌고 가야 하는 이슈로 남았다. 유럽과 영국도 금리 인상 쪽으로 치우칠 것 같다고 본다.</p>
+      </div>
+      <div class="card">
+        <h4>축 2 — AI 불확실성</h4>
+        <p>젠슨 황은 CEO로 복귀했지만 아직 청문에 불려 다닌다. 엔비디아의 보증이 흔들리면서 데이터센터 자금 조달 문제로 번졌다.</p>
+      </div>
+    </div>
+    <p>그나마 조그만 호재는 기름값이 내려간 것 정도다. S&P 500과 나스닥은 "태초마을", 즉 올해 수익률이 거의 제자리로 돌아가고 있고 반도체도 내려오고 있다. 화자의 표현으로는 "참 노잼인 상황". 영상의 절반 이상은 축 2, 그중에서도 <b>돈줄이 어디서 어떻게 막혔는가</b>에 쓰인다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>네오 클라우드 <em>neo cloud</em></h4>
+      <p>데이터센터를 지어 컴퓨팅을 파는 회사들. 영상에는 코어위브, 네비우스, 엔스케일이 나온다.</p>
+      <p class="aside"><b>포인트</b> — 화자 말로 "데이터 센터 원툴". 다른 캐시카우가 없이 데이터센터 하나로만 먹고살아야 하고, 빅테크보다 훨씬 고금리에 돈을 빌려야 한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>엔비디아의 보증·약정</h4>
+      <p>엔비디아가 데이터센터 회사에 돈을 빌려주거나 보증을 서 주는 것. 그래야 은행에서 대출도 나온다.</p>
+      <p class="aside"><b>쉽게</b> — 은행은 데이터센터 회사가 아니라 뒤에 선 엔비디아를 믿고 빌려줬다. 그래서 보증이 흔들리면 은행도 "엔비디아 뭘 믿고 대출해 주냐"로 돌아선다.</p>
+    </div>
+
+    <div class="term">
+      <h4>브릿지 대출 <em>bridge loan</em></h4>
+      <p>한 언론이 엔스케일의 파산을 막으려면 필요할 수 있다고 추측한 고금리, 초고금리 대출.</p>
+      <p class="aside"><b>쉽게</b> — 화자는 "사채 이런 거 써 가지고 하는 거죠, 쉽게 말해서"라고 푼다.</p>
+    </div>
+
+    <div class="term">
+      <h4>나스닥 100 편출과 패시브 자금</h4>
+      <p>주가가 많이 빠져 지수 구성 종목에서 빠지는 것. 코어위브가 편출됐다.</p>
+      <p class="aside"><b>포인트</b> — 지수에서 빠지면 패시브 자금이라 불리는 기관 자금도 빠져나간다. 주가 하락이 편출을 부르고 편출이 자금 이탈을 부르는 겹악재.</p>
+    </div>
+
+    <div class="term">
+      <h4>신용 위험 · 신용 부도 리스크 지표</h4>
+      <p>어디선가 뭔가 터질 수 있다는 우려를 반영하는 선행 지표. 소프트뱅크의 신용 위험은 17년 내 최고라는 기사가 나왔고, 오라클도 계속 오르고 있다.</p>
+      <p class="aside"><b>읽는 법</b> — "진짜 부도가 난다는 얘기는 아니고 그만큼 리스크가 커지고 있다"로 읽는다. 화자는 이 지표가 고점을 뚫어 "빨간색 경고등"을 켰다.</p>
+    </div>
+
+    <div class="term">
+      <h4>약한 고리</h4>
+      <p>AI 투자 생태계에서 빚이 많거나 현금 버는 구조가 약해 먼저 흔들리는 기업들. 네오 클라우드, 소프트뱅크, 그리고 빅테크 중 부채가 많은 오라클이 여기 놓인다.</p>
+      <p class="aside"><b>비유</b> — 소프트뱅크는 사람으로 치면 빚내서 투자를 해 놨는데 갑자기 투자해 놓은 주식이나 부동산 가격이 떨어지면서 난리 나는 상황.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">"공사가 멈췄다"에서 "그래서 무엇을 모을 것인가"까지 8단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>공사 중단이 현실이 됐다 <time>1:00–1:34</time></h4>
+        <p>화자가 꼽은 이번 주 가장 큰 이슈. 여태까지는 "지연될 수 있다", "규제 때문에 좀 밀릴 수 있다"였는데, 이제 데이터센터 공사가 공식적으로 중단됐다. 내년 초 자금이 조달될 때까지 돈을 못 구해 멈춘 상태다. 수요가 넘친다는데 왜 멈추나? 이 질문이 다음 단계로 이어진다.</p>
+        <blockquote>"돈을 못 구해서 공사가 멈춘 상태가 드디어 기사화 되기 시작했습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>첫 번째 이유 — 엔비디아가 보증을 조였다 <time>1:34–2:33</time></h4>
+        <p>엔비디아가 이번 주 분기 보고서에서 네오 클라우드에 돈을 빌려주거나 보증을 서 주는 약정 조건을 강화한다고 밝혔다. 그동안 막무가내로 빌려줬다면 이제는 최소한의 건설 자금을 스스로 마련해야 보증을 서 준다는 것. 일부 계약은 축소되거나 없어질 수 있다는 말까지 들어갔다. 엔비디아만 믿고 커졌던 AI 인프라 생태계에는 충격적인 문장이다.</p>
+        <blockquote>"엔비디아만 믿고 AI 인프라 생태계가 좀 더 커졌던 게 있는데 없어질 수 있다니까 이제 시장이 깜짝 놀란 거죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>두 번째 이유 — 상장도 막혔다, 엔스케일의 경우 <time>2:33–4:48</time></h4>
+        <p>보증이 없어도 증시 분위기가 좋으면 상장(IPO)으로 돈을 끌어올 수 있었다. 그런데 엔비디아가 밀어주는 대표 데이터센터 회사 엔스케일은 장이 나빠지자 상장을 연기했고, 첫 건물 지을 돈도 마련하지 못했다. 마이크로소프트와 앤트로픽이 고객사인데, 내년까지 건설이 안 되면 계약을 해지할 수 있다는 조건도 있다. 초고금리 브릿지 대출이나 사 놓은 땅 일부 매각이 필요한 것 아니냐는 추측성 보도까지 나왔다. 젠슨 황이 건재할 때 월가와 보험사까지 끼고 키운 판이 그가 흔들리자 함께 흔들린다는 것이 화자의 해석이다.</p>
+        <blockquote>"상장도 안 돼, 갑자기 엔비디아가 보증도 안 서 줘, 은행들이 그러니까 갑자기 대출도 안 해 줘, 이렇게 하니까 난리가 난 거죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>같은 문제가 다른 약한 고리에도 있다 <time>4:50–8:08</time></h4>
+        <p>엔스케일 하나의 사고가 아니다. 빚으로 판을 키운 곳마다 상장 연기, 자산 매각, 신용 위험 상승이 겹친다.</p>
+        <table>
+          <tr><th>기업</th><th>화자가 짚은 상황</th></tr>
+          <tr><td>엔스케일</td><td>상장 연기, 첫 건물 자금 미확보, 고객 계약 해지 조건</td></tr>
+          <tr><td>코어위브</td><td>엔비디아가 가장 밀어주는 회사인데 저점 하향, 나스닥 100 편출</td></tr>
+          <tr><td>네비우스</td><td>대장주로 불리지만 계속 하락, 고점 대비 70%</td></tr>
+          <tr><td>소프트뱅크</td><td>오픈AI에 올인하며 빚과 담보 대출 확대. 자회사 SB 에너지 상장 두 번 연기, 오픈AI 상장도 밀림. 신용 위험 17년 내 최고, 보유 지분 헐값 매각 보도</td></tr>
+          <tr><td>오라클</td><td>빅테크 중 부채가 많은 약한 고리. 고점 대비 70% 가까이 하락</td></tr>
+        </table>
+        <p>손정의 회장이 10월 대구를 비공개 방문해 조상 묘소를 참배했다는 보도를 떠올리며, 화자는 개인적인 의견이라는 단서를 달고 그만큼 절박한 것 아니냐고 말한다. 다만 "망한다 이런 게 아니라" 우려가 커지고 있다는 뜻이라고 선을 긋는다.</p>
+        <blockquote>"지금 다른 빅테크나 이런 기업들을 걱정할 건 아닌데 약한 고리가 좀 증시를 잡고 약간 불안하게 만드는 요인이 될 수 있다 정도로 보시면 될 것 같아요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>머스크의 경고, 그리고 4년 전 전기차의 기억 <time>8:08–10:05</time></h4>
+        <p>여기에 일론 머스크가 찬물을 끼얹었다. 광고로 "나이아가라 폭포 수준의 현금"을 버는 메타조차 부채 조달에 어려움을 겪는데, 더 비싼 금리로 빌리고 다른 수입도 없는 네오 클라우드에는 희망이 거의 없다는 것. 두 달 전에는 200개가 넘는 네오 클라우드가 파산하거나 통합될 것이라고 했다. 화자가 섬뜩했던 이유는 전례다. 약 4년 전 전기차 붐 때도 수백 개 회사가 있었고, 머스크는 많은 회사가 파산할 것이라며 리비안과 루시드를 콕 집었다. 실제 파산한 회사도 많았고, 살아남은 두 회사도 주가는 폭락하다시피 했다.</p>
+        <blockquote>"예언은 시점은 좀 다를 수 있어도 내용이 틀린 건 많이 없어 가지고"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>무너지면 누가 가져가나 — 빅테크의 줍줍 <time>10:05–12:45</time></h4>
+        <p>그러면 핵심 질문은 "누가 가져가느냐"로 바뀐다. 가트너도 네오 클라우드가 헐값에 매각되거나 파산할 것이라는 보고서를 냈고, 예측 시장에서는 2028년 전까지 누가 파산할지를 두고 베팅이 시작됐다. 머스크는 AI 부채 위기가 이미 왔다고까지 했다. 컴퓨팅이 부족한 메타·마이크로소프트·아마존·알파벳·스페이스X에는 헐값 매물이 된다. 벤처 투자자 차마스도 머스크에 전적으로 동의하며 구글과 엔비디아 같은 기업이 컴퓨팅을 싹쓸이할 것이고, 지금은 현금이 많은 기업을 봐야 한다고 했다. 화자는 머스크의 경고에 자금을 미리 조달해 둔 스페이스X의 "강 건너 불구경" 같은 선 긋기가 섞여 있다고 읽는다.</p>
+        <blockquote>"빅테크가 다 가져갈 것이다. 줍줍할 것이다. 이게 참 무서운 얘기인데"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>그런데 빅테크 주가도 지금은 갇혀 있다 <time>12:48–18:47</time></h4>
+        <p>길게는 승자여도 당장 추세는 없다. 엔비디아는 거의 반토막 라인, 알파벳은 AI가 광고를 줄일 수 있다는 보고서에, 마이크로소프트는 오픈AI 매출 둔화 우려에 눌렸고, 테슬라는 합병 기대가 실망으로 바뀌며 15% 급락하기도 했다. 메타만 AI 에이전트 뮤즈의 한국·유럽 출시로 좀 꿈틀했다. 1월 민주당 주도의 새 의회가 규제를 쏟아낼 것이라는 정치 불확실성도 얹힌다.</p>
+        <p>반대편의 완충재는 유가다. 러우 휴전과 중동 구도 변화 기대로 유가가 내렸고, 유가 → 물가 → 긴축 우려 완화로 이어지면 하락을 방어할 수 있다. 덕분에 에어비앤비와 라이브 네이션 같은 소비주가 들썩였고, 마이클 버리는 부킹 홀딩스를 저평가라며 베팅했다. 다만 휴전은 말만 나온 지 1년째라 "양치기 소년"처럼 된 느낌이라고 한다.</p>
+        <blockquote>"추세가 없는 이러지도 저러지도 못하는 그런 불확실성에 갇혀 있는 거 같습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">8</div>
+      <div class="body">
+        <h4>그래서 화자의 대응 — 약한 고리는 관망, 지수는 자동 적립 <time>18:47–22:18</time></h4>
+        <p>AI 인프라주는 고점 대비 샌디스크 70%, 인텔 60%, 네비우스 70%, 블룸에너지 50%, 델 50% 빠졌다. 싸긴 싸지만 상승으로 돌아서기까지 시간이 필요해 내년 상반기까지는 봐야 한다는 판단이다. 지수는 앞으로 한두 달 지루한 박스권을 거친 뒤 올라가는 과거 나스닥 시나리오를 떠올린다. 빅테크는 많이 빠지면 사 모아도 된다는 입장이고, 자신도 장기 적립식 계좌와 자녀 계좌에서 지수 자동 적립을 늘린 뒤 수익률을 보지 않는다. 마이크론 실적에 대해서는 불확실성에 베팅하고 싶지 않다고 한다.</p>
+        <blockquote>"그래서 싸긴 싼데 좀 재미없을 것 같다."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">영상 밖에서도 통하는 원칙</p>
+
+    <div class="insight">
+      <h4>① 수요가 넘쳐도 회사는 돈이 떨어지면 멈춘다</h4>
+      <p>성장 산업을 볼 때 "팔릴까"와 "지을 돈이 있나"는 다른 질문이다. 주문이 쌓인 회사도 완공 전에 자금이 끊기면 계약 자체가 해지 사유가 된다. 수요 전망만큼 다음 자금 조달 시점을 확인해야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 돈줄이 여러 개여도 뿌리가 하나면 동시에 마른다</h4>
+      <p>보증, 대출, 상장은 서로 다른 통로처럼 보이지만 모두 같은 신뢰 위에 서 있었다. 한 사람이나 한 회사에 대한 믿음이 흔들리면 통로는 차례가 아니라 한꺼번에 닫힌다. 분산돼 있는지는 통로의 개수가 아니라 공통된 전제가 있는지로 따진다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 산업의 승리와 개별 기업의 생존은 별개다</h4>
+      <p>붐이 진짜여도 그 안의 수백 개 회사가 다 살아남지는 않는다. 방향을 맞히는 것과 살아남을 회사를 고르는 것은 다른 문제이고, 후자의 첫 기준은 본업 밖에서도 들어오는 현금이 있느냐다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 위기는 자산을 없애기보다 주인을 바꾼다</h4>
+      <p>빚으로 지은 설비는 회사가 무너져도 남고, 현금을 쥔 쪽이 헐값에 넘겨받는다. 하락장에서는 "누가 망하나"와 함께 "누가 살 수 있는 상태인가"를 물어야 다음 구도가 보인다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 싸다는 것과 오를 때가 됐다는 것은 다르다</h4>
+      <p>낙폭은 가격 정보일 뿐 전환 시점을 알려 주지 않는다. 해소 조건이 정해지지 않은 자산은 관망하고, 믿는 자산은 시점 판단이 필요 없는 자동 적립으로 사는 식으로 자산마다 방식을 나누면 지루한 장을 버티기 쉽다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>이번 주 실적 — 마이크론과 오라클</b> — 마이크론은 많이 빠진 메모리주의 단기 반등 시도 여부, 오라클은 부채 많은 약한 고리로 주목받는 기업의 상태.</li>
+      <li><b>엔스케일의 자금 조달</b> — 내년 초까지 돈을 구해 공사를 재개하는지, 브릿지 대출이나 땅 매각으로 가는지, 고객사의 계약 해지 조건이 발동되는지.</li>
+      <li><b>엔비디아의 약정 강화</b> — 실제로 축소되거나 없어지는 계약이 나오는지. 정치권의 엔비디아 압박이 수개월 이어질 수 있다.</li>
+      <li><b>상장 창구</b> — 오픈AI가 상장을 앞당긴다는 이야기가 현실이 되는지, 두 번 미뤄진 SB 에너지 상장이 다시 잡히는지.</li>
+      <li><b>신용 위험 지표</b> — 소프트뱅크와 오라클의 상승세가 꺾이는지. 화자의 "빨간색 경고등"이 꺼지는 조건이다.</li>
+      <li><b>1월 새 의회</b> — 민주당 주도의 규제가 쏟아지는지, 아니면 불확실성 선반영으로 오히려 증시가 오르는지. 화자는 두 가능성을 다 열어 둔다.</li>
+      <li><b>유가와 다음 물가 발표·FOMC</b> — 유가 하락이 물가 안정과 긴축 우려 해소로 이어지는지. 연말 연초 휴전 논의의 실제 진전 여부.</li>
+      <li><b>유럽·영국 금리 결정</b> — 인상 쪽으로 치우치면 긴축 우려가 계속된다.</li>
+    </ul>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리 (미측정 기본값 2.2초 보정). 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다. AI 서비스 구독자 투표, 영화 개봉 이야기, 영상 말미의 유료 특강 안내는 제외했습니다.</footer>
+</div>
+</body>
+</html>
