@@ -5,7 +5,7 @@
     .venv/bin/python .claude/skills/morning-scan/scripts/batch.py --selftest
 
 - runner 가 `finish(state, today)` 로 부른다 (git·gh·notify 는 functools.partial 로 주입). state 는 읽기만 한다.
-- 워커가 노트를 추가(A)만 했는지 확인 → PR 브랜치 `ms-{today}-pr{n}` worktree 에 번호 순 cherry-pick
+- 워커가 노트를 추가(A)만 했는지 확인 → PR 브랜치 `ms-{today}-pr{n}` worktree 에 번호 순으로 최종본을 놓는다(워커당 커밋 1개)
   → push · `gh pr create` → 포함된 워커 worktree·브랜치 정리 → macOS 알림 1회.
 - 같은 묶음 안 add/add 파일명 충돌은 뒤 건을 `<stem>-2.html` (이미 있으면 -3 …) 로 이름만 바꿔 넣는다.
 """
@@ -32,7 +32,7 @@ NO_QUOTE = ["-c", "core.quotepath=off"]  # 한글 파일명이 "\355…" 로 인
 def added_only(name_status: str) -> tuple[bool, list[str]]:
     """`git diff --name-status` 출력 → (전부 추가인가, 목록). True 면 추가된 노트, False 면 추가가 아닌 경로."""
     added, bad = [], []
-    for line in name_status.splitlines():
+    for line in name_status.splitlines():  # 경로에 공백이 있어도 줄 단위로
         parts = line.split("\t")
         if len(parts) < 2:
             continue
@@ -98,23 +98,27 @@ def _free_name(path: str, wt: Path) -> str:
     return f"{stem}-{n}.{ext}"
 
 
-def _pick(sha: str, wt: Path, git) -> bool:
-    """sha 하나를 PR worktree 에 cherry-pick. add/add 충돌이면 뒤 건을 -N 이름으로 바꿔 커밋한다."""
-    if git(["cherry-pick", sha], wt).returncode == 0:
-        return True
-    git(["cherry-pick", "--abort"], wt)
-    git(["cherry-pick", "--no-commit", sha], wt)
-    status = git(["status", "--porcelain", "-z"], wt).stdout.split("\0")
-    unmerged = [(e[:2], e[3:]) for e in status if len(e) > 3 and ("U" in e[:2] or e[:2] in ("AA", "DD"))]
-    if not unmerged or any(code != "AA" for code, _ in unmerged):
-        return False
-    for _, path in unmerged:
-        new = _free_name(path, wt)
-        steps = (["checkout", "--theirs", "--", path], ["add", "--", path], ["mv", path, new],
-                 ["checkout", "HEAD", "--", path])
-        if any(git(a, wt).returncode != 0 for a in steps):
-            return False
-    return git(["commit", "-q", "--no-verify", "-C", sha], wt).returncode == 0
+def _place(branch: str, notes: list[str], wt: Path, git) -> tuple[list[str] | None, str]:
+    """워커가 추가한 노트를 최종본 그대로 PR worktree 에 놓고 커밋 1개로 만든다. 반환 (놓인 경로, 실패 사유).
+
+    커밋을 다시 재생(cherry-pick)하지 않는다 — commit-note.sh 는 Write·Edit 마다 커밋하므로, 이름을 바꾼 뒤의
+    Edit 커밋이 원래 경로(=먼저 들어간 다른 워커의 노트)에 적용된다. added_only 가 "추가만"을 보장하니
+    브랜치 끝의 blob 을 그대로 가져오면 된다. index 로 옮기므로 바이트가 그대로다(텍스트 디코딩 없음).
+    """
+    placed = []
+    for path in notes:
+        ls = git([*NO_QUOTE, "ls-tree", branch, "--", path], wt)
+        meta = ls.stdout.split("\t", 1)[0].split()
+        if ls.returncode != 0 or len(meta) != 3 or meta[1] != "blob":
+            return None, f"노트 읽기 실패: {path}"
+        dest = _free_name(path, wt) if (wt / path).exists() else path
+        for args in (["update-index", "--add", "--cacheinfo", f"{meta[0]},{meta[2]},{dest}"], ["checkout", "--", dest]):
+            cp = git(args, wt)
+            if cp.returncode != 0:
+                return None, f"노트 복사 실패: {_err(cp)}"
+        placed.append(dest)
+    cp = git(["commit", "-q", "--no-verify", "-C", branch], wt)
+    return (placed, "") if cp.returncode == 0 else (None, f"커밋 실패: {_err(cp)}")
 
 
 def _err(cp: subprocess.CompletedProcess) -> str:
@@ -144,7 +148,7 @@ def finish(state: dict, today: str, *, git, gh, notify, root: Path = ROOT) -> di
         elif not notes:
             skipped.append([j["branch"], "노트 없음"])
         else:
-            candidates.append(j)
+            candidates.append((j, notes))
 
     included: list[dict] = []
     pr_wt = None
@@ -157,18 +161,16 @@ def finish(state: dict, today: str, *, git, gh, notify, root: Path = ROOT) -> di
             pr_wt = None
         else:
             res["pr_branch"] = pr_branch
-            for j in candidates:
+            for j, notes in candidates:  # 번호 순 — 먼저 들어간 건이 원래 이름, 뒤 건이 -2 …
                 head = git(["rev-parse", "HEAD"], pr_wt).stdout.strip()
-                shas = git(["rev-list", "--reverse", f"{head}..{j['branch']}"], pr_wt).stdout.split()
-                if shas and all(_pick(sha, pr_wt, git) for sha in shas):
-                    added = git([*NO_QUOTE, "diff", "--name-only", "--diff-filter=A", f"{head}..HEAD", "--", "notes"], pr_wt)
-                    included.append({**j, "notes": added.stdout.split()})
-                else:
-                    git(["cherry-pick", "--abort"], pr_wt)
+                placed, why = _place(j["branch"], notes, pr_wt, git)
+                if placed is None:
                     git(["reset", "-q", "--hard", head], pr_wt)
-                    skipped.append([j["branch"], "파일명 충돌"])
+                    skipped.append([j["branch"], why])
+                else:
+                    included.append({**j, "notes": placed})
             res["branches"] = [j["branch"] for j in included]
-            if not included:  # 전부 충돌로 빠지면 빈 PR 브랜치는 남길 이유가 없다
+            if not included:  # 전부 빠지면 빈 PR 브랜치는 남길 이유가 없다
                 git(["worktree", "remove", "--force", str(pr_wt)], root)
                 git(["branch", "-D", pr_branch], root)
                 res["pr_branch"] = pr_wt = None
@@ -283,8 +285,16 @@ def selftest():
         return (clone / WORKTREES / br).exists()
 
     # --- 성공: 1·2 가 같은 이름 추가(add/add), 3 은 기존 노트 수정, 4 는 이미 묶인 건
-    origin, clone = _fixture(tmp / "ok", {1: {mr: "one\n"}, 2: {mr: "two\n"}, 3: {old: "changed\n"},
+    # 2 는 추가 뒤 Edit 커밋이 하나 더 있다 (commit-note.sh 는 Write·Edit 마다 커밋). 1 은 CRLF 로 바이트 보존 확인.
+    tmpl = "".join(f"line{i}\n" for i in range(20))
+    one, two = "A-head\r\n" + tmpl, "B-head\n" + tmpl
+    origin, clone = _fixture(tmp / "ok", {1: {mr: one}, 2: {mr: two}, 3: {old: "changed\n"},
                                           4: {"notes/invest/261215_b.html": "b\n"}}, seed)
+    wt2 = clone / WORKTREES / "ms-261215-2"
+    (wt2 / mr).write_text(two.replace("line10\n", "line10 EDITED-BY-2\n"))
+    _sh(["commit", "-qam", "edit 2"], wt2)
+    blob1 = _sh(["rev-parse", f"ms-261215-1:{mr}"], clone).strip()
+    blob2 = _sh(["rev-parse", f"ms-261215-2:{mr}"], clone).strip()
     base = log_count(origin, "main")
     gh = _Recorder(subprocess.CompletedProcess([], 0, "Creating pull request\nhttps://github.com/o/r/pull/7\n", ""))
     gh_calls = []
@@ -298,18 +308,21 @@ def selftest():
     res = finish(st, "261215", git=git, gh=fake_gh, notify=notify, root=clone)
     pr = res.get("pr_branch") or "?"
     pr_files = files(origin, pr) if pr != "?" else []
-    one_is_first = pr != "?" and _sh(["show", f"{pr}:{mr}"], origin) == "one\n"
-    two_renamed = pr != "?" and _sh(["show", f"{pr}:notes/morning-routine/261214_한경-모닝루틴-2.html"], origin) == "two\n" \
-        if "notes/morning-routine/261214_한경-모닝루틴-2.html" in pr_files else False
+    mr2 = "notes/morning-routine/261214_한경-모닝루틴-2.html"
+    one_is_first = pr != "?" and _sh(["rev-parse", f"{pr}:{mr}"], origin).strip() == blob1
+    two_renamed = mr2 in pr_files and _sh(["rev-parse", f"{pr}:{mr2}"], origin).strip() == blob2
+    two_edited = mr2 in pr_files and "EDITED-BY-2" in _sh(["show", f"{pr}:{mr2}"], origin)
+    one_clean = pr != "?" and "EDITED" not in _sh(["show", f"{pr}:{mr}"], origin)
     subjects = _sh(["log", "--format=%s", f"main..{pr}"], origin).split("\n") if pr != "?" else []
     gh_args = gh_calls[0][0] if gh_calls else []
     body = gh_args[gh_args.index("--body") + 1] if "--body" in gh_args else ""
     ok_checks = [
         ("PR 브랜치 이름", pr == "ms-261215-pr1"),
         ("두 워커 → PR 브랜치에 커밋 2개", pr != "?" and log_count(origin, pr) == base + 2),
-        ("번호 순 cherry-pick", subjects[:2] == ["note 2", "note 1"]),
+        ("번호 순 · 워커당 커밋 1개 (-C 브랜치 끝)", subjects[:2] == ["edit 2", "note 1"]),
         ("add/add 충돌 → -2 로 이름 바꿔 포함", "notes/morning-routine/261214_한경-모닝루틴-2.html" in pr_files
          and one_is_first and two_renamed),
+        ("뒤 건의 Edit 커밋은 -2 에만 (바이트 그대로)", two_edited and one_clean and one_is_first),
         ("덮어쓴 워커는 skipped", ["ms-261215-3", "기존 노트를 덮어씀"] in res.get("skipped", [])),
         ("덮어쓴 노트는 PR 에 없음", pr != "?" and _sh(["show", f"{pr}:{old}"], origin) == "old\n"),
         ("이미 묶인 건은 제외", "notes/invest/261215_b.html" not in pr_files
