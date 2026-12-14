@@ -1,6 +1,6 @@
 # rich-to-be
 
-유튜브 영상을 **한 장짜리 HTML 문서**로 정리하는 Claude Code 스킬 두 개, 그리고 팔로우 채널의 새 업로드만 확인하는 `morning-scan`. 리포의 산출물은 `notes/<폴더>/{yyMMdd}_<slug>.html` 이다 (날짜는 노트를 만든 날, 영상 방송일이 아니다). **폴더는 모닝루틴 `notes/morning-routine/` · 투자 노트 `notes/invest/` · 부동산 `notes/real-estate/` · 개인 공부용 `notes/self-study/` 넷뿐이다.** 스터디 노트 스킬은 투자·부동산·개인 공부용 중 어디인지 사용자에게 한 번 묻는다.
+유튜브 영상을 **한 장짜리 HTML 문서**로 정리하는 Claude Code 스킬 두 개, 그리고 팔로우 채널의 새 업로드만 확인하는 `morning-scan`. 리포의 산출물은 `notes/<폴더>/{yyMMdd}_<slug>.html` 이다 (날짜는 영상 방송일 KST — 2026-12-15 이전 노트는 작성일 기준으로 남아 있다). **폴더는 모닝루틴 `notes/morning-routine/` · 투자 노트 `notes/invest/` · 부동산 `notes/real-estate/` · 개인 공부용 `notes/self-study/` 넷뿐이다.** 스터디 노트 스킬은 투자·부동산·개인 공부용 중 어디인지 사용자에게 한 번 묻는다.
 
 | 스킬 | 대상 | 만드는 것 |
 |---|---|---|
