@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCHD 배당성장 0.77%, 이제 갈아탈까 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.step p { margin: 0 0 6px; }
+.step p:last-child { margin-bottom: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 10px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--wash); font-weight: 600; font-size: 13px; }
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+  a { text-decoration: underline; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 배당 ETF와 금리</div>
+    <h1>SCHD 배당성장 0.77% 역대급 하락, 이제 갈아탈까?</h1>
+    <div class="meta">수페TV · 2026.12.12 · 15분 26초 · <a href="https://www.youtube.com/watch?v=t8WWIykwMCo">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    SCHD의 올해 배당 성장은 0.77%로 상장 이후 가장 작았지만, 주가는 20% 넘게 올랐고 PER은 10년 평균보다 11% 낮다. 고평가됐다고 줄일 이유는 없다. 그렇다고 손실 난 주식을 팔아 지금 SCHD로 갈아타는 것도 절대 안 된다 — 답은 옮겨 타기가 아니라 감당할 수 있는 범위의 적립식이다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, 핫도그 뒤집듯 바뀌는 증시</h2>
+    <p class="sub">영상의 출발점 — 시장은 얼어붙었는데 SCHD는 올랐고, 그런데 배당은 안 늘었다 <time>0:00–0:29</time></p>
+    <div class="split">
+      <div class="card">
+        <h4>얼어붙은 시장</h4>
+        <p>연준 의장의 금리 인상 발언에 내년 두 번 더 올릴 수 있다는 신호까지 나왔다. 나스닥 100은 다음 날 3.3% 하락, 그다음 날 1.3% 반등. 화자는 이를 "핫도그 뒤집듯이 바뀌는 증시"라고 부른다.</p>
+      </div>
+      <div class="card">
+        <h4>혼자 오른 SCHD, 멈춘 배당</h4>
+        <p>이 와중에 SCHD는 올해 20% 넘게 올랐다. 문제는 배당이다. 1년 동안 0.77%밖에 늘지 않았다. "SCHD의 배당 성장은 끝난 걸까요?"가 영상의 질문이다.</p>
+      </div>
+    </div>
+    <p>이번 주만 떼어 보면 SCHD도 4.4% 조정받았다. 3대 지수가 모두 내렸고 다우존스가 3.4%로 가장 크게 빠졌다. S&P 500은 3.1% 하락했지만 환율이 0.6% 올라, 가만히 들고 있던 계좌는 2.5% 하락한 셈이라고 화자는 설명한다. <time>0:34–2:48</time></p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>배당 성장률 <em>dividend growth rate</em></h4>
+      <p>배당금이 전년보다 얼마나 늘었는지를 나타내는 비율. SCHD의 상장 이후 평균은 10.35%인데 올해는 0.77%다.</p>
+      <p class="aside"><b>포인트</b> — 배당이 줄어든 것이 아니라 늘어나는 속도가 거의 멈춘 것이다. 화자의 표현으로는 "유지하는 것에 그쳤습니다."</p>
+    </div>
+
+    <div class="term">
+      <h4>배당률 <em>dividend yield</em></h4>
+      <p>주가 대비 배당금의 비율. 작년부터 보면 SCHD 배당률이 4%까지 오를 때는 주가가 눌려 있었고, 주가가 크게 오른 지금은 2.99%까지 내려왔다.</p>
+      <p class="aside"><b>읽는 법</b> — 배당률과 주가는 반대로 움직인다. 낮은 배당률은 '비싸졌다'는 신호처럼 보이지만, 화자는 이익이 함께 늘었는지를 PER로 한 번 더 확인한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>PER</h4>
+      <p>주가를 이익과 견줘 비싼지 싼지 보는 값. 화자는 현재 PER을 10년 평균값과 비교했고, SCHD는 11% 저렴하고 S&P 500은 10% 비싸다는 결과를 얻었다.</p>
+      <p class="aside"><b>읽는 법</b> — 주가가 올랐어도 이익이 더 늘었다면 PER은 평균보다 낮을 수 있다. "수익이 높아진 만큼 주가가 모두 반영된 게 아니죠."</p>
+    </div>
+
+    <div class="term">
+      <h4>리밸런싱 · 편입 · 편출 <em>rebalancing</em></h4>
+      <p>정해진 기준에 따라 지수에 담을 기업을 다시 고르는 일. 새로 담으면 편입, 빼면 편출이다. SCHD는 매년 3월에 진행한다.</p>
+      <p class="aside"><b>쉽게</b> — 투자자가 직접 갈아타지 않아도 "어차피 알아서 매년 SCHD가 자체적으로 리밸런싱합니다."</p>
+    </div>
+
+    <div class="term">
+      <h4>점도표 <em>dot plot</em></h4>
+      <p>앞으로의 금리 전망이 점으로 찍힌 표. 이번에 높게 찍히면서 추가 인상 전망에 힘이 실렸고, 1월과 3월에 0.25%씩 인상할 확률이 높아졌다.</p>
+    </div>
+
+    <div class="term">
+      <h4>네오클라우드 <em>neocloud</em></h4>
+      <p>빚을 내서 AI 데이터센터를 짓는 클라우드 기업들. 영상에서는 네비우스, 아이렌, 코어위브가 언급된다.</p>
+      <p class="aside"><b>포인트</b> — "빅테크는 자기 돈으로 짓지만 네오클라우드는 빚을 내야 되죠." 그래서 금리에 훨씬 민감하다.</p>
+    </div>
+
+    <div class="term">
+      <h4>락업 <em>lock-up</em></h4>
+      <p>아직 시장에 풀리지 않은 주식 물량을 묶어 둔 상태. 앤트로픽은 시총으로 보면 나스닥 100의 4.2%를 채워야 하지만 주식이 모두 노출되지 않아 우선 1.4%만 반영되고, 락업이 풀리면서 점진적으로 채워진다.</p>
+    </div>
+
+    <div class="term">
+      <h4>적립식과 목돈 투자</h4>
+      <p>매달 같은 금액을 넣는 방식과 한 번에 큰돈을 넣는 방식. 영상은 월 50만 원 적립과 3억 원 일시 투자를 비교한다.</p>
+      <p class="aside"><b>쉽게</b> — 목돈 쪽의 엔진은 배당 재투자다. 받은 배당금으로 SCHD를 다시 사고, 늘어난 주식이 다음 배당을 키우는 것을 "무한 반복"한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">"지금 갈아타지 마라"까지 가는 8단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>연준은 올리는데 채권 시장은 먼저 내려왔다 <time>3:43–5:18</time></h4>
+        <p>케빈 워시는 물가 안정이 우선이라며 2027년 2회 정도의 추가 인상을 시사했다. 그런데 월가 의견은 갈린다. 시티는 1월 인상 뒤 6·9·11월 세 번 내려 최종 3.75%, 골드만삭스는 3월 인상 뒤 11월 인하를 본다. 모건 스탠리만 더 강한 인상 쪽이다.</p>
+        <p>미국 10년물 금리는 4월 5.1%에서 4.89%로 내려왔다. 화자는 채권 시장이 하반기 인하를 먼저 읽은 것으로 본다.</p>
+        <blockquote>"연준은 기준 금리를 올렸는데 시장 금리는 오히려 내려온 거죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>먼저 올린 나라들이 먼저 돌아서고 있다 <time>5:18–6:01</time></h4>
+        <p>인하 기대를 뒷받침하는 두 번째 근거다. 호주는 3분기 성장률이 꺾이고 실업률이 4.9%까지 오르자 금리를 동결했고, 시장은 내년 인하에 베팅한다. 멕시코는 이미 인하했다. 미국보다 앞서 올린 국가들이 동결을 넘어 인하를 바라보니, 미국도 내년엔 그쪽으로 기울 가능성이 높아졌다는 논리다.</p>
+        <blockquote>"이제는 언제 내려야 되나 눈치 보기 시작했습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>하지만 그때까지 고금리는 성장주의 돈줄을 조인다 <time>6:01–7:45</time></h4>
+        <p>텍사스 데이터센터 18개 사업이 연기됐다는 뉴스가 나왔다. 화자가 전체 건수를 확인하니 362건 중 110건은 가동 중, 234건은 심사 통과, 탈락은 18건으로 5%였다. 뉴스만큼 심각하지는 않다.</p>
+        <p>진짜 문제는 자금이다. 영국 엔스케일이 자금 조달이 막혀 앤트로픽 데이터센터 공사를 멈췄고, 네오클라우드 ETF는 이틀 동안 13.9% 빠졌다. 엔비디아도 분기 보고서에서 네오클라우드의 자금난 위험을 인정했다.</p>
+        <blockquote>"AI 시대의 가장 비싼 원자재는 이제 GPU가 아니라 돈이 돼 버렸죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>그 사이 성장과 배당이 따로 놀기 시작했다 <time>9:44–10:16</time></h4>
+        <p>배당을 포함한 총 수익률을 연도별로 보면 과거 S&P 500과 SCHD는 함께 움직였다. 최근 들어 갈라졌고 올해는 반대로 간다. 작년과 올해를 견주면 수익률이 완전히 뒤집혔고, 나스닥 100과 SCHD 사이에서 특히 뚜렷하다. 올해는 SCHD가 S&P 500을 압도했다.</p>
+        <blockquote>"최근 들어 둘이 따로 놀죠. 올해는 둘이 반대로 가고 있습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>주가는 이겼는데 배당은 왜 0.77%인가 <time>8:56–9:46</time></h4>
+        <p>3월 리밸런싱에서 필수 소비재와 헬스케어 비중이 늘고 에너지와 산업재가 줄었다. 새로 들어온 기업들은 주가가 크게 올랐지만 배당 쪽 숫자는 대부분 좋지 못했다. 대표 격인 유나이티드헬스는 편입 뒤 주가가 25.6% 올랐는데, 원래 10% 넘게 늘던 배당이 올해는 5% 느는 데 그쳤다.</p>
+        <blockquote>"성장을 멈추지 않는 것에 감사해야 되는 걸까요?"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>그럼 많이 올랐으니 비싼가? — 아니다 <time>10:16–11:48</time></h4>
+        <p>배당률이 2.99%까지 내려왔으니 고평가로 보일 수 있다. 그러나 PER은 10년 평균보다 11% 낮다. 월마트를 비롯한 경기 방어주가 고평가됐다는 이야기와 달리 SCHD에 속한 기업들은 반대였다.</p>
+        <p>게다가 까다로운 편입 기준이 알아서 작동한다. 올해 빠진 월풀은 이후 주가가 60% 하락했다. 애브비처럼 빠지고 크게 오른 기업도 있지만, 화자는 이 필터링이 수익보다 리스크를 줄이는 장치라고 설명한다.</p>
+        <blockquote>"굳이 고평가됐다고 주식을 줄일 이유는 없는 거죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>꾸준히 가면 얼마가 되나 — 적립식과 목돈 <time>11:48–13:25</time></h4>
+        <p>들고 갈 이유가 있다면 다음 질문은 '얼마나 오래'다. 화자는 두 경우를 계산해 보인다.</p>
+        <table>
+          <tr><th>방식</th><th>목표 도달</th><th>3년 더 가면</th></tr>
+          <tr><td>월 50만 원 적립</td><td>26년 차 · 월 배당 200만 원 이상 · 총자산 약 10억 원</td><td>월 배당 321만 원 · 총자산 14억 원</td></tr>
+          <tr><td>목돈 3억 원</td><td>13년 차 · 월 배당 300만 원 · 총자산 13억 3천만 원</td><td>월 배당 400만 원 이상</td></tr>
+        </table>
+        <p>3억 원이면 6,616주로 시작한다. 3개월 뒤 배당금 208만 원으로 45주를 더 사 6,661주가 되고, 이 과정을 반복한다. 계산에 쓴 주가 상승률과 배당 성장률 가정은 자막에 나오지 않는다.</p>
+        <blockquote>"지금 30세라면 56세에 은퇴할 수 있는 거죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">8</div>
+      <div class="body">
+        <h4>그래도 지금 팔아서 갈아타면 안 된다 <time>13:25–14:36</time></h4>
+        <p>이 표를 보고 손실 난 주식을 팔아 SCHD를 사려는 사람에게 화자는 선을 긋는다. 2024년에 미국 주식을 팔아 한국 주식으로, 작년에 배당주를 팔아 성장주로, 올해 상반기에 소프트웨어를 팔아 반도체로 옮겼다면 "똥손"이고, 지금 SCHD로 옮기는 것도 같은 결론이 될 수 있다는 것이다.</p>
+        <p>나스닥 100은 연평균 수익률이 SCHD보다 5.4% 높지만 지금 같은 하락장을 견뎌야 한다. 화자 본인은 배당과 성장을 함께 들고 있고, 성장주 하락으로 비중이 5 대 5가 된 상태에서 배당금으로 성장주를 사고 있다.</p>
+        <blockquote>"고평가는 아니어도 저평가된 상태도 아닙니다."</blockquote>
+        <p class="aside"><b>포인트</b> — 화자는 앞에서 PER을 근거로 "여전히 저평가 구간"이라고 했다(11:05). 보유자에게는 줄일 이유가 없다는 근거로, 갈아타려는 사람에게는 서두를 만큼 싸지 않다는 경고로 말이 달라진다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">영상 밖에서도 통하는 원칙</p>
+
+    <div class="insight">
+      <h4>① 지표 하나가 나빠졌다면, 그 지표가 전부인지부터 묻는다</h4>
+      <p>배당 성장률만 보면 실패한 해이고, 총 수익률을 보면 압도한 해다. 같은 선별 기준의 성과가 어떤 해는 배당으로, 어떤 해는 주가로 나타난다. 하나의 숫자가 실망스러울 때는 성과가 사라진 것인지 다른 통로로 나온 것인지를 먼저 가른다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② '많이 올랐다'와 '비싸다'는 다른 말이다</h4>
+      <p>가격이 올랐다는 사실은 과거와의 비교이고, 비싸다는 판단은 이익과의 비교다. 오른 자산을 줄일지 고민된다면 상승률이 아니라 이익 대비 가격이 자기 평균에서 얼마나 벗어났는지를 본다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 보유할 이유와 지금 옮겨 탈 이유는 따로 따진다</h4>
+      <p>좋은 자산이라는 결론이 다른 것을 팔아서 사라는 결론으로 자동으로 이어지지는 않는다. 갈아타기는 파는 쪽과 사는 쪽의 시점을 둘 다 맞혀야 하고, 대개 방금 오른 것을 향해 방금 떨어진 것을 던지는 모양이 된다. 손실의 고통이 매매의 이유라면 멈추는 편이 낫다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 충격적인 건수는 전체로 나눠 본다</h4>
+      <p>'18개 사업 연기'는 멈춘 것처럼 들리지만 362건으로 나누면 5%다. 분모를 찾는 일만으로 공포의 크기가 달라진다. 동시에 분모로 걸러지지 않고 남는 문제, 여기서는 자금 조달이 진짜 위험이다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 병목은 옮겨 다닌다 — 지금 무엇이 모자란지를 본다</h4>
+      <p>AI 데이터센터의 병목은 전기에서 돈으로 바뀌었다. 병목이 바뀌면 주가를 움직이는 뉴스도 바뀐다. 같은 산업 안에서도 자기 돈으로 짓는 곳과 빚으로 짓는 곳의 운명이 갈리니, 성장 산업일수록 누가 무엇을 빌려 쓰는지를 확인한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>내년 3월 SCHD 리밸런싱</b> — 어떤 기업이 새로 담기는지, 편입 기업의 배당 성장률이 평균 10.35% 쪽으로 돌아가는지.</li>
+      <li><b>1월·3월 금리 인상 여부</b> — 각각 0.25% 인상 확률이 높아진 상태. 이후 하반기 인하(시티 6·9·11월, 골드만삭스 11월) 시나리오가 유지되는지.</li>
+      <li><b>미국 10년물 금리 4.89%</b> — 4월 5.1%에서 내려온 흐름이 이어지는지. 채권 시장이 인하를 읽고 있다는 해석의 근거다.</li>
+      <li><b>네오클라우드의 자금 조달</b> — 화자는 이 종목들이 엔비디아 뉴스보다 다음 연준 회의 날짜에 더 민감할 것으로 본다. 조달이 늦어지면 엔비디아 매출도 밀릴 수 있다.</li>
+      <li><b>나스닥 100의 앤트로픽 비중</b> — 1.4%로 시작해 락업 해제에 따라 4.2%까지. 지수 투자자도 자연스럽게 비중이 늘어난다. 이번에 코어위브는 편출됐다.</li>
+      <li><b>다음 주 일정</b> — 오라클·마이크론 실적, 금요일 네 마녀의 날 변동성. 브로드컴의 좋은 실적도 시장을 움직이지 못했다는 점을 함께 본다.</li>
+      <li><b>12월 14일~25일 배당 기업</b> — 머크, 도미노피자, 프로로지스, 세일즈포스, 메드트로닉.</li>
+      <li><b>테슬라 340달러</b> — 합병 무산으로 한 주 15% 하락해 9월부터 지켜 온 저점을 다시 테스트 중. 다음 달 CES 2027의 피지컬 AI 테마가 변수다.</li>
+    </ul>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리 (미측정 기본값 2.2초 보정). 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
