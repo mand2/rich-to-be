@@ -15,11 +15,11 @@ command -v gh >/dev/null 2>&1 && have_gh=1 || have_gh=0
 # ponytail: 7일은 사후 점검 여유로 잡은 값이다. 남기는 워크트리가 디스크를 먹으면 줄인다.
 # 오늘은 KST, 테스트는 PRUNE_TODAY(yyMMdd)로 고정한다. 날짜 변환은 macOS date -j.
 today=${PRUNE_TODAY:-$(TZ=Asia/Seoul date +%y%m%d)}
-today_epoch=$(TZ=UTC date -j -f %y%m%d "$today" +%s 2>/dev/null) || today_epoch=
+today_epoch=$(TZ=UTC date -j -f %y%m%d%H%M%S "${today}000000" +%s 2>/dev/null) || today_epoch=
 ms_stale() {
   [ -n "$today_epoch" ] || return 1
   d=${1#ms-}; d=${d%%-*}
-  e=$(TZ=UTC date -j -f %y%m%d "$d" +%s 2>/dev/null) || return 1
+  e=$(TZ=UTC date -j -f %y%m%d%H%M%S "${d}000000" +%s 2>/dev/null) || return 1
   [ $((today_epoch - e)) -ge $((7 * 86400)) ]
 }
 

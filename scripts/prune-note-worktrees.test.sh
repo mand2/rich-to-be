@@ -17,6 +17,18 @@ cat > "$T/bin/gh" <<'STUB'
 grep -qx "$3" "$MERGED_LIST" 2>/dev/null && echo MERGED || echo OPEN
 STUB
 chmod +x "$T/bin/gh"
+# date 스텁: 시각 없이 날짜만 파싱(-f %y%m%d)하면 호출마다 초가 1씩 흐른 것처럼 답한다 — 현재 시각을
+# 채우는 date -j 가 초 경계에서 흔들리는 걸 흉내낸다. 자정 고정 형식(%y%m%d%H%M%S)은 그대로 통과.
+cat > "$T/bin/date" <<'STUB'
+#!/bin/sh
+if [ "$1" = -j ] && [ "$2" = -f ] && [ "$3" = %y%m%d ]; then
+  n=$(cat "$DATE_TICK" 2>/dev/null || echo 0); echo $((n + 1)) > "$DATE_TICK"
+  exec /bin/date -j -f %y%m%d%H%M%S "${4}0000$(printf %02d "$n")" "$5"
+fi
+exec /bin/date "$@"
+STUB
+chmod +x "$T/bin/date"
+DATE_TICK="$T/tick"; export DATE_TICK
 PATH="$T/bin:/usr/bin:/bin:/usr/sbin:/sbin"; export PATH
 MERGED_LIST="$T/merged.txt"; export MERGED_LIST
 
@@ -33,7 +45,7 @@ git worktree add -q "$T/outside" -b outside main       # .claude/worktrees/ 밖
 # ms-* 워커: 브랜치 이름의 날짜가 오늘(PRUNE_TODAY)보다 7일 이상 전이면 gh 없이도 지운다
 PRUNE_TODAY=261215; export PRUNE_TODAY
 git worktree add -q "$W/ms-261201-1"  -b ms-261201-1  main   # 14일 전 → 삭제
-git worktree add -q "$W/ms-261208-2"  -b ms-261208-2  main   # 정확히 7일 전 → 삭제
+git worktree add -q "$W/ms-261208-2"  -b ms-261208-2  main   # 정확히 7일 전 → 삭제 (date 스텁이 초를 흘려도 경계가 안 흔들린다)
 git worktree add -q "$W/ms-261209-3"  -b ms-261209-3  main   # 6일 전 → 유지
 git worktree add -q "$W/ms-261215-1"  -b ms-261215-1  main   # 오늘 → 유지
 git worktree add -q "$W/ms-261201-4"  -b ms-261201-4  main   # 오래됐지만 더러움 → 유지
