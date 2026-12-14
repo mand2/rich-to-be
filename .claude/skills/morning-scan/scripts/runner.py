@@ -141,6 +141,9 @@ def enqueue_text(text: str, now: datetime | None = None, *, cand_path: Path = CA
         except JobError as err:
             lines.append(f"  건너뜀: {numbers.get(job['video_id'])} — {err}")
             continue
+        except OSError as err:  # 디스크·권한 — 이 번호만 실패로 보고하고 다음 번호는 계속한다
+            lines.append(f"  실패: {numbers.get(job['video_id'])} — 파일 쓰기 오류: {err}")
+            continue
         accepted.append(branch)
         lines.insert(len(accepted) - 1,
                      f"  {branch}  [{SKILL_LABEL[job['skill']]} · {job['folder']}]  {job.get('channel')}: {job.get('title')}")
@@ -844,7 +847,27 @@ def selftest():
     none_out = run("없음")
     split = run("3, 9, 4 스터디")  # 3,4 접수 (4 는 두 번째 호출에서 이미 접수됨 → 중복 건너뜀)
 
+    # enqueue 가 OSError 를 내도 그 번호만 실패로 보고하고 다음 번호는 접수된다
+    kw_os = {"state_path": tmp / "os/state.json", "pending_dir": tmp / "os/pending", "counter_path": tmp / "os/counter.json"}
+    real_enqueue = enqueue
+
+    def flaky_enqueue(job, *a, **k):
+        if job["video_id"] == vids[2]:
+            raise OSError(28, "No space left on device")
+        return real_enqueue(job, *a, **k)
+
+    globals()["enqueue"] = flaky_enqueue
+    try:
+        os_out = enqueue_text("2, 4", now, cand_path=cpath, enqueue_kwargs=kw_os, spawn=fake_spawn,
+                              pid_path=live, logs_dir=tmp / "logs")
+    finally:
+        globals()["enqueue"] = real_enqueue
+
     checks = [
+        ("enqueue OSError → 그 번호만 실패, 나머지 접수",
+         any(ln.startswith("  실패: 2 — ") and "No space left" in ln for ln in os_out)
+         and any("접수 1건" in ln or ln.startswith("접수") for ln in os_out)
+         and len(list((tmp / "os/pending").glob("ms-*.json"))) == 1),
         ("번호만 → 기본값", ps("2")[0][0]["skill"] == "youtube-study-note"),
         ("형식 덮어쓰기", ps("4 브리핑")[0][0]["skill"] == "news-briefing-digest"),
         ("폴더 덮어쓰기", ps("5 real-estate")[0][0]["folder"] == "real-estate"),
