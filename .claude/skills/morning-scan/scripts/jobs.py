@@ -116,8 +116,8 @@ def _locked(counter_path: Path):
 def _next_number(today: str, path: Path) -> int:
     """락 없이 읽고 +1 후 쓴다 — 호출자가 락을 잡고 있어야 한다."""
     data = read_json(path, {})
-    n = data.get("n", 0) + 1 if data.get("date") == today else 1
-    write_json_atomic(path, {"date": today, "n": n})
+    n = data.get("next", 1) if data.get("date") == today else 1
+    write_json_atomic(path, {"date": today, "next": n + 1})
     return n
 
 
@@ -191,7 +191,9 @@ def selftest():
 
     c2 = tmp / "c2" / "counter.json"
     nums = [next_number("261215", c2) for _ in range(3)]
+    next_after_three = read_json(c2, {}).get("next")
     after_change = next_number("261216", c2)
+    next_after_change = read_json(c2, {}).get("next")
 
     first = enq(ok_job)
     dup = error_of(lambda: enq(ok_job))
@@ -232,7 +234,9 @@ def selftest():
         ("모르는 키는 버린다", "evil" not in validate({**ok_job, "evil": "x"})),
         ("브랜치 이름", branch_name("261215", 4) == "ms-261215-4"),
         ("카운터 이어 가기", nums == [1, 2, 3]),
+        ("카운터 파일 next == 4", next_after_three == 4),
         ("날짜 바뀌면 1", after_change == 1),
+        ("날짜 바뀐 뒤 next == 2", next_after_change == 2),
         ("KST 날짜", kst_today(now) == "261215"),
         ("접수 → 대기 파일", first == "ms-261215-1" and (pend / "ms-261215-1.json").exists()),
         ("대기 파일 내용", pending_doc.get("branch") == first and pending_doc.get("video_id") == "j20BI5jMd7I"
