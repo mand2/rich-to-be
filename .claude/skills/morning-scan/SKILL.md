@@ -20,11 +20,10 @@ description: 팔로우하는 경제 유튜브 채널 5곳(한경 코리아마켓
 - API 키는 스크립트가 리포 루트 `.env` 의 `YOUTUBE_API_KEY` 를 직접 읽는다. **키를 프롬프트·출력·보고에 옮기지 않는다.** 샌드박스 안에서도 네트워크가 된다 (2026-09-04 실측).
 - 성공하면 stdout 첫 줄이 `OK` 로 시작하고, 이어서 건수 요약 줄 · `->` 출력 경로 줄 · 새 영상 `-` 줄들 · 걸러낸 항목 `x` 줄들이 온다. 결과물은 `.work/morning-scan/morning-scan.html` (gitignore).
 - **API 호출이 하나라도 실패하면 부분 결과 없이 통째로 끝난다** — stderr 에 `FAIL` 로 시작하는 줄, exit 1. 그러면 **여기서 멈춘다.** 발행하지 않고 그 줄을 그대로 사용자에게 보인다. 원인별 대처는 `references/rules.md` 트러블슈팅.
-- 스킬 인자에 `발행만` 이 있으면 이 단계를 건너뛴다 — `scripts/run.sh` 가 이미 돌려 놓은 경우다. 파일 확인은 `find .work/morning-scan -name morning-scan.html -mmin -1440` 한 줄이다 — 24시간 안에 갱신된 파일이 있으면 경로가 찍힌다. 안 찍히면 `FAIL  .work/morning-scan/morning-scan.html 이 없거나 24시간보다 오래됐다 — 발행만 모드인데 scan.py 가 안 돌았다` 로 보고하고 멈춘다 (어제 것을 오늘 것처럼 올리지 않는다).
 
 ## 1½. bridge · runner 기동
 
-노트를 병렬로 만들 준비다. 둘 다 세션과 분리된 프로세스로 뜨고 바로 돌아온다 (`run_in_background` 아님). `발행만` 무인 모드에선 건너뛴다.
+노트를 병렬로 만들 준비다. 둘 다 세션과 분리된 프로세스로 뜨고 바로 돌아온다 (`run_in_background` 아님).
 
 ```sh
 .venv/bin/python .claude/skills/morning-scan/scripts/bridge.py --detach
@@ -54,18 +53,14 @@ Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 
 실패는 셋으로 가른다:
 
 - **"읽지 않은 아티팩트" 거부 · 버전 충돌** — 페이지는 살아 있다. 2 를 다시 하고 3 을 한 번 더 한다. 절대 `force` 를 쓰지 않는다. 두 번째도 안 되면 FAIL 로 보고한다.
-- **Artifact 툴 자체가 없다** (`claude -p` print 모드가 그렇다, 2026-09-04 실측) — `FAIL  Artifact 툴이 없는 세션이라 발행 못 함. 파일은 .work/morning-scan/morning-scan.html 에 있으니 대화 세션에서 '/morning-scan 발행만'` 으로 보고하고 끝낸다.
+- **Artifact 툴 자체가 없다** (`claude -p` print 모드가 그렇다, 2026-09-04 실측 · 2026-12-15 claude 2.1.347 재확인) — `FAIL  Artifact 툴이 없는 세션이라 발행 못 함. 파일은 .work/morning-scan/morning-scan.html 에 있으니 대화 세션에서 /morning-scan` 으로 보고하고 끝낸다.
 - **대상 페이지가 없거나 내 것이 아니다** — 이때만 `url` 없이 새 Artifact 로 발행한다 (`favicon: "📡"`). 보고 첫 줄은 `FAIL  대상 페이지 갱신 실패 → 새 페이지 <새 URL>` 이고, 이 파일의 "대상 페이지" 주소를 새 URL 로 `Edit` 한 뒤 그 변경을 커밋해 달라고 알린다 (`commit-note.sh` 훅은 `notes/` 만 커밋하므로 SKILL.md 는 손으로 커밋해야 한다).
 
 ## 3. 보고
 
 정상이면: `scan.py` 의 stdout 을 그대로 옮긴다 (`OK` 줄 · 건수 줄 · 새 영상 `-` 줄들 · 걸러낸 `x` 줄들, 그리고 `·` 직전 업로드 줄과 번호 메뉴까지) 그리고 발행된 URL 한 줄. `->` 경로 줄은 뺀다. 페이지 내용을 다시 서술하지 않는다. 끝줄은 `번호를 고르면 영상마다 별도 Claude 가 병렬로 노트를 만든다 · 진행: http://127.0.0.1:47821/progress`.
 
-`발행만` 모드면 scan.py stdout 이 없다. `.work/morning-scan/run.log` 에서 마지막 `─────` 구분선 이후의 `OK` 부터 `x` 줄까지를 옮기고, 없으면 발행된 URL 만 보고한다.
-
 문제가 있었으면 첫 줄이 `FAIL` 로 시작한다 (1·2 절의 문구 그대로). scan.py 의 FAIL 이면 `references/rules.md` 트러블슈팅에서 맞는 항목 한 줄을 사용자에게 같이 전한다. FAIL 보고에는 아래 마무리 줄을 붙이지 않는다.
-
-`발행만` 모드(무인)에선 번호 메뉴 안내와 끝줄을 뺀다 — 읽는 사람이 없다.
 
 ## 4. 고르기
 
@@ -75,7 +70,15 @@ Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 
 .venv/bin/python .claude/skills/morning-scan/scripts/runner.py enqueue "<원문>"
 ```
 
-출력을 그대로 보여 준다. 모델이 번호를 해석하거나 고치지 않는다. 노트를 직접 쓰지 않는다 — 워커가 만든다. `발행만` 모드는 이 절이 없다.
+출력을 그대로 보여 준다. 모델이 번호를 해석하거나 고치지 않는다. 노트를 직접 쓰지 않는다 — 워커가 만든다.
+
+접수가 하나라도 됐으면 이어서 끝날 때까지 기다린다 — `run_in_background: true` 로:
+
+```sh
+.venv/bin/python .claude/skills/morning-scan/scripts/runner.py wait
+```
+
+지금 걸린 작업이 전부 묶이면(PR 까지) 한 줄을 찍고 끝난다 (`모닝스캔 노트 2/3건 완료 · PR <url> · 2번 자막 없음`, 최대 60분이면 `FAIL  …`). 끝나면 그 줄을 **`PushNotification` 으로 보낸다** (`status: "proactive"`, 문구는 그 줄 그대로) — 사용자는 Claude 앱으로 이 세션에 붙어 번호만 보내고 자리를 떴을 수 있다. 같은 줄을 대화에도 남긴다. 기다리는 동안 다른 요청이 오면 그대로 처리한다.
 
 ## 지키는 것
 
@@ -86,4 +89,4 @@ Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 
 - `/note` 는 요청 헤더 `X-Morning-Scan: 1` 이 있어야 접수한다 (없으면 403). 상태를 바꾸는 GET 이라 다른 웹페이지가 브라우저를 시켜 부르는 것(CSRF)을 막는 장치다 — 교차 출처에서 이 헤더를 붙이면 preflight 가 필요한데 bridge 는 OPTIONS 를 허용하지 않는다. 이 헤더를 빼거나 OPTIONS·`Access-Control-Allow-Headers` 를 열지 않는다.
 - 사용자가 `tailscale serve` 로 `/`(bridge)와 `/jobs`(→ `/progress`)를 자기 tailnet 에 의도적으로 노출해 두었다. 원격에서는 진행 페이지만 쓸 수 있고, 패널 버튼은 보는 기기의 127.0.0.1 을 부르므로 원격에선 동작하지 않는다. 버그가 아니니 고치려 하지 않는다.
 - runner 가 SIGTERM 으로 끝나도 워커(`claude -p`, 별도 세션)는 계속 돈다. 감시를 잃은 그 작업은 다음 `runner.py start` 의 recover 가 `실패 · runner 재시작` 으로 표시한다. runner 살아 있음은 PID 값이 아니라 `runner.pid` 의 flock 으로 판정한다.
-- 무인 실행(매일 아침 9시 launchd/cron)은 `references/schedule.md`. 지금은 수집까지만 무인이다.
+- 매일 아침 9시는 launchd 가 `scripts/daily.sh` 로 cmux 에 "모닝스캔" 워크스페이스를 새로 만들고 대화형 `claude --remote-control 모닝스캔 --permission-mode auto /morning-scan` 을 띄워 이 스킬 전체를 돌린다 — 대화형이라 Artifact 가 갱신되고, 사용자는 Claude 앱에서 그 세션에 붙어 4 절로 고른다. 절차는 `references/schedule.md`.

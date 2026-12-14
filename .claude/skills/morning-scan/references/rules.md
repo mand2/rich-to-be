@@ -52,24 +52,24 @@ curl -s "https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDeta
 | 쇼츠 기준 | `scan.py` `SHORTS_MAX_SEC` |
 | 장 시작 시각 | `scan.py` `MARKET_OPEN_KST` |
 | 페이지 디자인 | `scripts/template.html` — `<!--FEED-->` 같은 주석이 데이터 자리. `scan.py` 는 안 건드려도 된다 |
-| 실행 시각 (무인) | plist 의 `Hour`/`Minute` 또는 crontab 앞 두 필드 (`schedule.md`) |
+| 실행 시각 (매일) | `com.morningscan.daily.plist` 의 `Hour`/`Minute` (`schedule.md`) |
 | 브리지 포트 | `scan.py` `BRIDGE_PORT` — `bridge.py` 와 `template.html`(치환) 이 같이 쓴다 |
 | 정리하기 기본 스킬 | `scan.py` `DIGEST_TITLE_KEYWORDS` — 제목에 있으면 다이제스트, 없으면 스터디 노트 |
 
-## 정리하기 버튼 (cmux 안에서만)
+## 정리하기 버튼
 
-카드마다 `정리하기 → 스터디 노트`(채운 색, 기본 스킬) / `뉴스브리핑 형식으로`(테두리만, 다른 스킬) 두 버튼이 있다. 라벨은 `scan.py` `SKILL_LABEL`. 모닝루틴 카드는 반대다. 브라우저 패널의 페이지는 JS 라서 터미널을 직접 못 건드리므로 `scripts/bridge.py` 가 사이에 선다.
+카드마다 `정리하기 → 스터디 노트`(채운 색, 기본 스킬) / `뉴스브리핑 형식으로`(테두리만, 다른 스킬) 두 버튼이 있다. 라벨은 `scan.py` `SKILL_LABEL`. 모닝루틴 카드는 반대다.
 
 ```
-버튼 클릭 → GET http://127.0.0.1:47821/note?v=<videoId>&skill=<스킬>
-        → bridge.py 가 검증 후  cmux send --surface <이 터미널> "/<스킬> https://www.youtube.com/watch?v=<id>\n"
-        → Claude Code 프롬프트에 슬래시 커맨드가 입력·제출됨 → 평소처럼 훅이 worktree 를 파고 스킬이 돈다
+버튼 클릭 → GET http://127.0.0.1:47821/note?v=<videoId>&skill=<스킬>[&folder=<폴더>]  (헤더 X-Morning-Scan: 1)
+        → bridge.py 가 검증 후 .work/jobs/pending/ 에 작업 파일 1개 (jobs.enqueue)
+        → runner 가 집어 worktree 에서 claude -p 워커 실행 → 다 끝나면 PR 1개 (batch.py)
 ```
 
 - 페이지는 브리지가 서빙한다 (`GET /` 가 `.work/morning-scan/morning-scan.html` 을 매번 새로 읽는다). 페이지 JS 는 `/health` 가 답할 때만 버튼을 보인다 — Artifact 페이지에선 외부 fetch 가 막혀 버튼이 없다.
-- 대상 터미널은 `.work/morning-scan/bridge-target` 파일이다. 브리지를 다시 띄우면 서버는 그대로 두고 이 파일만 새 `CMUX_SURFACE_ID` 로 바꾼다. 세션을 옮겼는데 명령이 옛 터미널로 가면 이 파일을 본다.
-- 터미널로 가는 문자열은 `command_for()` 가 조립한 것만이다. 스킬 이름은 `SKILL_LABEL` 화이트리스트, 영상 ID 는 `[A-Za-z0-9_-]{11}`. 셸을 거치지 않고 인자 리스트로 `cmux send` 를 부른다.
-- 무인 실행(`run.sh`)은 브리지를 안 띄운다 — 볼 사람도 터미널도 없다.
+- 브리지는 프로세스를 실행하지 않는다. 접수 값은 스킬 2종·11자 영상 ID·폴더 3종 화이트리스트이고, 제목·채널은 요청이 아니라 `candidates.json` 에서 채운다.
+- runner 가 꺼져 있으면 409 — 단, launchd runner 에이전트가 설치돼 있으면 접수하고 launchd 가 runner 를 띄운다 (`schedule.md`).
+- 진행은 `http://127.0.0.1:47821/progress`.
 
 ## 트러블슈팅
 
@@ -88,8 +88,8 @@ curl -s "https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDeta
 **패널에 카드는 있는데 정리하기 버튼이 없다**
 브리지가 안 떠 있거나, 패널을 파일 경로로 열었다. `curl -s http://127.0.0.1:47821/health` 가 `ok morning-scan-bridge` 를 돌려주는지 보고, 패널은 `http://127.0.0.1:47821/` 로 다시 연다.
 
-**버튼을 눌렀는데 터미널에 아무것도 안 들어온다**
-`.work/morning-scan/bridge-target` 이 지금 세션의 `CMUX_SURFACE_ID` 인지 본다. 다르면 `bridge.py` 를 한 번 더 돌린다 (파일만 갱신하고 끝난다). 브리지 stdout 의 `FAIL` 줄에 `cmux send` 오류가 찍힌다.
+**버튼을 눌렀는데 진행 페이지에 아무것도 안 뜬다**
+버튼 글자에 이유가 나온다 — `runner 꺼짐` 이면 launchd runner 에이전트가 없는 것이다 (`schedule.md`) — 손으로는 `runner.py start`. `403` 이면 페이지가 헤더를 안 보내는 옛 템플릿이니 `scan.py` 를 다시 돌린다. 그 밖에는 `.work/jobs/logs/` 의 해당 브랜치 로그.
 
 **페이지는 그대로인데 실패 메시지도 없다**
 `.work/morning-scan/morning-scan.html` 의 수정 시각을 본다. 파일이 새것이면 발행 단계 문제, 옛것이면 수집 단계 문제다.

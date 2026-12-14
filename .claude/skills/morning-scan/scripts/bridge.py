@@ -16,9 +16,11 @@ runner.py 가 맡는다. 프로세스를 띄우거나 터미널에 입력하는 
             부를 수 있다(CSRF). 커스텀 헤더는 교차 출처에서 preflight(OPTIONS)를 요구하는데 이 서버는 OPTIONS 를
             허용하지 않고 Access-Control-Allow-Headers 도 안 내보내므로, 헤더를 붙일 수 있는 건 같은 출처 페이지뿐이다.
             제목·채널은 요청이 아니라 candidates.json 에서 채운다. 후보에 없는 영상은 거부한다.
-            runner 가 꺼져 있으면 409 — 접수만 되고 아무것도 돌지 않는 상태를 만들지 않는다.
+            runner 가 꺼져 있고 launchd runner 에이전트(RUNNER_AGENT)도 없으면 409 — 접수만 되고 아무것도 돌지
+            않는 상태를 만들지 않는다. 에이전트가 설치돼 있으면 pending/ 에 파일이 생기는 순간 launchd 가
+            `runner.py start` 를 부르므로 runner 가 꺼져 있어도 접수한다 (브리지는 여전히 아무것도 실행하지 않는다).
 - 진행:     GET /progress    → progress.html,  GET /state.json → runner 의 state.json + "runner": bool
-- 포트는 scan.py 의 BRIDGE_PORT. 127.0.0.1 에만 묶는다. runner 가 꺼진 채 요청이 30분 없으면 스스로 끝난다.
+- 포트는 scan.py 의 BRIDGE_PORT. 127.0.0.1 에만 묶는다. runner 가 꺼진 채(에이전트도 없이) 요청이 30분 없으면 스스로 끝난다.
 - runner 켜짐/꺼짐은 PID 값이 아니라 runner.pid 의 flock 으로 본다 (jobs.runner_alive).
 - 사용자가 `tailscale serve` 로 `/`(이 브리지)와 `/jobs`(→ /progress)를 자기 tailnet 에 의도적으로 노출해 두었다.
   원격에서는 진행 페이지만 쓸 수 있다 — 패널 버튼은 보는 기기의 127.0.0.1 을 부르므로 원격에선 동작하지 않는다.
@@ -52,12 +54,20 @@ PROGRESS_HTML = Path(__file__).resolve().parent / "progress.html"
 IDLE_SEC = 1800
 IDLE_CHECK_SEC = 30
 JSON_TYPE = "application/json; charset=utf-8"
+# launchd 가 pending/ 을 지켜보다 runner 를 띄우는 에이전트. 설치 절차는 references/schedule.md.
+RUNNER_AGENT = Path.home() / "Library" / "LaunchAgents" / "com.morningscan.runner.plist"
 NOTE_HEADER = "X-Morning-Scan"  # /note 필수 헤더 (값 "1") — template.html 의 fetch 가 붙인다. CSRF 방어.
 
 
 def default_paths() -> SimpleNamespace:
     return SimpleNamespace(page=DEFAULT_OUT, progress=PROGRESS_HTML, state=STATE_PATH, candidates=CANDIDATES_PATH,
-                           pending=PENDING_DIR, counter=COUNTER_PATH, runner_pid=RUNNER_PID)
+                           pending=PENDING_DIR, counter=COUNTER_PATH, runner_pid=RUNNER_PID,
+                           agent=RUNNER_AGENT)
+
+
+def runner_ready(paths) -> bool:
+    """접수해도 되는가 — runner 가 떠 있거나, launchd 에이전트가 pending/ 을 보고 띄워 줄 것이다."""
+    return runner_alive(paths.runner_pid) or Path(paths.agent).exists()
 
 
 def health_text(runner_up: bool) -> str:
@@ -92,7 +102,7 @@ def state_payload(paths) -> dict:
 
 
 def idle_expired(httpd, now: float) -> bool:
-    return not runner_alive(httpd.paths.runner_pid) and now - httpd.last_request > IDLE_SEC
+    return not runner_ready(httpd.paths) and now - httpd.last_request > IDLE_SEC
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -124,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
         paths = self.server.paths
         url = urllib.parse.urlparse(self.path)
         if url.path == "/health":
-            return self._reply(200, health_text(runner_alive(paths.runner_pid)))
+            return self._reply(200, health_text(runner_ready(paths)))
         if url.path == "/":
             return self._file(paths.page, f"{paths.page} 가 없다 — scan.py 를 먼저 돌린다")
         if url.path == "/progress":
@@ -138,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._reply(404, "not found")
 
     def _note(self, paths, q):
-        if not runner_alive(paths.runner_pid):
+        if not runner_ready(paths):
             return self._json(409, {"ok": False, "error": "runner 꺼짐 · 모닝스캔을 다시 돌리세요"})
         try:
             now = datetime.now(timezone.utc)
@@ -251,7 +261,7 @@ def selftest():
     pending = tmp / "pending"
     paths = SimpleNamespace(page=tmp / "page.html", progress=PROGRESS_HTML, state=tmp / "state.json",
                             candidates=tmp / "candidates.json", pending=pending, counter=tmp / "counter.json",
-                            runner_pid=tmp / "runner.pid")
+                            runner_pid=tmp / "runner.pid", agent=tmp / "agent.plist")
 
     httpd = None
     real_stdout = sys.stdout  # finally 가 복구한다
@@ -322,6 +332,13 @@ def selftest():
         httpd.last_request = time.monotonic()
         fresh_without_runner = idle_expired(httpd, time.monotonic())
         down_state = json_of("/state.json")[1]
+        paths.agent.write_text("<plist/>")  # launchd 에이전트 설치됨 — runner 는 꺼져 있다
+        agent_health = get("/health")
+        agent_note = json_of("/note?v=GqTNwCSiS_k&skill=news-briefing-digest")
+        httpd.last_request = time.monotonic() - IDLE_SEC - 1
+        agent_idle = idle_expired(httpd, time.monotonic())
+        agent_state_runner = json_of("/state.json")[1].get("runner")
+        paths.agent.unlink()
         preflight = urllib.request.Request(f"http://127.0.0.1:{port}/note", method="OPTIONS", headers={
             "Origin": "https://evil.example", "Access-Control-Request-Method": "GET",
             "Access-Control-Request-Headers": NOTE_HEADER.lower()})
@@ -334,6 +351,10 @@ def selftest():
         source = Path(__file__).read_text(encoding="utf-8").split("# ---- selftest")[0]
         progress_src = PROGRESS_HTML.read_text(encoding="utf-8") if PROGRESS_HTML.exists() else ""
         checks = [
+            ("에이전트 있으면 runner 꺼져도 health 정상", agent_health == "ok morning-scan-bridge"),
+            ("에이전트 있으면 runner 꺼져도 /note 접수", agent_note[0] == 200 and agent_note[1].get("ok") is True),
+            ("에이전트 있으면 유휴 종료 안 함", agent_idle is False),
+            ("state.json 의 runner 는 실제 생존만", agent_state_runner is False),
             ("health 문구", health_text(True) == "ok morning-scan-bridge" and health_text(False).endswith("runner-down")),
             ("후보에서 제목 채움", job_from_query({"v": ["j20BI5jMd7I"], "skill": ["youtube-study-note"]}, cands)["title"]
              .startswith("엔비디아")),

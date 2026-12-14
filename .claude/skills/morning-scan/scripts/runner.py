@@ -4,6 +4,7 @@
 
     .venv/bin/python .claude/skills/morning-scan/scripts/runner.py enqueue "2, 4 브리핑, 5 real-estate"
     .venv/bin/python .claude/skills/morning-scan/scripts/runner.py start        # runner 가 꺼져 있으면 띄운다
+    .venv/bin/python .claude/skills/morning-scan/scripts/runner.py wait         # 지금 걸린 작업이 다 묶일 때까지 기다려 한 줄 요약
     .venv/bin/python .claude/skills/morning-scan/scripts/runner.py --selftest
 
 - 입력은 쉼표로 나눈 항목마다 `번호 [형식] [폴더]` (순서 자유). 형식 = 브리핑/다이제스트/스터디, 폴더 = invest/real-estate/morning-routine.
@@ -915,7 +916,37 @@ def selftest():
     live_no_spawn = start_runner(spawn=boom, pid_path=live, logs_dir=tmp / "logs")
     os.close(live_fd)
 
+    w_state = {"jobs": {
+        "ms-261215-1": {"stage": "커밋됨", "batched": True},
+        "ms-261215-2": {"stage": "실패", "batched": True, "reason": "자막 없음"},
+        "ms-261215-3": {"stage": "작성 중", "batched": False},
+        "ms-261214-9": {"stage": "커밋됨", "batched": True}},
+        "batches": [{"url": "https://github.com/o/r/pull/9", "branches": ["ms-261214-9"], "skipped": [], "failed": []},
+                    {"url": "https://github.com/o/r/pull/12", "branches": ["ms-261215-1"], "skipped": [],
+                     "failed": [["ms-261215-2", "자막 없음"]]}]}
+    w_pend = tmp / "wait-pending"
+    w_pend.mkdir()
+    (w_pend / "ms-261215-10.json").write_text("{}")
+    w_targets = wait_targets(w_state, w_pend)
+    w_done = wait_summary(["ms-261215-1", "ms-261215-2"], w_state)
+    w_polls = iter([{"jobs": {"ms-261215-3": {"stage": "작성 중"}}},
+                    {"jobs": {"ms-261215-3": {"stage": "작성 중"}}},
+                    {"jobs": {"ms-261215-3": {"stage": "커밋됨", "batched": True}},
+                     "batches": [{"url": "https://github.com/o/r/pull/13", "branches": ["ms-261215-3"]}]}])
+    w_sleeps = []
+    w_loop = wait(poll=lambda: next(w_polls), sleep=w_sleeps.append, pending_dir=tmp / "no-pending")
+    w_ticks = iter([0, 0, WAIT_LIMIT_SEC + 1])
+    w_timeout = wait(poll=lambda: {"jobs": {"ms-261215-3": {"stage": "작성 중"}}}, sleep=lambda s: None,
+                     clock=lambda: next(w_ticks), pending_dir=tmp / "no-pending")
     checks = [
+        ("wait: 대상 = 안 묶인 작업 + pending, 번호 순", w_targets == ["ms-261215-3", "ms-261215-10"]),
+        ("wait: 하나라도 안 묶였으면 None", wait_summary(["ms-261215-1", "ms-261215-3"], w_state) is None),
+        ("wait: 요약 = 건수 · 해당 PR 만 · 실패 사유",
+         w_done == "모닝스캔 노트 1/2건 완료 · PR https://github.com/o/r/pull/12 · 2번 자막 없음"),
+        ("wait: 묶일 때까지 폴링", w_loop == "모닝스캔 노트 1/1건 완료 · PR https://github.com/o/r/pull/13"
+         and len(w_sleeps) == 1),
+        ("wait: 대상 없으면 바로", wait(poll=lambda: {}, pending_dir=tmp / "no-pending") == "OK  기다릴 작업 없음"),
+        ("wait: 시간 초과 FAIL", w_timeout.startswith("FAIL  60분 안에 안 끝남")),
         ("enqueue 제목 lone surrogate → 그 번호만 실패, 나머지 접수",
          any(ln.startswith("  실패: 2 — ") for ln in sur_out) and any(ln.startswith("접수") for ln in sur_out)
          and len(list((tmp / "sur/pending").glob("ms-*.json"))) == 1),
@@ -1003,6 +1034,56 @@ def selftest():
     return bad == 0
 
 
+WAIT_POLL_SEC = 10
+# ponytail: 워커 제한 20분 + 묶음(PR) 시간에 여유를 둔 값이다. 실측 4건은 2분 안에 끝났다. 큐가 길어 넘기면 늘린다.
+WAIT_LIMIT_SEC = 3600
+
+
+def wait_targets(state: dict, pending_dir: Path = PENDING_DIR) -> list:
+    """지금 걸려 있는 작업 = state 에서 아직 묶이지 않은 것 + runner 가 아직 안 집은 pending/ 파일."""
+    jobs = (state or {}).get("jobs") or {}
+    targets = {b for b, j in jobs.items() if not j.get("batched")}
+    targets |= {f.stem for f in Path(pending_dir).glob("ms-*.json")}
+    return sorted(targets, key=lambda b: (b.rsplit("-", 1)[0], int(b.rsplit("-", 1)[1]) if b.rsplit("-", 1)[1].isdigit() else 0))
+
+
+def wait_summary(branches: list, state: dict) -> str | None:
+    """branches 가 전부 묶였으면 휴대폰 알림용 한 줄, 아니면 None."""
+    jobs = (state or {}).get("jobs") or {}
+    if any(not jobs.get(b, {}).get("batched") for b in branches):
+        return None
+    urls, fails = [], []
+    for batch in (state or {}).get("batches") or []:
+        members = set(batch.get("branches") or []) | {x[0] for x in (batch.get("skipped") or []) + (batch.get("failed") or [])}
+        if members & set(branches) and batch.get("url") and batch["url"] not in urls:
+            urls.append(batch["url"])
+        if members & set(branches) and batch.get("error"):
+            fails.append(f"PR 실패 {batch['error'][:60]}")
+    for b in branches:
+        j = jobs.get(b, {})
+        if j.get("stage") != "커밋됨":
+            fails.append(f"{b.rsplit('-', 1)[1]}번 {j.get('reason') or '실패'}")
+    ok = sum(1 for b in branches if jobs.get(b, {}).get("stage") == "커밋됨")
+    parts = [f"모닝스캔 노트 {ok}/{len(branches)}건 완료"] + [f"PR {u}" for u in urls] + fails
+    return " · ".join(parts)
+
+
+def wait(poll=None, sleep=time.sleep, clock=time.monotonic, state_path: Path = STATE_PATH,
+         pending_dir: Path = PENDING_DIR) -> str:
+    poll = poll or (lambda: read_json(state_path, {}))
+    branches = wait_targets(poll(), pending_dir)
+    if not branches:
+        return "OK  기다릴 작업 없음"
+    start = clock()
+    while True:
+        msg = wait_summary(branches, poll())
+        if msg:
+            return msg
+        if clock() - start > WAIT_LIMIT_SEC:
+            return f"FAIL  {WAIT_LIMIT_SEC // 60}분 안에 안 끝남 ({', '.join(branches)}) · 진행: http://127.0.0.1:{BRIDGE_PORT}/progress"
+        sleep(WAIT_POLL_SEC)
+
+
 def main(argv):
     if "--selftest" in argv:
         sys.exit(0 if selftest() else 1)
@@ -1018,6 +1099,8 @@ def main(argv):
         print("OK  runner 시작" if start_runner() else "OK  runner 이미 실행 중")
     elif cmd == "serve":
         serve()
+    elif cmd == "wait":
+        print(wait())
     else:
         print(__doc__)
 
