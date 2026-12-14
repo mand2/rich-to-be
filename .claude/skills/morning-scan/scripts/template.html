@@ -505,7 +505,7 @@
         const label = btn.textContent;
         btn.disabled = true;
         btn.textContent = '접수 중…';
-        fetch(base + '/note?' + q)
+        fetch(base + '/note?' + q, { headers: { 'X-Morning-Scan': '1' } })  // 없으면 브리지가 403 (CSRF 방어)
           .then(r => r.json().then(j => (r.ok && j.ok ? j : Promise.reject(new Error(j.error || r.status)))))
           .then(j => {
             const link = document.createElement('a');

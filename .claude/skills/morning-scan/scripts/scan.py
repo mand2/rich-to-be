@@ -705,6 +705,7 @@ def selftest():
         ("조용한 채널 행에도 버튼", 'class="qrow" data-v="e3jLOQUfkyI"' in html and html.count('class="actions"') == 5),
         ("패널: runner 상태를 주기적으로 다시 읽는다", "RECHECK_MS = 5000" in html and "setInterval(() => poll(false)" in html
          and html.count("fetch(base + '/health'") == 1 and "box._orig" in html),
+        ("패널: /note 에 X-Morning-Scan 헤더", "fetch(base + '/note?' + q, { headers: { 'X-Morning-Scan': '1' } })" in html),
         ("패널: 접수된 칸·접수 중 칸은 안내로 안 바꿈", "box.querySelector('.sent, :disabled')" in html),
         ("외부 이미지 없음", "i.ytimg.com" not in html),
         ("search 는 라이브 판별 채널 4곳만", calls.count("search") == 4),

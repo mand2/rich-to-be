@@ -152,15 +152,25 @@ def enqueue(job: dict, now: datetime | None = None, *, state_path: Path = STATE_
     return branch
 
 
-def pid_alive(pid_path: Path) -> bool:
+def runner_alive(pid_path: Path) -> bool:
+    """runner.pid 의 flock 을 누가 잡고 있으면 살아 있다 — runner.serve 가 살아 있는 동안 LOCK_EX 를 쥔다.
+
+    PID 값은 보지 않는다. 죽은 runner 의 PID 가 다른 프로세스에 재사용돼도 락은 따라가지 않으므로 속지 않는다.
+    LOCK_SH 로 잠깐만 잡아 본다 — 탐침끼리는 서로 안 막고, 막 뜨는 runner 는 serve 의 재시도가 받아 준다.
+    """
     try:
-        pid = int(Path(pid_path).read_text().strip())
-        os.kill(pid, 0)
-    except (FileNotFoundError, ValueError, ProcessLookupError):
+        fd = os.open(pid_path, os.O_RDONLY)
+    except FileNotFoundError:
         return False
-    except PermissionError:
-        return True  # 다른 사용자의 살아 있는 프로세스
-    return True
+    try:
+        fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    else:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return False
+    finally:
+        os.close(fd)
 
 
 # ------------------------------------------------------------------- selftest
@@ -224,10 +234,16 @@ def selftest():
     [t.start() for t in threads]
     [t.join() for t in threads]
 
-    dead = tmp / "dead.pid"
-    dead.write_text("999999")
-    live = tmp / "live.pid"
-    live.write_text(str(os.getpid()))
+    unlocked = tmp / "unlocked.pid"
+    unlocked.write_text(str(os.getpid()))  # 살아 있는 PID 지만 락은 없다 = PID 재사용된 죽은 runner
+    locked = tmp / "locked.pid"
+    locked.write_text("999999")
+    holder = os.open(locked, os.O_RDWR)
+    fcntl.flock(holder, fcntl.LOCK_EX)  # serve 처럼 쥔다 (같은 프로세스여도 open 이 다르면 flock 은 충돌한다)
+    alive_locked, alive_unlocked = runner_alive(locked), runner_alive(unlocked)
+    fcntl.flock(holder, fcntl.LOCK_UN)
+    alive_released = runner_alive(locked)
+    os.close(holder)
 
     checks = [
         ("정상 검증", validate(ok_job)["folder"] == "invest"),
@@ -252,9 +268,10 @@ def selftest():
         ("동시 접수 8회 → 번호 중복 없음", not errs and len(set(results)) == 8),
         ("원자적 쓰기 임시 파일 안 남음", not list(pend.glob("*.tmp"))),
         ("read_json: 타입이 default 와 다르면 default", rj_wrong == {} and rj_none == [1, 2]),
-        ("죽은 PID", pid_alive(dead) is False),
-        ("산 PID", pid_alive(live) is True),
-        ("PID 파일 없음", pid_alive(tmp / "none.pid") is False),
+        ("runner: 락 쥐고 있으면 살아 있음", alive_locked is True),
+        ("runner: 살아 있는 PID 라도 락 없으면 죽음 (PID 재사용)", alive_unlocked is False),
+        ("runner: 락 풀리면 죽음", alive_released is False),
+        ("runner: PID 파일 없음", runner_alive(tmp / "none.pid") is False),
     ]
     print()
     bad = 0
