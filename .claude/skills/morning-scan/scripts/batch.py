@@ -117,7 +117,9 @@ def _place(branch: str, notes: list[str], wt: Path, git) -> tuple[list[str] | No
             if cp.returncode != 0:
                 return None, f"노트 복사 실패: {_err(cp)}"
         placed.append(dest)
-    cp = git(["commit", "-q", "--no-verify", "-C", branch], wt)
+    # 메시지는 commit-note.sh 관례("<폴더>: <파일명>") — 워커 마지막 커밋 제목(edit 등)을 따라가지 않는다.
+    msg = f"{Path(placed[0]).parent.name}: {Path(placed[0]).name}" if len(placed) == 1 else f"notes: {len(placed)}건 갱신"
+    cp = git(["commit", "-q", "--no-verify", "-m", msg], wt)
     return (placed, "") if cp.returncode == 0 else (None, f"커밋 실패: {_err(cp)}")
 
 
@@ -319,7 +321,8 @@ def selftest():
     ok_checks = [
         ("PR 브랜치 이름", pr == "ms-261215-pr1"),
         ("두 워커 → PR 브랜치에 커밋 2개", pr != "?" and log_count(origin, pr) == base + 2),
-        ("번호 순 · 워커당 커밋 1개 (-C 브랜치 끝)", subjects[:2] == ["edit 2", "note 1"]),
+        ("번호 순 · 워커당 커밋 1개 · 메시지는 노트 파일명 (워커 커밋 제목 아님)",
+         subjects[:2] == ["morning-routine: 261214_한경-모닝루틴-2.html", f"morning-routine: {mr.rsplit('/', 1)[1]}"]),
         ("add/add 충돌 → -2 로 이름 바꿔 포함", "notes/morning-routine/261214_한경-모닝루틴-2.html" in pr_files
          and one_is_first and two_renamed),
         ("뒤 건의 Edit 커밋은 -2 에만 (바이트 그대로)", two_edited and one_clean and one_is_first),
