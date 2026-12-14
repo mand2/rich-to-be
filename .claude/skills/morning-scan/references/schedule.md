@@ -7,6 +7,7 @@
 ```
 09:00 launchd (com.morningscan.daily)
   → scripts/daily.sh
+      → caffeinate -i, tailscale 이 꺼져 있었으면 켠다 (켜져 있었으면 손대지 않는다)
       → 어제의 "모닝스캔" cmux 워크스페이스를 닫는다 (description = morning-scan-daily 로 찾는다)
       → 새 "모닝스캔" 워크스페이스에서
           claude --remote-control 모닝스캔 --permission-mode auto /morning-scan
@@ -14,13 +15,20 @@
 사용자 (Claude 앱 → "모닝스캔" 세션)
   → 번호를 보낸다 → runner.py enqueue → 워커가 병렬로 노트 → PR 1개
   → 세션이 runner.py wait 로 기다렸다가 PushNotification → 휴대폰 알림
+10:00 daily.sh (1시간 뒤)
+  → runner.py wait 로 걸린 작업이 끝나기를 기다리고 5분 더 둔다
+  → "모닝스캔" 워크스페이스를 닫는다(Remote Control 종료). tailscale 은 이 실행이 켠 경우에만 끈다
+  → 오늘 PR 이 전부 머지되고 Pages 배포까지 끝났으면(PR 이 없었어도) 패널 서버(bridge)를 끈다 — 아니면 남겨 둔다
+  → 스크립트 종료와 함께 caffeinate 해제
 ```
 
 **왜 대화형 세션인가.** `claude -p` print 모드에는 Artifact 툴이 없다 (2026-09-04 실측, 2026-12-15 claude 2.1.347 재확인 — `ToolSearch` 로도 안 나온다). 그래서 launchd 가 직접 `claude -p` 로 발행할 수 없고, cmux 워크스페이스 안에 대화형 Claude 를 띄워 그 세션이 발행한다. `--remote-control` 이라 같은 세션에 Claude 앱으로 붙을 수 있고, 붙어 있을 때 `PushNotification` 이 휴대폰으로 간다.
 
 **왜 로컬인가.** 클라우드 예약 작업은 무인 실행에서 외부 URL 호출에 사람 승인을 요구해서 매번 막혔다. 로컬은 그 절차가 없다. 대신 **9시에 맥이 깨어 있고 cmux 가 켜져 있어야 한다.**
 
-`daily.sh` 는 cmux 만 부른다. 키·토큰을 읽지 않는다 — `YOUTUBE_API_KEY` 는 세션 안의 `scan.py` 가 `.env` 에서 직접 읽는다.
+**끈 뒤에는** 앱에서 세션에 붙을 수 없고, 패널 서버도 꺼져 있을 수 있다. tailscale 은 원래 켜 두었으면 그대로다. `tailscale up` 이 기본값 아닌 설정(예: `--accept-routes`) 때문에 거절되면, 오류가 알려 주는 옵션을 붙여 다시 켠다. 더 쓰려면 `daily.sh` 를 손으로 다시 돌린다 (`HOLD_SEC=7200` 처럼 시간을 바꿀 수 있다).
+
+`daily.sh` 는 cmux·caffeinate·tailscale 과 `runner.py wait` 만 부른다. 키·토큰을 읽지 않는다 — `YOUTUBE_API_KEY` 는 세션 안의 `scan.py` 가 `.env` 에서 직접 읽는다.
 
 ## 준비 (한 번만)
 
