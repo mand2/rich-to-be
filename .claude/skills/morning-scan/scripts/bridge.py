@@ -74,7 +74,13 @@ def state_payload(paths) -> dict:
     state = read_json(paths.state, None)
     if not isinstance(state, dict):
         state = {"jobs": {}, "batches": []}
-    return {**state, "runner": pid_alive(paths.runner_pid)}
+    # 접수 직후 ~ runner 가 집기 전의 작업(pending/)도 보이게 단계 "대기" 로 합친다. state 에 있으면 state 가 우선.
+    jobs = dict(state.get("jobs") or {})
+    for f in sorted(Path(paths.pending).glob("*.json")):
+        doc = read_json(f, {})
+        if doc and f.stem not in jobs:
+            jobs[f.stem] = {**doc, "branch": f.stem, "stage": "대기"}
+    return {**state, "jobs": jobs, "runner": pid_alive(paths.runner_pid)}
 
 
 def idle_expired(httpd, now: float) -> bool:
@@ -207,7 +213,6 @@ def detach():
 # ---- selftest
 
 def selftest():
-    import contextlib
     import io
     import shutil
     import tempfile
@@ -236,105 +241,115 @@ def selftest():
                             candidates=tmp / "candidates.json", pending=pending, counter=tmp / "counter.json",
                             runner_pid=tmp / "runner.pid")
 
-    httpd = make_server(0, paths)  # 0 = 비어 있는 임시 포트
-    port = httpd.server_address[1]
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    httpd = None
+    real_stdout = sys.stdout  # finally 가 복구한다
+    try:
+        httpd = make_server(0, paths)  # 0 = 비어 있는 임시 포트
+        port = httpd.server_address[1]
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-    def request(path):
-        try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=5) as res:
-                return res.status, res.read().decode("utf-8")
-        except urllib.error.HTTPError as err:
-            return err.code, err.read().decode("utf-8")
-        except (urllib.error.URLError, OSError) as err:
-            return 0, str(err)
+        def request(path):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=5) as res:
+                    return res.status, res.read().decode("utf-8")
+            except urllib.error.HTTPError as err:
+                return err.code, err.read().decode("utf-8")
+            except (urllib.error.URLError, OSError) as err:
+                return 0, str(err)
 
-    def status_of(path):
-        return request(path)[0]
+        def status_of(path):
+            return request(path)[0]
 
-    def get(path):
-        return request(path)[1]
+        def get(path):
+            return request(path)[1]
 
-    def json_of(path):
-        code, body = request(path)
-        try:
-            return code, json.loads(body)
-        except ValueError:
-            return code, {}
+        def json_of(path):
+            code, body = request(path)
+            try:
+                return code, json.loads(body)
+            except ValueError:
+                return code, {}
 
-    note_q = "/note?v=j20BI5jMd7I&skill=youtube-study-note&folder=real-estate"
-    server_log = io.StringIO()  # 서버의 접수/FAIL 줄은 selftest 출력에 섞지 않는다
-    log_ctx = contextlib.redirect_stdout(server_log)
-    log_ctx.__enter__()
-    down_note = json_of(note_q)
-    down_health = get("/health")
-    paths.runner_pid.write_text(str(os.getpid()))  # 살아 있는 PID = runner 켜짐
-    up_health = get("/health")
-    ok_code, ok_body = json_of(note_q)
-    pend_doc = read_json(pending / f"{ok_body.get('branch')}.json", {})
-    dup_code, dup_body = json_of(note_q)
-    unknown_code = status_of("/note?v=AAAAAAAAAAA&skill=youtube-study-note")
-    evil_code = status_of("/note?v=GqTNwCSiS_k&skill=rm%20-rf")
-    selfstudy_code = status_of("/note?v=GqTNwCSiS_k&skill=news-briefing-digest&folder=self-study")
-    sur_code, sur_body = json_of("/note?v=SURROGATE01&skill=youtube-study-note")
-    empty_state = json_of("/state.json")[1]
-    (tmp / "state.json").write_text(json.dumps({"jobs": {"ms-261215-1": {"stage": "작성 중"}}, "batches": []}))
-    full_state = json_of("/state.json")[1]
-    state_has_runner = "runner" in json.loads(get("/state.json"))
-    page_code, progress_code = status_of("/"), status_of("/progress")
-    httpd.last_request = time.monotonic() - IDLE_SEC - 1
-    idle_with_runner = idle_expired(httpd, time.monotonic())
-    paths.runner_pid.write_text("999999")
-    idle_without_runner = idle_expired(httpd, time.monotonic())
-    httpd.last_request = time.monotonic()
-    fresh_without_runner = idle_expired(httpd, time.monotonic())
-    down_state = json_of("/state.json")[1]
-    httpd.shutdown()
-    httpd.server_close()
-    log_ctx.__exit__(None, None, None)
+        note_q = "/note?v=j20BI5jMd7I&skill=youtube-study-note&folder=real-estate"
+        sys.stdout = io.StringIO()  # 서버의 접수/FAIL 줄은 selftest 출력에 섞지 않는다
+        down_note = json_of(note_q)
+        down_health = get("/health")
+        paths.runner_pid.write_text(str(os.getpid()))  # 살아 있는 PID = runner 켜짐
+        up_health = get("/health")
+        empty_state = json_of("/state.json")[1]
+        ok_code, ok_body = json_of(note_q)
+        pend_doc = read_json(pending / f"{ok_body.get('branch')}.json", {})
+        dup_code, dup_body = json_of(note_q)
+        unknown_code = status_of("/note?v=AAAAAAAAAAA&skill=youtube-study-note")
+        evil_code = status_of("/note?v=GqTNwCSiS_k&skill=rm%20-rf")
+        selfstudy_code = status_of("/note?v=GqTNwCSiS_k&skill=news-briefing-digest&folder=self-study")
+        sur_code, sur_body = json_of("/note?v=SURROGATE01&skill=youtube-study-note")
+        pending_state = json_of("/state.json")[1]
+        (tmp / "state.json").write_text(json.dumps({"jobs": {"ms-261215-1": {"stage": "작성 중"}}, "batches": []}))
+        full_state = json_of("/state.json")[1]
+        won_branch = ok_body.get("branch", "")
+        (tmp / "state.json").write_text(json.dumps({"jobs": {won_branch: {"stage": "작성 중"}}, "batches": []}))
+        state_wins = json_of("/state.json")[1].get("jobs", {}).get(won_branch, {})
+        state_has_runner = "runner" in json.loads(get("/state.json"))
+        page_code, progress_code = status_of("/"), status_of("/progress")
+        httpd.last_request = time.monotonic() - IDLE_SEC - 1
+        idle_with_runner = idle_expired(httpd, time.monotonic())
+        paths.runner_pid.write_text("999999")
+        idle_without_runner = idle_expired(httpd, time.monotonic())
+        httpd.last_request = time.monotonic()
+        fresh_without_runner = idle_expired(httpd, time.monotonic())
+        down_state = json_of("/state.json")[1]
 
-    source = Path(__file__).read_text(encoding="utf-8").split("# ---- selftest")[0]
-    progress_src = PROGRESS_HTML.read_text(encoding="utf-8") if PROGRESS_HTML.exists() else ""
-    checks = [
-        ("health 문구", health_text(True) == "ok morning-scan-bridge" and health_text(False).endswith("runner-down")),
-        ("후보에서 제목 채움", job_from_query({"v": ["j20BI5jMd7I"], "skill": ["youtube-study-note"]}, cands)["title"]
-         .startswith("엔비디아")),
-        ("후보에 없는 영상 거부", raises(lambda: job_from_query({"v": ["AAAAAAAAAAA"], "skill": ["youtube-study-note"]},
-                                                       cands))),
-        ("folder 생략 → 기본 폴더", job_from_query({"v": ["GqTNwCSiS_k"], "skill": ["news-briefing-digest"]}, cands)
-         ["folder"] == "morning-routine"),
-        ("skill 생략 → 기본 스킬", job_from_query({"v": ["j20BI5jMd7I"]}, cands)["skill"] == "youtube-study-note"),
-        ("self-study 거부", raises(lambda: job_from_query({"v": ["j20BI5jMd7I"], "folder": ["self-study"]}, cands))),
-        ("source = bridge", job_from_query({"v": ["j20BI5jMd7I"]}, cands)["source"] == "bridge"),
-        ("cmux 코드 없음", "cmux" not in source.lower().replace("cmux 패널", "")),
-        ("프로세스 실행은 detach 의 Popen 하나뿐", source.count("Popen(") == 1 and "shell=True" not in source),
-        ("HTTP: health runner-down", down_health == "ok morning-scan-bridge runner-down"),
-        ("HTTP: health runner 켜짐", up_health == "ok morning-scan-bridge"),
-        ("HTTP: runner 꺼짐 → 409", down_note[0] == 409
-         and down_note[1].get("error") == "runner 꺼짐 · 모닝스캔을 다시 돌리세요"),
-        ("HTTP: 접수 → 대기 파일 생성", ok_code == 200 and ok_body.get("ok") is True
-         and ok_body.get("branch", "").startswith("ms-") and any(pending.glob("ms-*.json"))),
-        ("HTTP: 대기 파일 내용", pend_doc.get("title") == "엔비디아 실적 이후" and pend_doc.get("folder") == "real-estate"
-         and pend_doc.get("channel") == "소수몽키" and pend_doc.get("source") == "bridge"),
-        ("HTTP: 같은 영상 다시 → 400 이미 진행 중", dup_code == 400 and "이미 진행 중" in dup_body.get("error", "")),
-        ("HTTP: 후보에 없는 영상 → 400", unknown_code == 400),
-        ("HTTP: 모르는 스킬 → 400", evil_code == 400),
-        ("HTTP: self-study → 400", selfstudy_code == 400),
-        ("HTTP: 예외는 연결을 끊지 않고 500 JSON", sur_code == 500 and sur_body.get("ok") is False),
-        ("HTTP: /state.json 에 runner 필드", state_has_runner),
-        ("HTTP: state 없으면 빈 jobs·batches", empty_state.get("jobs") == {} and empty_state.get("batches") == []),
-        ("HTTP: state 내용 전달", full_state.get("jobs", {}).get("ms-261215-1", {}).get("stage") == "작성 중"
-         and full_state.get("runner") is True),
-        ("HTTP: runner 꺼지면 state 의 runner = false", down_state.get("runner") is False),
-        ("HTTP: / 200", page_code == 200),
-        ("HTTP: /progress 200", progress_code == 200),
-        ("진행 페이지는 /state.json 을 2초마다", "/state.json" in progress_src and "2000" in progress_src),
-        ("유휴: runner 살아 있으면 안 끝남", idle_with_runner is False),
-        ("유휴: runner 꺼짐 + 30분 무요청 → 끝", idle_without_runner is True),
-        ("유휴: 최근 요청 있으면 안 끝남", fresh_without_runner is False),
-        ("포트는 scan.py 와 공유", isinstance(BRIDGE_PORT, int) and 1024 < BRIDGE_PORT < 65536),
-    ]
-    shutil.rmtree(tmp, ignore_errors=True)  # checks 의 glob 까지 평가된 뒤에 지운다
+        source = Path(__file__).read_text(encoding="utf-8").split("# ---- selftest")[0]
+        progress_src = PROGRESS_HTML.read_text(encoding="utf-8") if PROGRESS_HTML.exists() else ""
+        checks = [
+            ("health 문구", health_text(True) == "ok morning-scan-bridge" and health_text(False).endswith("runner-down")),
+            ("후보에서 제목 채움", job_from_query({"v": ["j20BI5jMd7I"], "skill": ["youtube-study-note"]}, cands)["title"]
+             .startswith("엔비디아")),
+            ("후보에 없는 영상 거부", raises(lambda: job_from_query({"v": ["AAAAAAAAAAA"], "skill": ["youtube-study-note"]},
+                                                           cands))),
+            ("folder 생략 → 기본 폴더", job_from_query({"v": ["GqTNwCSiS_k"], "skill": ["news-briefing-digest"]}, cands)
+             ["folder"] == "morning-routine"),
+            ("skill 생략 → 기본 스킬", job_from_query({"v": ["j20BI5jMd7I"]}, cands)["skill"] == "youtube-study-note"),
+            ("self-study 거부", raises(lambda: job_from_query({"v": ["j20BI5jMd7I"], "folder": ["self-study"]}, cands))),
+            ("source = bridge", job_from_query({"v": ["j20BI5jMd7I"]}, cands)["source"] == "bridge"),
+            ("cmux 코드 없음", "cmux" not in source.lower().replace("cmux 패널", "")),
+            ("프로세스 실행은 detach 의 Popen 하나뿐", source.count("Popen(") == 1 and "shell=True" not in source),
+            ("HTTP: health runner-down", down_health == "ok morning-scan-bridge runner-down"),
+            ("HTTP: health runner 켜짐", up_health == "ok morning-scan-bridge"),
+            ("HTTP: runner 꺼짐 → 409", down_note[0] == 409
+             and down_note[1].get("error") == "runner 꺼짐 · 모닝스캔을 다시 돌리세요"),
+            ("HTTP: 접수 → 대기 파일 생성", ok_code == 200 and ok_body.get("ok") is True
+             and ok_body.get("branch", "").startswith("ms-") and any(pending.glob("ms-*.json"))),
+            ("HTTP: 대기 파일 내용", pend_doc.get("title") == "엔비디아 실적 이후" and pend_doc.get("folder") == "real-estate"
+             and pend_doc.get("channel") == "소수몽키" and pend_doc.get("source") == "bridge"),
+            ("HTTP: 같은 영상 다시 → 400 이미 진행 중", dup_code == 400 and "이미 진행 중" in dup_body.get("error", "")),
+            ("HTTP: 후보에 없는 영상 → 400", unknown_code == 400),
+            ("HTTP: 모르는 스킬 → 400", evil_code == 400),
+            ("HTTP: self-study → 400", selfstudy_code == 400),
+            ("HTTP: 예외는 연결을 끊지 않고 500 JSON", sur_code == 500 and sur_body.get("ok") is False),
+            ("HTTP: /state.json 에 runner 필드", state_has_runner),
+            ("HTTP: state 없으면 빈 jobs·batches", empty_state.get("jobs") == {} and empty_state.get("batches") == []),
+            ("HTTP: state 내용 전달", full_state.get("jobs", {}).get("ms-261215-1", {}).get("stage") == "작성 중"
+             and full_state.get("runner") is True),
+            ("HTTP: 접수 직후 pending 작업이 단계 '대기' 로 보인다", pending_state.get("jobs", {}).get(won_branch, {}).get("stage") == "대기"
+             and pending_state["jobs"][won_branch].get("title") == "엔비디아 실적 이후"),
+            ("HTTP: state 에 같은 브랜치가 있으면 state 우선", state_wins == {"stage": "작성 중"}),
+            ("HTTP: runner 꺼지면 state 의 runner = false", down_state.get("runner") is False),
+            ("HTTP: / 200", page_code == 200),
+            ("HTTP: /progress 200", progress_code == 200),
+            ("진행 페이지는 /state.json 을 2초마다", "/state.json" in progress_src and "2000" in progress_src),
+            ("유휴: runner 살아 있으면 안 끝남", idle_with_runner is False),
+            ("유휴: runner 꺼짐 + 30분 무요청 → 끝", idle_without_runner is True),
+            ("유휴: 최근 요청 있으면 안 끝남", fresh_without_runner is False),
+            ("포트는 scan.py 와 공유", isinstance(BRIDGE_PORT, int) and 1024 < BRIDGE_PORT < 65536),
+        ]
+    finally:  # 예외가 나도 stdout 복구 · 서버 종료 · 임시 폴더 삭제
+        sys.stdout = real_stdout
+        if httpd is not None:
+            httpd.shutdown()
+            httpd.server_close()
+        shutil.rmtree(tmp, ignore_errors=True)
     print()
     bad = 0
     for label, ok in checks:
