@@ -258,6 +258,8 @@ TIMEOUT_SEC = 1200
 IDLE_EXIT_SEC = 1800
 # ponytail: 1초는 설계 3.2 권장(1~2초) 안에서 고른 값이다. 진행 페이지가 굼뜨면 줄이고 CPU 가 보이면 늘린다.
 POLL_SEC = 1.0
+# ponytail: 30초는 실측이 아니라 claude 가 SIGTERM 뒤 정리하기에 넉넉하다고 본 값이다. 정상 종료가 잘려 로그가 깨지면 늘린다.
+KILL_GRACE_SEC = 30
 
 RUNNING_STAGES = ("자막 받는 중", "작성 중")
 DONE_STAGES = ("커밋됨", "실패")
@@ -275,7 +277,10 @@ def _order(branch: str) -> tuple:
 
 def _run(cmd: str):
     def run(args: list[str], cwd: Path) -> subprocess.CompletedProcess:
-        return subprocess.run([cmd, *args], cwd=cwd, capture_output=True, text=True)
+        try:
+            return subprocess.run([cmd, *args], cwd=cwd, capture_output=True, text=True)
+        except OSError as err:  # worktree 가 없어진 cwd 등 — 데몬을 죽이지 말고 실패로 돌려준다
+            return subprocess.CompletedProcess([cmd, *args], 127, "", str(err))
     return run
 
 
@@ -304,7 +309,7 @@ class Runner:
         self.state.setdefault("jobs", {})
         self.state.setdefault("batches", [])
         self.running: dict[str, dict] = {}  # 브랜치 → {"proc", "t0", "offset"}
-        self.reaping: list = []              # 시간 초과로 죽인 프로세스 — 좀비가 안 남게 poll 한다
+        self.reaping: list[dict] = []        # 시간 초과로 죽인 {"proc", "t_kill", "hard"} — 좀비가 안 남게 poll 한다
         self.idle_since: float | None = None
         self.dirty = False
 
@@ -371,6 +376,7 @@ class Runner:
         rel = f"{WORKTREES}/{branch}"
         wt = self.root / rel
         self._set(branch, started=self._now_iso())
+        self._save()  # 띄운 뒤 저장 전에 죽어도 recover 가 started 를 보고 닫는다
         for args in (["fetch", "-q", "origin", "main"], ["worktree", "add", "-b", branch, rel, "origin/main"]):
             if self.git(args, self.root).returncode != 0:
                 return self._fail(branch, "worktree 생성 실패")
@@ -428,7 +434,7 @@ class Runner:
                 except ProcessLookupError:
                     pass
                 del self.running[branch]
-                self.reaping.append(proc)
+                self.reaping.append({"proc": proc, "t_kill": self.clock(), "hard": False})
                 self._fail(branch, "시간 초과 (20분)", last_stage=stage)
             return
         del self.running[branch]
@@ -455,11 +461,26 @@ class Runner:
             self.state["jobs"][b]["batched"] = True
         self.dirty = True
 
+    def _reap(self) -> None:
+        """SIGTERM 을 무시하면 KILL_GRACE_SEC 뒤 SIGKILL — 안 그러면 reaping 이 비지 않아 유휴 종료가 영영 안 온다."""
+        alive = []
+        for r in self.reaping:
+            if r["proc"].poll() is not None:
+                continue
+            if not r["hard"] and self.clock() - r["t_kill"] >= KILL_GRACE_SEC:
+                r["hard"] = True
+                try:
+                    self.killpg(r["proc"].pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    continue
+            alive.append(r)
+        self.reaping = alive
+
     def tick(self) -> bool:
         busy = self._intake()
         for branch, run in list(self.running.items()):
             self._watch(branch, run)
-        self.reaping = [p for p in self.reaping if p.poll() is None]
+        self._reap()
         for branch in self._waiting():
             if len(self.running) >= MAX_PARALLEL:
                 break
@@ -556,10 +577,10 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
             raise RuntimeError("cherry-pick 실패")
         return {"pr_branch": f"ms-{today}-pr{len(finish_calls)}", "url": "u", "branches": [], "skipped": []}
 
-    def make(**kw):
-        return Runner(git=fake_git, spawn=fake_spawn, clock=lambda: now[0], finish=fake_finish, root=root,
-                      state_path=state_path, pending_dir=pend, logs_dir=logs,
-                      killpg=lambda pid, sig: killed.append((pid, sig)), **kw)
+    def make(at=base, git=fake_git):
+        return Runner(git=git, spawn=fake_spawn, clock=lambda: now[0], finish=fake_finish, root=root,
+                      state_path=at / "state.json", pending_dir=at / "pending", logs_dir=at / "logs",
+                      killpg=lambda pid, sig: killed.append((pid, sig)))
 
     def job(n, **over):
         return {"video_id": f"vid{n:08d}", "skill": "youtube-study-note", "folder": "invest",
@@ -603,7 +624,7 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
 
     now[0] = 1000 + 1201  # 3 은 1000 에 시작 → 초과, 4 는 1003 에 시작 → 아직
     r.tick()
-    three, four_stage = dict(jobs_["ms-261215-3"]), jobs_["ms-261215-4"]["stage"]
+    three, four_stage, killed_then = dict(jobs_["ms-261215-3"]), jobs_["ms-261215-4"]["stage"], list(killed)
     finish_before = len(finish_calls)
     has_commit.add("ms-261215-4")
     procs["ms-261215-4"].code = 0
@@ -653,6 +674,47 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
     r2.recover()
     rj = read_json(state_path, {}).get("jobs", {})
 
+    # SIGTERM 을 무시하는 워커
+    write_json_atomic(base / "r3/pending/ms-261215-30.json", job(30))
+    r3 = make(base / "r3")
+    now[0] = 10000.0
+    r3.tick()
+    p30 = procs["ms-261215-30"]
+    now[0] += 1201
+    r3.tick()  # SIGTERM
+    killed.clear()
+    now[0] += 29
+    r3.tick()
+    no_kill_yet = killed == []
+    now[0] += 1
+    r3.tick()
+    sigkill = killed == [(p30.pid, signal.SIGKILL)]
+    p30.code = -9
+    now[0] += 1
+    r3.tick()
+    reaped = r3.reaping == []
+    idle3 = []
+    for dt in (1, 1800):
+        now[0] += dt
+        idle3.append(r3.tick())
+
+    # git 이 OSError 를 내는 경우 (worktree 가 사라진 cwd) — 진짜 git 래퍼
+    missing = _run("git")(["log", "-1"], base / "no-such-worktree")
+    r4 = make(base / "r4", git=_run("git"))
+    r4.state["jobs"]["ms-261215-40"] = {**job(40), "stage": "작성 중", "started": "x", "log": None}
+    r4.running["ms-261215-40"] = {"proc": types.SimpleNamespace(pid=1, poll=lambda: 0), "t0": now[0],
+                                  "offset": 0, "start": 0}
+    t4 = r4.tick()
+    forty = r4.state["jobs"]["ms-261215-40"]
+
+    # 띄우기 직전에 started 가 이미 저장돼 있어야 한다
+    seen_started = []
+    write_json_atomic(base / "r5/pending/ms-261215-50.json", job(50))
+    r5 = make(base / "r5")
+    r5.spawn = lambda argv, **kw: (seen_started.append(read_json(base / "r5/state.json", {})["jobs"]
+                                                       ["ms-261215-50"].get("started")), _FakeProc(9))[1]
+    r5.tick()
+
     order = sorted(["ms-261215-10", "ms-261215-9", "ms-261216-1"], key=_order)
 
     return [
@@ -674,7 +736,7 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
         ("worktree 실패 → 그 건만 실패, runner 계속", five["stage"] == "실패" and five["reason"] == "worktree 생성 실패"
          and t_wt is True),
         ("1201초 → 시간 초과", three["stage"] == "실패" and three["reason"] == "시간 초과 (20분)"
-         and three.get("last_stage") == "자막 받는 중" and killed == [(102, signal.SIGTERM)]),
+         and three.get("last_stage") == "자막 받는 중" and killed_then == [(102, signal.SIGTERM)]),
         ("시간 안 된 건은 계속", four_stage == "자막 받는 중" and finish_before == 0),
         ("모두 끝나면 finish 1회", finish_one == 1 and finish_still_one == 1 and all_batched),
         ("finish 에 KST 오늘·묶을 건", first_batch_today == kst_today()
@@ -689,6 +751,12 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
          and rj["ms-261215-21"]["stage"] == "실패"),
         ("복구는 안 시작한 대기·끝난 건을 안 건드림", rj["ms-261215-22"]["stage"] == "대기"
          and rj["ms-261215-23"]["stage"] == "커밋됨"),
+        ("TERM 무시 → 30초 뒤 SIGKILL", no_kill_yet and sigkill),
+        ("SIGKILL 뒤 회수 → 유휴 종료 가능", reaped and idle3 == [True, False]),
+        ("git 래퍼: 없는 cwd → 127, 예외 없음", missing.returncode == 127 and missing.stderr),
+        ("git OSError → 그 건만 실패, runner 계속", t4 is True and forty["stage"] == "실패"
+         and "ms-261215-40" not in r4.running),
+        ("띄우기 전에 started 저장", bool(seen_started) and bool(seen_started[0])),
         ("번호 순 정렬 (10 > 9, 날짜 먼저)", order == ["ms-261215-9", "ms-261215-10", "ms-261216-1"]),
     ]
 
