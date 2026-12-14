@@ -80,9 +80,11 @@ def branch_name(today: str, n: int) -> str:
 
 def read_json(path: Path, default):
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
         return default
+    # default 가 None 이면 타입 제약 없음. 아니면 유효 JSON 이어도 타입이 다르면(dict 기대인데 list) default.
+    return data if default is None or isinstance(data, type(default)) else default
 
 
 def write_json_atomic(path: Path, obj) -> None:
@@ -202,6 +204,9 @@ def selftest():
     writing = error_of(lambda: enq({**ok_job, "video_id": "WRITING0001"}))
     committed = enq({**ok_job, "video_id": "DONE0000001"})
     pending_doc = read_json(pend / f"{first}.json", {})
+    wrong_type = tmp / "wrong-type.json"
+    wrong_type.write_text("[1, 2]")
+    rj_wrong, rj_none = read_json(wrong_type, {}), read_json(wrong_type, None)
 
     results, errs = [], []
     lock = threading.Lock()
@@ -246,6 +251,7 @@ def selftest():
         ("커밋됨 영상은 다시 접수 허용", committed.startswith("ms-261215-")),
         ("동시 접수 8회 → 번호 중복 없음", not errs and len(set(results)) == 8),
         ("원자적 쓰기 임시 파일 안 남음", not list(pend.glob("*.tmp"))),
+        ("read_json: 타입이 default 와 다르면 default", rj_wrong == {} and rj_none == [1, 2]),
         ("죽은 PID", pid_alive(dead) is False),
         ("산 PID", pid_alive(live) is True),
         ("PID 파일 없음", pid_alive(tmp / "none.pid") is False),
