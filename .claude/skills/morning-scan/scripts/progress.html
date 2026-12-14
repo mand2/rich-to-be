@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모닝스캔 진행</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap">
+
+<style>
+  /* 색 토큰·글꼴은 template.html 과 같다. 바꾸면 둘 다 고친다. */
+  :root {
+    --bg: #F4F2F1;
+    --surface: #FFFFFF;
+    --surface-2: #FAF8F7;
+    --border: #E4DFDD;
+    --border-strong: #D2CBC8;
+    --text: #1B1817;
+    --text-2: #5C5451;
+    --text-3: #8B817D;
+    --accent: #A32B2B;
+    --accent-ink: #A32B2B;
+    --accent-wash: #F6E9E7;
+    --shadow: 0 1px 2px rgba(27, 24, 23, .05), 0 6px 18px -10px rgba(27, 24, 23, .18);
+
+    --f-display: "Gowun Batang", "Nanum Myeongjo", Georgia, serif;
+    --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161413;
+      --surface: #1E1B1A;
+      --surface-2: #262221;
+      --border: #332E2C;
+      --border-strong: #453E3B;
+      --text: #EDE9E7;
+      --text-2: #A79E9A;
+      --text-3: #7B7270;
+      --accent: #E68A8A;
+      --accent-ink: #E68A8A;
+      --accent-wash: #3A2321;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px -10px rgba(0, 0, 0, .7);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #161413;
+    --surface: #1E1B1A;
+    --surface-2: #262221;
+    --border: #332E2C;
+    --border-strong: #453E3B;
+    --text: #EDE9E7;
+    --text-2: #A79E9A;
+    --text-3: #7B7270;
+    --accent: #E68A8A;
+    --accent-ink: #E68A8A;
+    --accent-wash: #3A2321;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px -10px rgba(0, 0, 0, .7);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--f-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 72px; }
+
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--text);
+  }
+
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 38px);
+    line-height: 1.14;
+    margin: 0;
+  }
+
+  .runner {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-2);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  .runner.down { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-wash); }
+
+  .sec-head { display: flex; align-items: baseline; gap: 12px; margin: 36px 0 14px; }
+  .sec-head h2 { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin: 0; }
+  .sec-head .rule { flex: 1; height: 1px; background: var(--border-strong); }
+  .sec-head .note { font-family: var(--f-mono); font-size: 11px; color: var(--text-3); }
+
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; box-shadow: var(--shadow); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: 0; }
+  td.mono, .mono { font-family: var(--f-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  td.title { min-width: 220px; word-break: break-word; }
+  td.path { color: var(--text-2); word-break: break-all; max-width: 260px; }
+  td.chan { color: var(--text-2); white-space: nowrap; font-weight: 600; }
+
+  .stage {
+    display: inline-block;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    white-space: nowrap;
+    color: var(--text-2);
+  }
+  .stage.run { border-color: var(--accent); color: var(--accent-ink); }
+  .stage.ok { background: var(--surface-2); color: var(--text); }
+  .stage.fail { background: var(--accent-wash); border-color: var(--accent); color: var(--accent-ink); }
+
+  .empty { margin: 0; padding: 22px 14px; font-size: 13.5px; color: var(--text-3); }
+
+  .batches { display: flex; flex-direction: column; gap: 10px; }
+  .batch {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 13px 16px;
+    font-size: 13px;
+  }
+  .batch a { color: var(--accent-ink); }
+  .batch ul { margin: 6px 0 0; padding-left: 18px; color: var(--text-2); }
+  .batch .err { color: var(--accent-ink); }
+
+  footer {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--text-3);
+  }
+
+  @media (max-width: 620px) {
+    .wrap { padding: 30px 16px 56px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">모닝스캔 · 노트 작업</p>
+      <h1>진행 상황</h1>
+    </div>
+    <span class="runner" id="runner">runner 확인 중…</span>
+  </header>
+
+  <div class="sec-head">
+    <h2>작업</h2>
+    <span class="rule"></span>
+    <span class="note">번호 순 · 2초마다 갱신</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>번호</th><th>채널</th><th>제목</th><th>형식</th><th>단계</th><th>경과</th><th>사유 / 로그</th><th>노트</th></tr>
+      </thead>
+      <tbody id="jobs"></tbody>
+    </table>
+    <p class="empty" id="no-jobs" hidden>접수된 작업 없음</p>
+  </div>
+
+  <div class="sec-head">
+    <h2>묶음</h2>
+    <span class="rule"></span>
+    <span class="note">성공 건을 PR 하나로</span>
+  </div>
+
+  <div class="batches" id="batches"></div>
+
+  <footer id="updated">—</footer>
+
+</div>
+
+<script>
+  // 브리지(bridge.py)의 /state.json 을 2초마다 읽어 그린다. 이 페이지는 읽기만 한다.
+  (function () {
+    const POLL_MS = 2000;
+    const SKILL_LABEL = { 'youtube-study-note': '스터디 노트', 'news-briefing-digest': '뉴스브리핑' };
+    const RUNNING = ['자막 받는 중', '작성 중'];
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+
+    // ms-261215-4 → [261215, 4]. 날짜, 그다음 하루 안 번호 순.
+    function order(branch) {
+      const m = /^ms-(\d{6})-(\d+)$/.exec(branch || '');
+      return m ? [Number(m[1]), Number(m[2])] : [0, 0];
+    }
+
+    function mmss(sec) {
+      if (!(sec >= 0)) return '';
+      const s = Math.floor(sec);
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function elapsed(job) {
+      const start = Date.parse(job.started || '');
+      if (isNaN(start)) return '';
+      const end = job.ended ? Date.parse(job.ended) : Date.now();
+      return mmss((end - start) / 1000);
+    }
+
+    function stageCell(job) {
+      // runner 가 집어 갔지만 아직 워커 로그가 단계를 바꾸기 전이면 '시작됨' 이라 보인다.
+      const label = job.stage === '대기' && job.started ? '시작됨' : (job.stage || '');
+      let cls = 'stage';
+      if (RUNNING.includes(job.stage) || label === '시작됨') cls += ' run';
+      else if (job.stage === '커밋됨' || job.stage === 'PR 열림') cls += ' ok';
+      else if (job.stage === '실패') cls += ' fail';
+      return el('span', cls, label);
+    }
+
+    function renderJobs(jobs) {
+      const body = document.getElementById('jobs');
+      const rows = Object.entries(jobs || {}).map(([branch, job]) => ({ ...job, branch: job.branch || branch }));
+      rows.sort((a, b) => {
+        const [da, na] = order(a.branch), [db, nb] = order(b.branch);
+        return da - db || na - nb;
+      });
+      body.replaceChildren(...rows.map(job => {
+        const tr = el('tr');
+        tr.append(el('td', 'mono', job.branch));
+        tr.append(el('td', 'chan', job.channel || ''));
+        tr.append(el('td', 'title', job.title || job.video_id || ''));
+        tr.append(el('td', null, SKILL_LABEL[job.skill] || job.skill || ''));
+        const st = el('td');
+        st.append(stageCell(job));
+        tr.append(st);
+        tr.append(el('td', 'mono', elapsed(job)));
+        tr.append(el('td', 'mono path', [job.reason, job.log].filter(Boolean).join(' · ')));
+        tr.append(el('td', 'mono path', job.note || ''));
+        return tr;
+      }));
+      document.getElementById('no-jobs').hidden = rows.length > 0;
+    }
+
+    function renderBatches(batches) {
+      const box = document.getElementById('batches');
+      const list = (batches || []).slice().reverse();  // 최근 묶음 먼저
+      if (!list.length) {
+        box.replaceChildren(el('p', 'empty', '아직 묶음 없음'));
+        return;
+      }
+      box.replaceChildren(...list.map(b => {
+        const div = el('div', 'batch');
+        const head = el('div');
+        if (b.url) {
+          const a = el('a', null, b.url);
+          a.href = b.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          head.append('PR ', a);
+        } else if (b.error) {
+          head.append(el('span', 'err', '묶음 실패: ' + b.error));
+        } else {
+          head.append(el('span', null, b.pr_branch ? 'PR 미생성 · ' + b.pr_branch : 'PR 없음'));
+        }
+        if (b.ended) head.append(el('span', 'mono', '  ' + b.ended));
+        div.append(head);
+        if ((b.branches || []).length) div.append(el('div', 'mono', '포함: ' + b.branches.join(', ')));
+        if ((b.skipped || []).length) {
+          const ul = el('ul');
+          b.skipped.forEach(s => ul.append(el('li', null, Array.isArray(s) ? s.join(' — ') : String(s))));
+          div.append(el('div', null, '건너뜀'), ul);
+        }
+        return div;
+      }));
+    }
+
+    function renderRunner(up) {
+      const r = document.getElementById('runner');
+      r.className = 'runner' + (up ? '' : ' down');
+      r.textContent = up ? 'runner 실행 중' : 'runner 꺼짐 · 모닝스캔을 다시 돌리세요';
+    }
+
+    function tick() {
+      fetch('/state.json', { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error('state ' + r.status))))
+        .then(state => {
+          renderRunner(state.runner === true);
+          renderJobs(state.jobs);
+          renderBatches(state.batches);
+          document.getElementById('updated').textContent = '갱신 ' + new Date().toLocaleTimeString('ko-KR');
+        })
+        .catch(err => {
+          document.getElementById('updated').textContent = '브리지 응답 없음 — ' + err.message;
+        })
+        .finally(() => setTimeout(tick, POLL_MS));
+    }
+
+    tick();
+  })();
+</script>
+</body>
+</html>

@@ -226,6 +226,27 @@
   .act.primary:hover { background: var(--accent-ink); color: #fff; filter: brightness(1.08); }
   .act:disabled { cursor: default; opacity: .7; }
   .act.sent, .act.sent:hover { border-color: var(--border); background: var(--surface); color: var(--text-3); }
+  a.act { text-decoration: none; display: inline-block; }
+
+  /* 스터디 노트 버튼 옆 폴더 선택 (투자 / 부동산). 다이제스트는 후보의 기본 폴더를 쓴다. */
+  .folder {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .folder:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .runner-down {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--text-3);
+    padding: 6px 0;
+  }
 
   .meta-top {
     display: flex;
@@ -451,42 +472,73 @@
 </div>
 
 <script>
-  // cmux 브라우저 패널에서 열렸을 때만 동작한다. 로컬 브리지(scripts/bridge.py)가 응답하면 "정리하기" 버튼을 켜고,
-  // 클릭하면 브리지가 이 터미널에 /youtube-study-note 또는 /news-briefing-digest 명령을 타이핑한다.
+  // 로컬 브리지(scripts/bridge.py)가 이 페이지를 서빙할 때만 동작한다. /health 가 응답하면 "정리하기" 버튼을 켜고,
+  // 클릭하면 브리지가 작업을 큐에 접수한다 (실행은 runner.py). 진행은 /progress 에서 본다.
   // Artifact 페이지에서는 외부 fetch 가 막혀 있어 버튼이 그대로 숨겨진다.
   (function () {
     const BRIDGE_PORT = <!--BRIDGE_PORT-->;
     const base = 'http://127.0.0.1:' + BRIDGE_PORT;
+    const STUDY = 'youtube-study-note';
+    const FOLDERS = [['invest', '투자'], ['real-estate', '부동산']];
     const ctrl = new AbortController();
     setTimeout(() => ctrl.abort(), 1500);
+
+    function folderSelect() {
+      const sel = document.createElement('select');
+      sel.className = 'folder';
+      sel.setAttribute('aria-label', '스터디 노트 폴더');
+      FOLDERS.forEach(([value, label]) => sel.add(new Option(label + ' · ' + value, value)));
+      return sel;
+    }
+
+    function wire(btn) {
+      const row = btn.closest('.card, .qrow');
+      let folder = null;
+      if (btn.dataset.skill === STUDY) {
+        folder = folderSelect();
+        btn.after(folder);
+      }
+      btn.addEventListener('click', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const q = new URLSearchParams({ v: row.dataset.v, skill: btn.dataset.skill });
+        if (folder) q.set('folder', folder.value);  // 다이제스트는 폴더를 보내지 않는다 — 후보의 기본 폴더
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '접수 중…';
+        fetch(base + '/note?' + q)
+          .then(r => r.json().then(j => (r.ok && j.ok ? j : Promise.reject(new Error(j.error || r.status)))))
+          .then(j => {
+            const link = document.createElement('a');
+            link.className = 'act sent';
+            link.href = base + '/progress';
+            link.textContent = '접수 ' + j.branch + ' → 진행 보기';
+            btn.replaceWith(link);
+            if (folder) folder.remove();
+          })
+          .catch(err => {
+            btn.disabled = false;
+            btn.textContent = label + ' (실패: ' + err.message + ')';
+            console.error('bridge /note', err);
+          });
+      });
+    }
 
     fetch(base + '/health', { signal: ctrl.signal })
       .then(r => (r.ok ? r.text() : Promise.reject(new Error('health ' + r.status))))
       .then(text => {
         if (!text.startsWith('ok')) return;
         document.body.classList.add('bridge');
-        document.querySelectorAll('.act').forEach(btn => {
-          btn.addEventListener('click', ev => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            const card = btn.closest('.card');
-            const q = new URLSearchParams({ v: card.dataset.v, skill: btn.dataset.skill });
-            const label = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = '보내는 중…';
-            fetch(base + '/note?' + q)
-              .then(r => r.json().then(j => (r.ok && j.ok ? j : Promise.reject(new Error(j.error || r.status)))))
-              .then(() => {
-                btn.classList.add('sent');
-                btn.textContent = '터미널로 보냄 ✓';
-              })
-              .catch(err => {
-                btn.disabled = false;
-                btn.textContent = label + ' (실패, 다시)';
-                console.error('bridge /note', err);
-              });
+        if (text.includes('runner-down')) {
+          document.querySelectorAll('.card .actions, .qrow .actions').forEach(box => {
+            const msg = document.createElement('span');
+            msg.className = 'runner-down';
+            msg.textContent = 'runner 꺼짐 · 모닝스캔을 다시 돌리세요';
+            box.replaceChildren(msg);
           });
-        });
+          return;
+        }
+        document.querySelectorAll('.card .act, .qrow .act').forEach(wire);
       })
       .catch(() => { /* 브리지 없음 — 버튼은 숨긴 채로 둔다 */ });
   })();
