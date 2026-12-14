@@ -22,23 +22,25 @@ description: 팔로우하는 경제 유튜브 채널 5곳(한경 코리아마켓
 - **API 호출이 하나라도 실패하면 부분 결과 없이 통째로 끝난다** — stderr 에 `FAIL` 로 시작하는 줄, exit 1. 그러면 **여기서 멈춘다.** 발행하지 않고 그 줄을 그대로 사용자에게 보인다. 원인별 대처는 `references/rules.md` 트러블슈팅.
 - 스킬 인자에 `발행만` 이 있으면 이 단계를 건너뛴다 — `scripts/run.sh` 가 이미 돌려 놓은 경우다. 파일 확인은 `find .work/morning-scan -name morning-scan.html -mmin -1440` 한 줄이다 — 24시간 안에 갱신된 파일이 있으면 경로가 찍힌다. 안 찍히면 `FAIL  .work/morning-scan/morning-scan.html 이 없거나 24시간보다 오래됐다 — 발행만 모드인데 scan.py 가 안 돌았다` 로 보고하고 멈춘다 (어제 것을 오늘 것처럼 올리지 않는다).
 
-## 1½. 오른쪽 패널 (cmux 안일 때만)
+## 1½. bridge · runner 기동
 
-`CMUX_SURFACE_ID` 가 비어 있으면 이 절을 통째로 건너뛴다 (iTerm 등 다른 터미널, `발행만` 무인 모드).
+노트를 병렬로 만들 준비다. 둘 다 세션과 분리된 프로세스로 뜨고 바로 돌아온다 (`run_in_background` 아님). `발행만` 무인 모드에선 건너뛴다.
 
-1. 브리지를 백그라운드로 띄운다 — Bash 툴 `run_in_background: true`:
-   ```sh
-   .venv/bin/python .claude/skills/morning-scan/scripts/bridge.py
-   ```
-   stdout 첫 줄이 `OK` 면 된다. 이미 떠 있으면 대상 터미널만 이 세션으로 갱신하고 바로 끝난다 (그래도 `OK`). `FAIL` 이면 그 줄을 보고에 넣고 패널 없이 2 절로 간다 — 발행은 브리지와 무관하다.
-2. 오른쪽 패널에 연다:
-   ```sh
-   ~/.claude/skills/cmux-viewer-pane/scripts/cmux-view open http://127.0.0.1:47821/ --replace
-   ```
-   포트는 `scan.py` 의 `BRIDGE_PORT`. **파일 경로가 아니라 브리지 URL 로 열어야 버튼이 산다** — 페이지 JS 가 `/health` 로 브리지를 확인하고 그때만 버튼을 보인다.
-3. 사용자가 카드의 `정리하기` 버튼을 누르면 브리지가 이 터미널에 `/youtube-study-note <링크>` 또는 `/news-briefing-digest <링크>` 를 타이핑하고 Enter 를 친다. 그 다음은 평소 슬래시 커맨드와 같다 — 훅이 worktree 를 파고 스킬이 돈다. 기본 스킬은 제목에 `모닝루틴` 이 있으면 다이제스트, 아니면 스터디 노트 (`scan.py` `DIGEST_TITLE_KEYWORDS`). 작은 두 번째 버튼이 나머지 스킬이다. 눌린 명령이 다음 프롬프트로 들어오면 그냥 그 스킬을 돈다 — 모닝스캔이 시킨 게 아니라 사용자가 시킨 것이다.
+```sh
+.venv/bin/python .claude/skills/morning-scan/scripts/bridge.py --detach
+.venv/bin/python .claude/skills/morning-scan/scripts/runner.py start
+```
 
-Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 막혀 버튼이 자동으로 숨겨진다. (2026-09-29 cmux 안에서 실측: 패널→localhost fetch, `cmux send`→프롬프트 입력 둘 다 됨.)
+- `bridge.py --detach` 는 stdout 첫 줄이 `OK` 면 된다. 이미 떠 있으면 그대로 `OK`. `FAIL` 이면 그 줄을 보고에 넣고 2 절로 간다 — 발행은 브리지와 무관하다.
+- `runner.py start` 는 `OK  runner 시작` 또는 `OK  runner 이미 실행 중`.
+- `CMUX_SURFACE_ID` 가 있을 때만 (iTerm 등 다른 터미널에선 건너뛴다) 오른쪽 패널에 연다:
+  ```sh
+  ~/.claude/skills/cmux-viewer-pane/scripts/cmux-view open http://127.0.0.1:47821/ --replace
+  ```
+  포트는 `scan.py` 의 `BRIDGE_PORT`. **파일 경로가 아니라 브리지 URL 로 열어야 버튼이 산다** — 페이지 JS 가 `/health` 로 브리지를 확인하고 그때만 버튼을 보인다.
+- 패널 카드의 `정리하기` 버튼은 브리지에 작업 파일을 접수시킬 뿐이다. 터미널에 아무것도 타이핑하지 않는다. 실행은 runner 가 영상마다 worktree 에서 `claude -p` 워커를 띄워 병렬로 한다. 기본 스킬은 제목에 `모닝루틴` 이 있으면 다이제스트, 아니면 스터디 노트 (`scan.py` `DIGEST_TITLE_KEYWORDS`). 진행은 `http://127.0.0.1:47821/progress`.
+
+Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 막혀 버튼이 자동으로 숨겨진다.
 
 ## 2. 발행
 
@@ -57,18 +59,28 @@ Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 
 
 ## 3. 보고
 
-정상이면: `scan.py` 의 stdout 을 그대로 옮긴다 (`OK` 줄 · 건수 줄 · 새 영상 `-` 줄들 · 걸러낸 `x` 줄들) 그리고 발행된 URL 한 줄. `->` 경로 줄은 뺀다. 페이지 내용을 다시 서술하지 않는다. 1½ 절을 했으면 `오른쪽 패널: http://127.0.0.1:47821/ — 카드의 정리하기 버튼이 이 터미널에 스킬 명령을 넣는다` 한 줄을 더한다.
+정상이면: `scan.py` 의 stdout 을 그대로 옮긴다 (`OK` 줄 · 건수 줄 · 새 영상 `-` 줄들 · 걸러낸 `x` 줄들, 그리고 `·` 직전 업로드 줄과 번호 메뉴까지) 그리고 발행된 URL 한 줄. `->` 경로 줄은 뺀다. 페이지 내용을 다시 서술하지 않는다. 끝줄은 `번호를 고르면 영상마다 별도 Claude 가 병렬로 노트를 만든다 · 진행: http://127.0.0.1:47821/progress`.
 
 `발행만` 모드면 scan.py stdout 이 없다. `.work/morning-scan/run.log` 에서 마지막 `─────` 구분선 이후의 `OK` 부터 `x` 줄까지를 옮기고, 없으면 발행된 URL 만 보고한다.
 
 문제가 있었으면 첫 줄이 `FAIL` 로 시작한다 (1·2 절의 문구 그대로). scan.py 의 FAIL 이면 `references/rules.md` 트러블슈팅에서 맞는 항목 한 줄을 사용자에게 같이 전한다. FAIL 보고에는 아래 마무리 줄을 붙이지 않는다.
 
-끝에 한 줄만 덧붙인다 — 새 영상 중 정리할 게 있으면 링크를 주면 `youtube-study-note` · `news-briefing-digest` 로 노트를 만든다는 것. 오른쪽 패널을 열었으면 "링크를 주거나 패널의 정리하기 버튼을 누르면" 으로 쓴다. `발행만` 모드(무인)에선 이 줄을 뺀다 — 읽는 사람이 없다.
+`발행만` 모드(무인)에선 번호 메뉴 안내와 끝줄을 뺀다 — 읽는 사람이 없다.
+
+## 4. 고르기
+
+보고 뒤 다음 사용자 메시지가 번호로 시작하는 선택 입력(숫자, 쉼표, 형식·폴더 단어만 있는 것, 예: `2, 4 브리핑, 5 real-estate`)이면 그 **원문을 그대로** 넘긴다:
+
+```sh
+.venv/bin/python .claude/skills/morning-scan/scripts/runner.py enqueue "<원문>"
+```
+
+출력을 그대로 보여 준다. 모델이 번호를 해석하거나 고치지 않는다. 노트를 직접 쓰지 않는다 — 워커가 만든다. `발행만` 모드는 이 절이 없다.
 
 ## 지키는 것
 
 - 이 스킬은 `notes/` 를 쓰지 않으므로 worktree 격리 대상이 아니다 (`.claude/skill-worktree.sh` 의 `case` 예외). 격리되면 `.env` · `.venv` · `.work/` 가 없어 반드시 실패한다. 시작할 때 `git rev-parse --absolute-git-dir` 와 `git rev-parse --path-format=absolute --git-common-dir` 가 다르면 워크트리 안이다 — 멈추고 그렇게 보고한다.
 - 새 영상이 있어도 자막을 받거나 내용을 요약하지 않는다. 그건 사용자가 다음에 링크를 주며 시키는 일이다.
-- 채널·규칙·기준값을 바꾸려면 `scan.py` 를 고친다. 이 파일이나 references 에 목록을 복제하지 않는다. 고친 뒤 `--selftest` (`scan.py` · `bridge.py` 둘 다).
-- 브리지는 127.0.0.1 전용이고, 터미널에 넣는 문자열은 `bridge.py` 의 `command_for()` 가 조립한 두 스킬 명령만이다 (스킬 이름 화이트리스트 + 11자 영상 ID). 임의 텍스트나 다른 명령을 보내는 기능을 추가하지 않는다 — 로컬 HTTP 요청이 터미널 입력으로 바뀌는 통로라서 좁게 유지하는 게 안전장치다.
+- 채널·규칙·기준값을 바꾸려면 `scan.py` 를 고친다. 이 파일이나 references 에 목록을 복제하지 않는다. 고친 뒤 `--selftest` (`scan.py` · `bridge.py` · `jobs.py` · `runner.py` · `batch.py` 전부).
+- bridge 는 127.0.0.1 전용이고 프로세스를 실행하지 않는다 — `jobs.enqueue` 로 작업 파일만 쓴다. 실행은 runner 만 한다. 접수 값은 스킬 2종·11자 영상 ID·폴더 3종 화이트리스트만 통과한다. 임의 텍스트나 다른 명령을 받는 기능을 추가하지 않는다.
 - 무인 실행(매일 아침 9시 launchd/cron)은 `references/schedule.md`. 지금은 수집까지만 무인이다.
