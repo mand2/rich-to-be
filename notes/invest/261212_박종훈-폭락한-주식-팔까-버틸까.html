@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>폭락한 주식, 팔아야 하나 버텨야 하나 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.step p { margin: 0 0 6px; }
+.step p:last-child { margin-bottom: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0 10px; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: var(--wash); font-weight: 600; font-size: 12.5px; }
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+  a { text-decoration: underline; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 하락장과 주도주 교체</div>
+    <h1>폭락한 주식, 팔아야 하나 버텨야 하나?</h1>
+    <div class="meta">박종훈의 지식한방 · 2026.12.12 · 27분 47초 · <a href="https://www.youtube.com/watch?v=K1tGT9FFGlQ">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    물린 주식을 무조건 버티는 것은 정답이 아니다. 폭락 뒤에는 주도주가 바뀐 적이 훨씬 많기 때문이다. 내가 산 값과 손익률은 지우고 고객·현금·해자 세 가지만 물어서, 셋에 답이 서면 버티고 서지 않으면 갈아탄다. 다만 실행은 폭락 중의 투매가 아니라 반등이 온 다음이다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 같은 고점에 물렸는데 26년 뒤가 달랐다</h2>
+    <p class="sub">영상의 출발점 — 2000년 닷컴 버블의 인기주와 비인기주 <time>0:00–3:36</time></p>
+    <div class="split">
+      <div class="card">
+        <h4>당시 가장 인기 있던 종목</h4>
+        <p>노텔은 2009년 파산 보호 신청으로 주식 가치가 제로가 됐다. 시스코는 고점에서 26년을 들고 있어 1.4배. 그나마 나은 마이크로소프트가 일곱 배인데, 본전을 찾는 데만 17년이 걸렸다.</p>
+      </div>
+      <div class="card">
+        <h4>당시 인기가 별로였던 종목</h4>
+        <p>아마존은 2000년 고점에 물렸어도 지금 47배, 애플은 265배. 당시 애플은 아이팟도 아이폰도 없어서 "망한 회사 취급"을 받았다.</p>
+      </div>
+    </div>
+    <p>나스닥이 5,100에서 1,100으로 5분의 1토막 난 하락장에서, 버텨서 보상받은 종목은 따로 있었다. 화자는 여기서 질문을 바꾼다. "버틸까 말까"가 아니라 <b>"내가 든 것이 다음 주도주인가"</b>가 문제라는 것. 하락장 뒤에 주도주가 바뀐다는 건 증시를 오래 한 사람은 다 아는 원칙인데, 최근 들어온 사람일수록 잘 나갔던 종목에 미련을 갖는다고 본다.</p>
+    <p>수많은 증권 유튜브가 "그대로 갖고 계세요"라고 권하는 이유도 짚는다. 원래 자기가 추천했던 종목이라 쉽게 무를 수 없다는 것이다. 그래서 판단은 투자자가 직접 해야 한다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>주도주 교체 <em>leadership change</em></h4>
+      <p>시장을 이끄는 종목이 바뀌는 것. 화자는 미국 시장은 경쟁이 치열해 선두 교체가 끝없이 일어나고, 재계 순위가 잘 안 바뀌는 편인 한국도 꽤 많이 바뀐다고 설명한다.</p>
+      <p class="aside"><b>포인트</b> — "일반적으로 폭락한 다음에는 주도주가 안 바뀐 적보다는 바뀐 적이 훨씬 많습니다."</p>
+    </div>
+
+    <div class="term">
+      <h4>닷컴 버블 붕괴 <em>dot-com bust</em></h4>
+      <p>2000년 나스닥이 5,100에서 1,100까지 떨어진 하락장. 지수가 본전을 찾는 데 15년이 걸렸다.</p>
+      <p class="aside"><b>포인트</b> — 주가만 5분의 1토막 난 게 아니라 인터넷망 사용료도 10분의 1토막이 났다. 이 영상의 논리는 두 번째 숫자에서 갈린다.</p>
+    </div>
+
+    <div class="term">
+      <h4>손익률</h4>
+      <p>내가 산 가격 대비 지금 가격. 10만 원에 사서 5만 2천 원이면 −48%.</p>
+      <p class="aside"><b>포인트</b> — "이 숫자는 나만 아는 숫자거든요." 시장은 내가 얼마에 샀는지 모르고 기억하지도 못한다. 그래서 사고파는 기준이 될 수 없다.</p>
+    </div>
+
+    <div class="term">
+      <h4>해자 <em>moat</em></h4>
+      <p>기업이 가격 경쟁을 하지 않고 자기만의 가격을 설정할 수 있게 해 주는 보호막. 독과점이거나 그 기업만의 브랜드 로열티 같은 것이다.</p>
+      <p class="aside"><b>비유</b> — 성을 둘러싼 물길. 물을 넣어서 성으로 공격을 못 하게 막아 놓은 것.</p>
+    </div>
+
+    <div class="term">
+      <h4>총알</h4>
+      <p>좋은 기업이 싸게 나왔을 때 살 수 있도록 남겨 두는 현금. 워런 버핏은 해자 기업이 세일할 때를 대비해 항상 현금을 갖고 있다.</p>
+      <p class="aside"><b>비유</b> — 백화점에서 100만 원짜리 물건을 갑자기 30만 원에 판다. 현금이 없으면 그 세일에 동참할 수 없다.</p>
+    </div>
+
+    <div class="term">
+      <h4>하락장 속 반등 <em>bear market rally</em></h4>
+      <p>폭락하는 중간에 나오는 큰 폭의 상승. 닷컴 버블 때는 아홉 번 있었고 가장 큰 것이 45%, 평균 23%였다.</p>
+      <p class="aside"><b>읽는 법</b> — 두 방향으로 읽는다. 하락장이 끝났다고 속을 수 있는 함정이면서, 바닥에서 투매할 필요가 없다는 근거이기도 하다.</p>
+    </div>
+
+    <div class="term">
+      <h4>밸류체인 <em>가치 사슬</em></h4>
+      <p>AI로 치면 고객에게 요금을 받는 회사와 그 서비스의 인프라를 공급하는 회사가 이어진 사슬. 화자는 이 중 어느 쪽에서 독점이 일어나느냐가 이익의 행방을 정한다고 본다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">"버티면 된다"를 허무는 데서 "언제 무엇으로 갈아탈까"까지 9단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>가장 사랑받던 1등도 사라졌다 <time>5:02–6:16</time></h4>
+        <p>"1등이니까 괜찮다"부터 무너진다. 루슨트는 미국에서 주주가 가장 많은 주식(530만 명)이었는데 84달러에서 55센트가 됐다. 노텔은 세계 9위 기업으로 캐나다 대표 지수의 35%를 혼자 떠받쳤지만 2009년 파산 보호를 신청했다. 이 회사가 망하면 IT 혁명도 끝이라고 믿은 사람들이 전 재산을 잃었다.</p>
+        <blockquote>"루슨트가 가장 잘 나갔던 기업이니까 루슨트만 끝까지 갖고 있어야지 했던 사람들은 큰돈을 날린 거예요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>그렇다고 많이 빠진 게 나쁜 신호도 아니다 <time>3:36–4:11</time></h4>
+        <p>아마존도 중간에 94%, 20분의 1토막이 났다. 하락폭만 봤다면 버렸을 주식인데, 그 바닥에서 샀다면 840배다. 1등이었다는 사실도, 많이 빠졌다는 사실도 답을 주지 않는다. 둘 다 과거이기 때문이다.</p>
+        <blockquote>"얼마나 떨어졌냐는 그 회사 주가의 미래를 절대로 보여 주지 않습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>왜 바뀌나 — 싸진 인프라 위에서 새 주인공이 큰다 <time>6:16–9:29</time></h4>
+        <p>버블이 꺼지자 인터넷망 사용료가 10분의 1토막이 났고, 일부 기업만 쓰던 초고속 인터넷이 각 가정에 깔렸다. 그 위에서 DVD를 우편 배송하던 넷플릭스가 스트리밍으로 넘어갔고(2002년 상장 후 560배), 애플 아이튠즈가 퍼졌고, 구글(2004년 상장)과 유튜브(2005년)가 나왔다. 엔비디아도 닷컴의 주역이 아니었지만 2002년 10월 바닥에서 2,000배가 올랐다. 망을 깔던 루슨트·노텔·시스코에는 위기였던 가격 붕괴가 망을 쓰는 기업에는 기회였다.</p>
+        <blockquote>"닷컴 버블 붕괴된 게 어떤 기업한테는 위기였지만 어떤 기업한테는 정말 엄청난 기회가 됐습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>한국도 같았다 — 코스닥과 네이버 <time>9:29–10:47</time></h4>
+        <p>코스닥은 2000년 3월 10일 2,834에서 2026년 12월 10일 734로 4분의 1토막. 기준점 1,000보다도 26% 낮다. 당시 다섯 달 만에 150배 오른 주도주는 새롬기술(자막 표기는 "새로운 기술")이었다. 그것이 무너질 때 주목받지 못하던 네이버가 등장했다. 상장 당시 시가총액 3,200억 원, 지금은 25조 원이다.</p>
+        <blockquote>"우리는 끝없이 새로운 주도주를 찾아야지 과거에 대해서 자꾸만 미련을 갖는 거 이건 우리가 자산을 불리는 방법이 아니라는 겁니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>살아남는 쪽을 가르는 간단한 법칙은 없다 <time>10:47–12:40</time></h4>
+        <p>버텨서 성공한 예도 있다. 마이크로소프트는 1999년 꼭대기보다 7.4배가 됐다. 하지만 2016년에야 본전이었고, 17년이면 나스닥 지수(15년)도 못 따라간 것이다. 시스코·노텔·루슨트·마이크로소프트 '사대장' 중 누가 살지는 업종으로 가를 수 없다. 하드웨어가 죽고 소프트웨어가 살았다고 하기엔 야후 주주들도 큰 손해를 봤다. 그래서 업종이 아니라 기업이 가진 덕목을 봐야 한다.</p>
+        <blockquote>"하드웨어는 죽고 소프트웨어는 산다. B2C는 무조건 산다. 이런 식의 법칙이 있는 것도 절대 아니기 때문에…"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>그런데 우리는 기업이 아니라 손익률을 본다 <time>12:40–15:06</time></h4>
+        <p>화자가 든 뇌 촬영 실험에서 오른 주식을 판 비율은 41.2%, 내린 주식을 판 비율은 18.7%였다. 이익 난 것은 팔고 손해 난 것은 붙든다. 그런데 통계로는 판 주식이 들고 있는 주식보다 3.4%포인트 더 올랐다. 그래서 산 값과 손익률을 지우고 지금 값이 고평가인지 저평가인지만 봐야 한다.</p>
+        <blockquote>"오늘 처음 보는 회사라면 과연 이 값에 내가 주식을 사겠는가?"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>손익률 대신 물을 것 셋 — 고객·현금·해자 <time>15:06–17:04</time> <time>18:51–21:25</time></h4>
+        <p>고객이 늘고 있는가, 겨울을 넘길 현금이 있는가, 자기 값을 지킬 해자가 있는가. 셋 어디에도 내가 산 값은 없다. 화자는 이를 2003년 무렵의 애플에 대입한다.</p>
+        <table>
+          <tr><th>질문</th><th>당시 애플의 답</th></tr>
+          <tr><td>고객</td><td>아이팟 판매 2002년 38만 대 → 2003년 94만 대 → 2004년 442만 대 → 2005년 2,250만 대</td></tr>
+          <tr><td>현금</td><td>주가가 바닥이던 2003년에 45억 달러. 시가총액 48억 달러와 거의 같다</td></tr>
+          <tr><td>해자</td><td>아이팟이라는 독보적 기기와 음악 가게 아이튠즈로 만든 생태계</td></tr>
+        </table>
+        <p>바닥(이후 1,450배)을 맞히는 건 사실상 불가능했다. 하지만 아이팟을 엄청 팔겠다는 가이던스가 나온 2004년 말에는 알아볼 수 있었고, 그때부터도 360배다. 버핏은 2016년에 사서 네 배가 넘었다. 2004년부터 2016년까지 기회가 계속 열려 있었던 셈이다.</p>
+        <blockquote>"셋에 답이 서는 회사는 버텨도 됩니다. 근데 셋에 답이 서지 않는 경우는 갈아탈 이유가 생기는 거죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">8</div>
+      <div class="body">
+        <h4>알아봐도 총알이 없으면 못 산다 <time>17:04–18:51</time> <time>21:38–22:49</time></h4>
+        <p>버핏은 산업이 세상을 얼마나 바꾸느냐에는 관심이 없었다. 해자가 없으면 가격 경쟁으로 마진이 남지 않고, 마진이 없으면 기업 가치가 오르지 않기 때문이다. "AI 혁명은 당연하니 AI 기업 주가는 다 오른다"가 완전히 틀린 얘기인 이유도 같다. 그 해자 기업이 아마존처럼 20분의 1토막으로 세일할 때를 위해 현금을 남긴다. 화자는 2027~2028년에 그런 기회가 올지도 모른다고 본다. 반대로 시장은 조바심을 자극해 전 재산, 심지어 빌린 돈까지 투입하게 만든다.</p>
+        <blockquote>"공포에서 벗어나는 힘, 용기는 현금에서 나옵니다. 현금이 있는 사람은 항상 용감할 수밖에 없어요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">9</div>
+      <div class="body">
+        <h4>계획은 주말에, 실행은 반등 때 <time>22:49–25:17</time></h4>
+        <p>금요일에 이미 주가가 폭락했으니 지금 당장 파는 것은 아니다. 닷컴 붕괴 때도 직선으로 떨어지지 않고 아홉 번 크게 반등했다. 바닥에서 투매하면 45% 반등에 다시 사고 또 폭락을 맞는 함정에 빠진다. 2001년 하반기가 그랬다. 이미 3분의 1토막 난 상태에서 45%쯤 오르자 하락장이 끝났다고 믿었지만, 지수는 결국 1,100까지 갔다. 그래서 반등이 오면 안심하는 게 아니라, 내 종목이 다음 주도주인지 따져 조정한다.</p>
+        <blockquote>"주식은 항상 반등을 한 다음에 포트폴리오를 조정하는 거지 이거 폭락장에서 투매를 해버리면 나중에 후회해서…"</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">영상 밖에서도 통하는 원칙</p>
+
+    <div class="insight">
+      <h4>① 나만 아는 숫자는 판단 근거가 아니다</h4>
+      <p>이미 들인 돈과 시간은 내게만 무겁고, 상대와 시장에는 존재하지 않는다. 계속할지 그만둘지는 "지금 처음 본다면 이 조건에 시작하겠는가"로 다시 물어야 한다. 주식뿐 아니라 오래 끌어온 프로젝트나 계약에도 같은 질문이 통한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 누군가의 폭락은 다른 누군가의 원가 절감이다</h4>
+      <p>버블이 꺼질 때 무너진 회사만 보면 절반만 본 것이다. 무엇의 값이 헐값이 됐는지, 그 싼 값으로 전에는 불가능했던 사업을 할 수 있게 된 쪽이 누구인지가 다음 주인공의 단서가 된다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 산업의 승리와 기업의 승리는 다르다</h4>
+      <p>기술이 세상을 바꾼다는 예측이 맞아도 그 기술을 대표하던 회사는 망할 수 있다. 성장의 크기보다 "그 이익을 누가 지킬 수 있는가"를 물어야 한다. 값을 스스로 정하지 못하는 회사에서 성장은 경쟁자와 고객에게 흘러간다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 용기는 마음가짐이 아니라 준비 상태다</h4>
+      <p>위기에 침착한 사람은 담력이 센 게 아니라 여유분을 남겨 둔 사람이다. 공포 속에서 잘 판단하고 싶다면 다짐을 늘릴 게 아니라, 평온할 때 선택지를 쥐고 있을 구조를 먼저 만들어야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ '무엇을'과 '언제'는 따로 결정한다</h4>
+      <p>바꿔야 한다는 판단이 옳아도 가장 나쁜 순간에 실행하면 손해다. 기준과 계획은 시장이 닫힌 조용한 때 세워 두고, 실행은 유리한 국면을 기다린다. 둘을 한꺼번에 하면 공포가 계획을 대신 쓴다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>내 포트폴리오 주말 점검</b> — 산 값과 손익률을 가리고 종목마다 고객이 느는지, 현금이 충분한지, 해자가 있는지 적어 본다. 마지막 질문은 "새로운 돈으로 산다 해도 사겠는가".</li>
+      <li><b>폭락 뒤의 반등</b> — 화자가 말한 조정 시점. 닷컴 때 평균 23%, 최대 45%였다. 반등을 하락장의 끝으로 읽지 말고, 답이 서지 않는 종목을 바꾸는 기회로 쓴다.</li>
+      <li><b>2027~2028년</b> — 화자가 큰 투자 기회가 올 수 있다고 본 구간. 그때까지 총알이 남아 있는지가 관건이다.</li>
+      <li><b>AI 밸류체인의 독점이 어느 쪽에서 나오나</b> <time>25:17–25:56</time> — 고객에게 요금을 받는 쪽인가, 인프라를 공급하는 쪽인가. 화자는 양쪽이 적당히 다 버는 상황은 오지 않는다고 본다. 요금이나 장비 가격을 마음대로 올리는 쪽이 신호다.</li>
+      <li><b>다음 주도주를 고르는 세 가지 확인</b> <time>26:02–26:29</time> — 나라(한국의 주도주가 다시 앞서나, 미국에서 나오나), 밸류체인에서 해자를 만들 회사, 그 주가가 지금 세일 중인지 고평가인지.</li>
+    </ul>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리 (미측정 기본값 2.2초 보정). 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다. 인용은 자막의 명백한 오인식과 띄어쓰기만 고쳤고, 영상 중간의 칼럼·강의 안내는 뺐습니다.</footer>
+</div>
+</body>
+</html>
