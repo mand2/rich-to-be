@@ -12,7 +12,10 @@
 - `worker_argv` · `worker_prompt` · `stage_from_event` · `failure_reason` 은 워커 실행 계층의 순수 함수다.
 - `serve` (데몬, `start` 가 띄운다): pending/ 을 state.json 으로 옮기고, 작업마다 `.claude/worktrees/<브랜치>` 에서
   워커를 최대 3개 돌린다. 20분 넘으면 죽이고, 실행·대기가 0 이 되면 묶음을 batch.finish 에 넘기고, 30분 유휴면 끝난다.
-  runner.pid 에 flock 을 걸어 한 개만 돈다. 재시작하면 감시를 잃은 실행 중 항목은 `실패 · runner 재시작`.
+  runner.pid 에 flock 을 걸어 한 개만 돈다. 살아 있는지도 PID 값이 아니라 그 flock 으로 본다(jobs.runner_alive).
+- runner 가 SIGTERM 으로 끝나도 워커(`claude -p`, start_new_session 으로 띄운 별도 세션)는 죽지 않고 계속 돈다.
+  감시를 잃은 그 작업은 다음 `start` 의 recover 가 `실패 · runner 재시작` 으로 표시한다 — 워커가 그 사이 커밋을
+  끝냈어도 묶음(PR)에는 안 들어가고 worktree·브랜치만 남는다.
 """
 
 import fcntl
@@ -31,7 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jobs import (CANDIDATES_PATH, FOLDERS, LOGS_DIR, PENDING_DIR, RUNNER_PID, STAGES, STATE_PATH,  # noqa: E402
-                  JobError, enqueue, kst_today, pid_alive, read_json, validate, write_json_atomic)
+                  JobError, enqueue, kst_today, read_json, runner_alive, validate, write_json_atomic)
 from scan import BRIDGE_PORT, KST, ROOT  # noqa: E402
 
 SKILL_WORDS = {"브리핑": "news-briefing-digest", "다이제스트": "news-briefing-digest", "스터디": "youtube-study-note"}
@@ -105,8 +108,8 @@ def parse_selection(text: str, cands: dict) -> tuple[list[dict], list[str]]:
 
 
 def start_runner(spawn=subprocess.Popen, pid_path: Path = RUNNER_PID, logs_dir: Path = LOGS_DIR) -> bool:
-    """runner 가 이미 살아 있으면 False, 새로 띄웠으면 True."""
-    if pid_alive(pid_path):
+    """runner 가 이미 살아 있으면 False, 새로 띄웠으면 True. 살아 있음은 PID 가 아니라 runner.pid 의 flock 으로 본다."""
+    if runner_alive(pid_path):
         return False
     logs_dir.mkdir(parents=True, exist_ok=True)
     with open(logs_dir / "runner.log", "ab") as log:
@@ -141,7 +144,7 @@ def enqueue_text(text: str, now: datetime | None = None, *, cand_path: Path = CA
         except JobError as err:
             lines.append(f"  건너뜀: {numbers.get(job['video_id'])} — {err}")
             continue
-        except OSError as err:  # 디스크·권한 — 이 번호만 실패로 보고하고 다음 번호는 계속한다
+        except (OSError, ValueError) as err:  # 디스크·권한, 제목의 lone surrogate(UnicodeEncodeError) — 이 번호만 실패, 다음은 계속
             lines.append(f"  실패: {numbers.get(job['video_id'])} — 파일 쓰기 오류: {err}")
             continue
         accepted.append(branch)
@@ -279,9 +282,9 @@ def _order(branch: str) -> tuple:
 
 
 def _run(cmd: str):
-    def run(args: list[str], cwd: Path) -> subprocess.CompletedProcess:
-        try:
-            return subprocess.run([cmd, *args], cwd=cwd, capture_output=True, text=True)
+    def run(args: list[str], cwd: Path, input: str | None = None) -> subprocess.CompletedProcess:
+        try:  # input 이 있으면 stdin 으로 넘긴다 — 외부 문자열을 argv 에 싣지 않기 위해 (gh --body-file -)
+            return subprocess.run([cmd, *args], cwd=cwd, capture_output=True, text=True, input=input)
         except OSError as err:  # worktree 가 없어진 cwd 등 — 데몬을 죽이지 말고 실패로 돌려준다
             return subprocess.CompletedProcess([cmd, *args], 127, "", str(err))
     return run
@@ -506,14 +509,36 @@ class Runner:
         return self.clock() - self.idle_since < IDLE_EXIT_SEC
 
 
-def serve(pid_path: Path = RUNNER_PID) -> None:
-    """flock 으로 한 개만 돈다. PID 파일은 jobs.pid_alive 가 읽는다."""
+# ponytail: 0.05초 × 20 = 최대 1초. 실측이 아니라 jobs.runner_alive 탐침(LOCK_SH 를 마이크로초 단위로 쥠)과
+# 겹치는 순간만 넘기면 되는 값이다. 진짜 runner 가 떠 있을 때 두 번째 serve 가 1초 늦게 물러나는 비용뿐.
+# runner.log 에 "runner 이미 실행 중" 이 나오는데 runner 가 안 떠 있으면(탐침이 더 오래 쥐게 되면) 늘린다.
+LOCK_TRIES, LOCK_WAIT_SEC = 20, 0.05
+
+
+def _lock_pid_file(pid_path: Path, tries: int = LOCK_TRIES, wait: float = LOCK_WAIT_SEC) -> int | None:
+    """runner.pid 에 LOCK_EX 를 잡은 fd, 다른 runner 가 쥐고 있으면 None.
+
+    탐침과 잠깐 겹쳐도 포기하지 않게 몇 번 다시 해 본다. 잡은 뒤 경로가 같은 inode 인지 확인한다 — 끝나는
+    runner 가 unlink 한 옛 파일의 락을 쥐면 아무도 그 락을 못 보므로 두 번째 runner 가 뜰 수 있다.
+    """
     pid_path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(pid_path, os.O_RDWR | os.O_CREAT, 0o644)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
+    for _ in range(tries):
+        fd = os.open(pid_path, os.O_RDWR | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if os.fstat(fd).st_ino == os.stat(pid_path).st_ino:
+                return fd
+        except (BlockingIOError, FileNotFoundError):
+            pass
         os.close(fd)
+        time.sleep(wait)
+    return None
+
+
+def serve(pid_path: Path = RUNNER_PID) -> None:
+    """flock 으로 한 개만 돈다. 그 flock 을 jobs.runner_alive 가 탐침한다 (PID 값은 사람이 보라고 적는다)."""
+    fd = _lock_pid_file(pid_path)
+    if fd is None:
         print("OK  runner 이미 실행 중")
         return
     try:
@@ -770,6 +795,8 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
 
 
 def selftest():
+    import threading
+
     def raises(fn):
         try:
             fn()
@@ -793,10 +820,10 @@ def selftest():
     write_json_atomic(old_path, {**c, "scan_id": (now - timedelta(hours=25)).isoformat()})
     kw = {"state_path": tmp / "state.json", "pending_dir": tmp / "pending", "counter_path": tmp / "counter.json"}
 
-    live = tmp / "live.pid"
-    live.write_text(str(__import__("os").getpid()))
-    dead = tmp / "dead.pid"
-    dead.write_text("999999")
+    live = tmp / "live.pid"  # runner 가 살아 있음 = runner.pid 에 LOCK_EX 를 쥐고 있음 (끝에서 푼다)
+    live_fd = _lock_pid_file(live)
+    dead = tmp / "dead.pid"  # 살아 있는 PID(이 프로세스)가 적혀 있지만 락이 없다 = PID 가 재사용된 죽은 runner
+    dead.write_text(str(os.getpid()))
 
     def boom(*a, **k):
         raise AssertionError("띄우면 안 된다")
@@ -863,7 +890,39 @@ def selftest():
     finally:
         globals()["enqueue"] = real_enqueue
 
+    # 제목에 lone surrogate 가 있으면 pending 파일 쓰기가 UnicodeEncodeError(ValueError) — 그 번호만 실패
+    sur_path = tmp / "sur.json"
+    sur_c = {**c, "items": [{**it, "title": "깨진 제목 \ud800"} if it["n"] == 2 else it for it in c["items"]]}
+    sur_path.write_text(json.dumps(sur_c, ensure_ascii=True), encoding="utf-8")
+    kw_sur = {"state_path": tmp / "sur/state.json", "pending_dir": tmp / "sur/pending", "counter_path": tmp / "sur/counter.json"}
+    try:
+        sur_out = enqueue_text("2, 4", now, cand_path=sur_path, enqueue_kwargs=kw_sur, spawn=fake_spawn,
+                               pid_path=live, logs_dir=tmp / "logs")
+    except ValueError as err:
+        sur_out = [f"예외 전파: {type(err).__name__}"]
+
+    # serve 의 락: 탐침(LOCK_SH)과 잠깐 겹쳐도 잡고, 다른 runner 가 쥐고 있으면 포기한다
+    probe_pid = tmp / "probe.pid"
+    probe_pid.write_text("")
+    probe_fd = os.open(probe_pid, os.O_RDONLY)
+    fcntl.flock(probe_fd, fcntl.LOCK_SH)
+    threading.Timer(0.15, lambda: (fcntl.flock(probe_fd, fcntl.LOCK_UN), os.close(probe_fd))).start()
+    got_after_probe = _lock_pid_file(probe_pid, tries=20, wait=0.05)
+    blocked = _lock_pid_file(live, tries=3, wait=0.01)
+    probe_alive = runner_alive(probe_pid)
+    if got_after_probe is not None:
+        os.close(got_after_probe)
+    live_no_spawn = start_runner(spawn=boom, pid_path=live, logs_dir=tmp / "logs")
+    os.close(live_fd)
+
     checks = [
+        ("enqueue 제목 lone surrogate → 그 번호만 실패, 나머지 접수",
+         any(ln.startswith("  실패: 2 — ") for ln in sur_out) and any(ln.startswith("접수") for ln in sur_out)
+         and len(list((tmp / "sur/pending").glob("ms-*.json"))) == 1),
+        ("serve 락: 탐침과 겹쳐도 다시 해서 잡는다", got_after_probe is not None and probe_alive is True),
+        ("serve 락: 다른 runner 가 쥐고 있으면 None", blocked is None),
+        ("_run input → stdin", _run("cat")([], tmp, input="본문 | x\n").stdout == "본문 | x\n"),
+        ("PID 가 살아 있어도 락 없으면 띄움 (PID 재사용)", started is True),
         ("enqueue OSError → 그 번호만 실패, 나머지 접수",
          any(ln.startswith("  실패: 2 — ") and "No space left" in ln for ln in os_out)
          and any("접수 1건" in ln or ln.startswith("접수") for ln in os_out)
@@ -884,7 +943,7 @@ def selftest():
         ("24시간 지난 목록 거부", raises(lambda: load_candidates(old_path, now))),
         ("목록 없음 거부", raises(lambda: load_candidates(tmp / "none.json", now))),
         ("24시간 안 목록 통과", load_candidates(cpath, now)["scan_id"] == kst_iso),
-        ("runner 살아 있으면 안 띄움", start_runner(spawn=boom, pid_path=live, logs_dir=tmp / "logs") is False),
+        ("runner 살아 있으면(락) 안 띄움", live_no_spawn is False),
         ("죽어 있으면 띄움", started is True and cmd[1:] == [str(Path(__file__).resolve()), "serve"]),
         ("새 세션·DEVNULL·로그", spk.get("start_new_session") is True and spk.get("stdin") == subprocess.DEVNULL
          and (tmp / "logs" / "runner.log").exists()),

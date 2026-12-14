@@ -8,6 +8,14 @@
 - 워커가 노트를 추가(A)만 했는지 확인 → PR 브랜치 `ms-{today}-pr{n}` worktree 에 번호 순으로 최종본을 놓는다(워커당 커밋 1개)
   → push · `gh pr create` → 포함된 워커 worktree·브랜치 정리 → macOS 알림 1회.
 - 같은 묶음 안 add/add 파일명 충돌은 뒤 건을 `<stem>-2.html` (이미 있으면 -3 …) 로 이름만 바꿔 넣는다.
+- PR 이 열리면 PR worktree 와 로컬 PR 브랜치를 지운다 (리모트 브랜치는 PR 이 쓰므로 남는다). 실패면 전부 남긴다.
+- PR 본문은 `gh pr create --body-file -` 로 stdin 에 넘긴다 — 제목·채널 같은 외부 문자열을 argv 에 싣지 않는다.
+  PR 제목은 날짜·건수만 들어가므로 argv 다.
+
+한계 (알고 두는 것):
+- PR 에 들어가는 건 워커가 추가한 `notes/*/*.html` 뿐이다. 워커가 그 밖에 추가한 파일(이미지 등)은 빠진다.
+- 같은 영상을 이전 PR 이 머지되기 전에 다시 접수하면, 두 PR 이 같은 노트 경로를 추가해 뒤 PR 이 머지 충돌 난다.
+  (묶음 안 충돌만 -2 로 피하고, 아직 main 에 없는 다른 PR 의 경로는 모른다.)
 """
 
 import json
@@ -184,8 +192,8 @@ def finish(state: dict, today: str, *, git, gh, notify, root: Path = ROOT) -> di
         else:
             title = f"notes: 모닝스캔 {len(included)}건 ({today})"
             body = pr_body(included, skipped, failed)
-            pr = gh(["pr", "create", "--base", "main", "--head", res["pr_branch"], "--title", title, "--body", body],
-                    pr_wt)
+            pr = gh(["pr", "create", "--base", "main", "--head", res["pr_branch"], "--title", title, "--body-file", "-"],
+                    pr_wt, input=body)
             lines = [ln.strip() for ln in (pr.stdout or "").splitlines() if ln.strip()]
             if pr.returncode != 0 or not lines:
                 res["error"] = f"gh pr create 실패: {_err(pr)}"
@@ -196,6 +204,7 @@ def finish(state: dict, today: str, *, git, gh, notify, root: Path = ROOT) -> di
             git(["worktree", "remove", "--force", str(root / WORKTREES / j["branch"])], root)
             git(["branch", "-D", j["branch"]], root)
         git(["worktree", "remove", "--force", str(pr_wt)], root)
+        git(["branch", "-D", res["pr_branch"]], root)  # 로컬만 — 리모트 브랜치는 PR 이 쓴다
 
     drops = [j.get("reason") for j in failed] + [r for _, r in skipped]
     msg = f"성공 {len(included)} · 실패 {len(drops)}{_reason_summary(drops)}"
@@ -301,8 +310,8 @@ def selftest():
     gh = _Recorder(subprocess.CompletedProcess([], 0, "Creating pull request\nhttps://github.com/o/r/pull/7\n", ""))
     gh_calls = []
 
-    def fake_gh(args, cwd):
-        gh_calls.append((args, cwd))
+    def fake_gh(args, cwd, input=None):
+        gh_calls.append((args, cwd, input))
         return gh.result
 
     notify = _Recorder()
@@ -317,7 +326,7 @@ def selftest():
     one_clean = pr != "?" and "EDITED" not in _sh(["show", f"{pr}:{mr}"], origin)
     subjects = _sh(["log", "--format=%s", f"main..{pr}"], origin).split("\n") if pr != "?" else []
     gh_args = gh_calls[0][0] if gh_calls else []
-    body = gh_args[gh_args.index("--body") + 1] if "--body" in gh_args else ""
+    body = gh_calls[0][2] or "" if gh_calls else ""
     ok_checks = [
         ("PR 브랜치 이름", pr == "ms-261215-pr1"),
         ("두 워커 → PR 브랜치에 커밋 2개", pr != "?" and log_count(origin, pr) == base + 2),
@@ -339,14 +348,19 @@ def selftest():
          and "ms-261215-3" in body and "\\|" in body),
         ("성공 → 워커 worktree·브랜치 삭제", not wt_exists(clone, "ms-261215-1") and not branch_exists(clone, "ms-261215-1")),
         ("건너뛴 워커 worktree 는 보존", wt_exists(clone, "ms-261215-3") and branch_exists(clone, "ms-261215-3")),
-        ("PR worktree 삭제 · PR 브랜치 보존", not wt_exists(clone, pr) and branch_exists(clone, pr)),
+        ("PR worktree 삭제 · 로컬 PR 브랜치 삭제", not wt_exists(clone, pr) and not branch_exists(clone, pr)),
+        ("리모트 PR 브랜치는 남음", pr != "?" and git(["rev-parse", "--verify", "-q", f"refs/heads/{pr}"], origin)
+         .returncode == 0),
+        ("PR 본문은 stdin (--body-file -) · argv 에 본문·제목문자열 없음", "--body" not in gh_args
+         and gh_args[gh_args.index("--body-file") + 1:gh_args.index("--body-file") + 2] == ["-"]
+         and bool(body) and not any("파이프" in a or "채널" in a for a in gh_args)),
         ("알림 1회 · 문구", len(notify.calls) == 1 and notify.calls[-1][0] == "모닝스캔 노트"
          and notify.calls[-1][1] == "성공 2 · 실패 1 (기존 노트를 덮어씀 1) · https://github.com/o/r/pull/7"),
         ("state 는 안 건드림", all(not j["batched"] for b, j in st["jobs"].items() if b != "ms-261215-4")
          and st["batches"] == []),
         ("반환 키", {"pr_branch", "url", "branches", "skipped", "failed", "ended"} <= set(res)
          and "+09:00" in res.get("ended", "")),
-        ("PR 번호 이어 가기 (로컬 pr1 있음)", pr_number("261215", git, clone) == 2),
+        ("PR 번호 이어 가기 (로컬은 지워도 리모트 pr1 있음)", pr_number("261215", git, clone) == 2),
     ]
 
     # --- 전부 실패: 자막 없음 1, 덮어씀 1 → PR 없이 알림만
@@ -375,7 +389,8 @@ def selftest():
     push_fail = [
         ("push 실패 → 워커 브랜치 보존", branch_exists(clone, "ms-261215-1") and wt_exists(clone, "ms-261215-1")
          and bool(res.get("error"))),
-        ("push 실패 → PR worktree 보존 · gh 안 부름", wt_exists(clone, "ms-261215-pr1") and gh_calls == []
+        ("push 실패 → PR worktree·로컬 PR 브랜치 보존 · gh 안 부름", wt_exists(clone, "ms-261215-pr1")
+         and branch_exists(clone, "ms-261215-pr1") and gh_calls == []
          and res.get("url") is None),
         ("push 실패 알림", len(notify.calls) == 1 and "PR 실패" in notify.calls[-1][1]),
     ]
@@ -388,6 +403,8 @@ def selftest():
     gh_fail = [
         ("gh 실패 → error · 워커 보존", res.get("url") is None and "HTTP 422" in res.get("error", "")
          and wt_exists(clone, "ms-261215-1") and branch_exists(clone, "ms-261215-1")),
+        ("gh 실패 → PR worktree·로컬 PR 브랜치 보존", wt_exists(clone, "ms-261215-pr1")
+         and branch_exists(clone, "ms-261215-pr1")),
     ]
 
     def git_with_branches(lines):

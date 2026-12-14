@@ -83,4 +83,7 @@ Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 
 - 새 영상이 있어도 자막을 받거나 내용을 요약하지 않는다. 그건 사용자가 다음에 링크를 주며 시키는 일이다.
 - 채널·규칙·기준값을 바꾸려면 `scan.py` 를 고친다. 이 파일이나 references 에 목록을 복제하지 않는다. 고친 뒤 `--selftest` (`scan.py` · `bridge.py` · `jobs.py` · `runner.py` · `batch.py` 전부).
 - bridge 는 127.0.0.1 전용이고 프로세스를 실행하지 않는다 — `jobs.enqueue` 로 작업 파일만 쓴다. 실행은 runner 만 한다. 접수 값은 스킬 2종·11자 영상 ID·폴더 3종 화이트리스트만 통과한다. 임의 텍스트나 다른 명령을 받는 기능을 추가하지 않는다.
+- `/note` 는 요청 헤더 `X-Morning-Scan: 1` 이 있어야 접수한다 (없으면 403). 상태를 바꾸는 GET 이라 다른 웹페이지가 브라우저를 시켜 부르는 것(CSRF)을 막는 장치다 — 교차 출처에서 이 헤더를 붙이면 preflight 가 필요한데 bridge 는 OPTIONS 를 허용하지 않는다. 이 헤더를 빼거나 OPTIONS·`Access-Control-Allow-Headers` 를 열지 않는다.
+- 사용자가 `tailscale serve` 로 `/`(bridge)와 `/jobs`(→ `/progress`)를 자기 tailnet 에 의도적으로 노출해 두었다. 원격에서는 진행 페이지만 쓸 수 있고, 패널 버튼은 보는 기기의 127.0.0.1 을 부르므로 원격에선 동작하지 않는다. 버그가 아니니 고치려 하지 않는다.
+- runner 가 SIGTERM 으로 끝나도 워커(`claude -p`, 별도 세션)는 계속 돈다. 감시를 잃은 그 작업은 다음 `runner.py start` 의 recover 가 `실패 · runner 재시작` 으로 표시한다. runner 살아 있음은 PID 값이 아니라 `runner.pid` 의 flock 으로 판정한다.
 - 무인 실행(매일 아침 9시 launchd/cron)은 `references/schedule.md`. 지금은 수집까지만 무인이다.
