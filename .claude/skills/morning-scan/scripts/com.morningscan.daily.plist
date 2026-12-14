@@ -9,7 +9,7 @@
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>__경로__/.claude/skills/morning-scan/scripts/run.sh</string>
+    <string>__경로__/.claude/skills/morning-scan/scripts/daily.sh</string>
   </array>
 
   <key>WorkingDirectory</key>
@@ -31,11 +31,5 @@
   <string>__경로__/.work/morning-scan/launchd.out.log</string>
   <key>StandardErrorPath</key>
   <string>__경로__/.work/morning-scan/launchd.err.log</string>
-
-  <key>EnvironmentVariables</key>
-  <dict>
-    <key>PATH</key>
-    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
-  </dict>
 </dict>
 </plist>

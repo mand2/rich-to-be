@@ -1,64 +1,51 @@
-# 무인 실행 — 매일 아침 9시
+# 매일 아침 9시
 
-`scripts/run.sh` 가 진입점이다. 손으로 부를 때는 이 문서가 필요 없다 — 스킬을 부르면 된다.
+손으로 쓸 때는 이 문서가 필요 없다 — 스킬을 부르면 된다.
 
-> **지금은 수집까지만 무인이다.** 2026-09-04 실측(claude 2.1.260): `claude -p` print 모드에는 Artifact 툴이 없고 `--allowedTools` · `--tools` 로도 안 생긴다. 그래서 `run.sh` 는 기본으로 `scan.py` 만 돌리고 발행을 건너뛴다. 발행은 대화 세션에서 `/morning-scan 발행만` 한 번이다. 무인 발행까지 원하면 발행 경로를 Artifact 가 아닌 것(예: `notes/` 에 넣어 GitHub Pages 로)으로 바꿔야 하고, 그건 이 스킬 범위 밖의 결정이다. print 모드에 Artifact 툴이 생기면 `.env` 에 `MORNING_SCAN_PUBLISH=claude` 를 넣으면 옛 경로가 켜진다.
+## 흐름
 
-## 왜 로컬인가
+```
+09:00 launchd (com.morningscan.daily)
+  → scripts/daily.sh
+      → caffeinate -i, tailscale 이 꺼져 있었으면 켠다 (켜져 있었으면 손대지 않는다)
+      → 어제의 "모닝스캔" cmux 워크스페이스를 닫는다 (description = morning-scan-daily 로 찾는다)
+      → 새 "모닝스캔" 워크스페이스에서
+          claude --remote-control 모닝스캔 --permission-mode auto /morning-scan
+        → 대화형 Claude 가 스킬 전체를 돈다: 수집 → bridge·runner 기동 → Artifact 갱신 → 번호 메뉴
+사용자 (Claude 앱 → "모닝스캔" 세션)
+  → 번호를 보낸다 → runner.py enqueue → 워커가 병렬로 노트 → PR 1개
+  → 세션이 runner.py wait 로 기다렸다가 PushNotification → 휴대폰 알림
+10:00 daily.sh (1시간 뒤)
+  → runner.py wait 로 걸린 작업이 끝나기를 기다리고 5분 더 둔다
+  → "모닝스캔" 워크스페이스를 닫는다(Remote Control 종료). tailscale 은 이 실행이 켠 경우에만 끈다
+  → 오늘 PR 이 전부 머지되고 Pages 배포까지 끝났으면(PR 이 없었어도) 패널 서버(bridge)를 끈다 — 아니면 남겨 둔다
+  → 스크립트 종료와 함께 caffeinate 해제
+```
 
-클라우드 예약 작업으로도 만들어 봤지만, 무인 실행에서는 외부 URL 호출이 사람의 승인을 요구해서 매번 막혔다. 로컬에서는 파이썬 표준 라이브러리의 HTTP 호출이 그냥 되고, 승인 절차도 응답 캐시도 없다. 대신 **아침 9시에 컴퓨터가 켜져 있어야 한다.** macOS launchd 는 맥이 자고 있었으면 깨어난 직후 놓친 작업을 실행해 주므로 대부분의 날은 잡힌다.
+**왜 대화형 세션인가.** `claude -p` print 모드에는 Artifact 툴이 없다 (2026-09-04 실측, 2026-12-15 claude 2.1.347 재확인 — `ToolSearch` 로도 안 나온다). 그래서 launchd 가 직접 `claude -p` 로 발행할 수 없고, cmux 워크스페이스 안에 대화형 Claude 를 띄워 그 세션이 발행한다. `--remote-control` 이라 같은 세션에 Claude 앱으로 붙을 수 있고, 붙어 있을 때 `PushNotification` 이 휴대폰으로 간다.
 
-## run.sh 가 하는 일
+**왜 로컬인가.** 클라우드 예약 작업은 무인 실행에서 외부 URL 호출에 사람 승인을 요구해서 매번 막혔다. 로컬은 그 절차가 없다. 대신 **9시에 맥이 깨어 있고 cmux 가 켜져 있어야 한다.**
 
-1. 리포 루트로 이동하고 `PATH` 를 깐다 — launchd/cron 은 최소 PATH 만 물려주므로 `claude` 를 못 찾는다.
-2. `.env` 를 source 한다. `CLAUDE_CODE_OAUTH_TOKEN` 이 여기서 환경으로 들어간다.
-3. `scan.py` 를 돌린다. 여기서 실패하면 claude 를 부르지 않고 끝낸다 (토큰 낭비 없음).
-4. `.env` 에 `MORNING_SCAN_PUBLISH=claude` 가 있을 때만 `claude -p "/morning-scan 발행만"` 을 부른다 (위 안내 참고 — 지금은 안 켠다). 출력이 `FAIL` 로 시작하면 exit 1.
-5. 전부 `.work/morning-scan/run.log` 에 남긴다.
+**끈 뒤에는** 앱에서 세션에 붙을 수 없고, 패널 서버도 꺼져 있을 수 있다. tailscale 은 원래 켜 두었으면 그대로다. `tailscale up` 이 기본값 아닌 설정(예: `--accept-routes`) 때문에 거절되면, 오류가 알려 주는 옵션을 붙여 다시 켠다. 더 쓰려면 `daily.sh` 를 손으로 다시 돌린다 (`HOLD_SEC=7200` 처럼 시간을 바꿀 수 있다).
 
-**키는 Claude 에게 노출되지 않는다.** `YOUTUBE_API_KEY` 는 `.env` → `scan.py` 로만 흐르고, Claude 는 완성된 HTML 파일을 발행할 뿐이다.
+`daily.sh` 는 cmux·caffeinate·tailscale 과 `runner.py wait` 만 부른다. 키·토큰을 읽지 않는다 — `YOUTUBE_API_KEY` 는 세션 안의 `scan.py` 가 `.env` 에서 직접 읽는다.
 
 ## 준비 (한 번만)
 
-### 1. Claude 장기 토큰
-
-```sh
-claude setup-token
-```
-
-출력된 토큰을 리포 루트 `.env` 의 `CLAUDE_CODE_OAUTH_TOKEN=` 뒤에 붙인다. 유효기간 1년. 무인 실행에서 일반 로그인 세션이 만료되면 헤드리스 모드는 갱신 없이 그냥 실패하는데, 이 토큰이 그걸 막는다.
-
-> `ANTHROPIC_API_KEY` 로 인증하면 Artifact 발행이 안 된다. 반드시 OAuth 토큰을 쓴다.
-
-### 2. 손으로 한 번
-
-```sh
-.claude/skills/morning-scan/scripts/run.sh
-```
-
-정상이면:
-
-```
-[1/2] 유튜브 데이터 수집
-OK  2026년 9월 5일 토요일 · 09:00 KST 기준
-    새 영상 2건 (한경 코리아마켓, 소수몽키) · 조용한 채널 3곳 · 걸러냄 1건
-    -> /Users/you/rich-to-be/.work/morning-scan/morning-scan.html
-[2/2] 발행 건너뜀 — 대화 세션에서 '/morning-scan 발행만' 을 돌리면 위 파일이 Artifact 로 올라간다
-```
-
-여기서 실패하면 스케줄 걸기 전에 먼저 해결한다.
-
-### 3. 스케줄 등록
-
-#### macOS (launchd 권장)
-
-`scripts/com.morningscan.daily.plist` 의 `__경로__` 를 리포 절대경로로 바꿔 LaunchAgents 에 넣는다:
+### 1. launchd 에이전트 두 개
 
 ```sh
 sed "s|__경로__|$(pwd)|g" .claude/skills/morning-scan/scripts/com.morningscan.daily.plist \
   > ~/Library/LaunchAgents/com.morningscan.daily.plist
+sed -e "s|__경로__|$(pwd)|g" -e "s|__홈__|$HOME|g" .claude/skills/morning-scan/scripts/com.morningscan.runner.plist \
+  > ~/Library/LaunchAgents/com.morningscan.runner.plist
+mkdir -p .work/jobs/pending
 launchctl load ~/Library/LaunchAgents/com.morningscan.daily.plist
+launchctl load ~/Library/LaunchAgents/com.morningscan.runner.plist
 ```
+
+- `com.morningscan.daily` — 매일 09:00 `daily.sh`.
+- `com.morningscan.runner` — `.work/jobs/pending/` 에 파일이 생기면 `runner.py start`. runner 는 30분 유휴면 스스로 끝나므로, 오후에 패널 버튼을 눌러도 이게 다시 띄운다. 이미 떠 있으면 `start` 는 아무것도 안 한다 (flock). **이 파일이 `~/Library/LaunchAgents/` 에 있으면 bridge 는 runner 가 꺼져 있어도 접수한다** (`bridge.py` `RUNNER_AGENT`) — 지우면 예전처럼 409.
 
 확인 / 즉시 실행 / 해제:
 
@@ -70,22 +57,36 @@ launchctl unload ~/Library/LaunchAgents/com.morningscan.daily.plist
 
 plist 를 고친 뒤에는 반드시 `unload` → `load` 를 다시 해야 반영된다.
 
-#### Linux / WSL (cron)
+### 2. 맥 깨우기
 
-```
-0 9 * * * /bin/bash /절대경로/rich-to-be/.claude/skills/morning-scan/scripts/run.sh
+```sh
+sudo pmset repeat wakeorpoweron MTWRFSU 08:58:00
+pmset -g sched   # 확인
 ```
 
-WSL 은 cron 데몬이 기본으로 꺼져 있다. `sudo service cron start` 로 켜고 부팅 시 자동 시작하도록 해 둔다.
+하루 한 번 깨우는 것이라 배터리 영향은 없다. 덮개를 닫아 두면(외부 모니터 없이) 깨어도 금방 다시 잠들 수 있다.
+
+### 3. 첫 실행 한 번
+
+```sh
+.claude/skills/morning-scan/scripts/daily.sh --dry-run   # 닫을 것·띄울 명령만 본다
+.claude/skills/morning-scan/scripts/daily.sh             # 실제로 띄운다
+```
+
+처음 auto 모드로 뜨면 "Teach auto mode about your environment?" 창이 한 번 뜬다. 이 창이 떠 있으면 앱에서 보낸 메시지가 막히니 `Don't show again` 을 고른다.
 
 ## 문제가 생기면
 
-먼저 `.work/morning-scan/run.log`.
+먼저 `.work/morning-scan/daily.log` (daily.sh 의 기록), 그다음 "모닝스캔" 워크스페이스 화면.
 
-**`FAIL  claude 를 찾을 수 없습니다`** — `which claude` 결과의 디렉토리를 `run.sh` 의 `export PATH=...` 줄에 더한다.
+**`FAIL  cmux 응답 없음`** — 9시에 cmux 앱이 꺼져 있었다. cmux 를 켜고 `launchctl start com.morningscan.daily`.
 
-**`OAuth session expired`** — `claude setup-token` 을 다시 돌려 `.env` 의 토큰을 갱신한다. 1년마다.
+**워크스페이스는 떴는데 Claude 가 멈춰 있다** — 권한 질문이나 위의 auto 모드 안내 창이다. 화면에서 고르거나, 반복되면 `.claude/settings.json` 권한을 본다.
 
-**launchd 가 안 도는 것 같다** — `.work/morning-scan/launchd.err.log`. 비어 있으면 아예 실행이 안 된 것이니 `launchctl list | grep morningscan` 으로 등록 상태를 보고 plist 경로가 실제 경로와 맞는지 다시 본다.
+**앱에서 "모닝스캔" 세션이 안 보인다** — Remote Control 로그인 상태다. 워크스페이스 화면 맨 위에 `/remote-control is active` 줄이 있어야 한다.
+
+**launchd 가 안 도는 것 같다** — `.work/morning-scan/launchd.err.log`. 비어 있으면 실행이 안 된 것이니 `launchctl list | grep morningscan` 으로 등록 상태와 plist 의 경로를 본다.
+
+**번호를 보냈는데 아무것도 안 돈다** — `.work/jobs/launchd.err.log` 와 `http://127.0.0.1:47821/progress`. `runner.py start` 를 손으로 한 번 부른다.
 
 수집 단계 오류는 `rules.md` 의 트러블슈팅.

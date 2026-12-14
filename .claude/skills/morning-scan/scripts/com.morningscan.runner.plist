@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.morningscan.runner</string>
+
+  <!-- pending/ 에 작업 파일이 생기면 runner 를 띄운다. 이미 떠 있으면 start 는 아무것도 안 하고 끝난다(flock).
+       브리지는 이 파일이 설치돼 있으면 runner 가 꺼져 있어도 접수한다 (bridge.py RUNNER_AGENT). -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>__경로__/.venv/bin/python</string>
+    <string>__경로__/.claude/skills/morning-scan/scripts/runner.py</string>
+    <string>start</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>__경로__</string>
+
+  <key>WatchPaths</key>
+  <array>
+    <string>__경로__/.work/jobs/pending</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>StandardOutPath</key>
+  <string>__경로__/.work/jobs/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__경로__/.work/jobs/launchd.err.log</string>
+
+  <!-- runner 의 워커(claude -p)가 claude·git·gh 를 찾을 수 있게. __홈__ 은 설치할 때 $HOME 으로 바꾼다 (claude 는 ~/.local/bin) -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>__홈__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+</dict>
+</plist>
