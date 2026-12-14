@@ -9,9 +9,10 @@
 - 입력은 쉼표로 나눈 항목마다 `번호 [형식] [폴더]` (순서 자유). 형식 = 브리핑/다이제스트/스터디, 폴더 = invest/real-estate/morning-routine.
   생략하면 candidates.json 의 기본값(skill·folder)을 쓴다. 같은 번호가 또 나오면 첫 항목만 쓴다.
 - 후보 목록(candidates.json)은 scan_id 로부터 24시간 안에서만 유효하다.
-- `serve` (데몬) 는 아직 없다 — 이후 태스크에서 채운다.
+- `worker_argv` · `worker_prompt` · `stage_from_event` · `failure_reason` 은 워커 실행 계층의 순수 함수다. `serve` (데몬) 는 아직 없다 — 이후 태스크에서 채운다.
 """
 
+import re
 import subprocess
 import sys
 import tempfile
@@ -19,9 +20,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from jobs import (CANDIDATES_PATH, FOLDERS, LOGS_DIR, RUNNER_PID, JobError,  # noqa: E402
-                  enqueue, pid_alive, read_json, write_json_atomic)
-from scan import BRIDGE_PORT  # noqa: E402
+from jobs import (CANDIDATES_PATH, FOLDERS, LOGS_DIR, RUNNER_PID, STAGES, JobError,  # noqa: E402
+                  enqueue, pid_alive, read_json, validate, write_json_atomic)
+from scan import BRIDGE_PORT, ROOT  # noqa: E402
 
 SKILL_WORDS = {"브리핑": "news-briefing-digest", "다이제스트": "news-briefing-digest", "스터디": "youtube-study-note"}
 SKILL_LABEL = {"news-briefing-digest": "브리핑", "youtube-study-note": "스터디"}
@@ -141,6 +142,102 @@ def enqueue_text(text: str, now: datetime | None = None, *, cand_path: Path = CA
     return lines
 
 
+# ponytail: 2026-12-15 사용자 결정 — 다이제스트는 가볍게(sonnet/medium), 스터디는 깊게(opus/high). 비용·품질을 보고 조정한다.
+MODEL = {"news-briefing-digest": ("sonnet", "medium"), "youtube-study-note": ("opus", "high")}
+
+# 2026-12-15 실측(설계 문서 9절)으로 확정한 목록. Write·Edit 는 notes/ 아래만 — dontAsk 에서 Write(notes/**) 가
+# notes/invest/*.html 은 통과시키고 scripts/x.txt 는 거부하는 것을 확인했다(spike-write-scope.jsonl).
+# 절대경로 transcript.py 패턴은 상대경로 패턴과 별개로 적어야 통과한다.
+ALLOWED_TOOLS = [
+    "Skill", "Read", "Write(notes/**)", "Edit(notes/**)", "Glob", "Grep",
+    "Bash(.venv/bin/python scripts/transcript.py:*)",
+    f"Bash({ROOT}/.venv/bin/python scripts/transcript.py:*)",
+    "Bash(git status:*)", "Bash(git log:*)", "Bash(git diff:*)",
+]
+
+_NOTE_PATH_RE = re.compile(r"(^|/)notes/[^/]+/")
+
+
+def worker_prompt(job: dict) -> str:
+    """검증된 skill·video_id·folder 만 끼운다. 제목·채널 같은 외부 문자열은 넣지 않는다."""
+    j = validate(job)
+    return (f"{j['skill']} 스킬을 Skill 툴로 불러 그대로 따라 https://www.youtube.com/watch?v={j['video_id']} 의 노트를 만들어라. "
+            f"저장 폴더는 notes/{j['folder']}/ 로 이미 정해졌다 — 묻지 말고, 다른 폴더(특히 self-study)를 고르지 마라. "
+            "파일명 날짜는 영상 방송일이고, 같은 이름의 파일이 이미 있으면 -2 를 붙인다. "
+            "transcript.py 는 상대경로 `.venv/bin/python scripts/transcript.py` 로 부른다. "
+            "사용자에게 질문할 수 없는 무인 실행이다. 푸시하지 마라. 끝나면 만든 노트 파일 경로 한 줄만 출력하라.")
+
+
+def worker_argv(job: dict) -> list[str]:
+    model, effort = MODEL[validate(job)["skill"]]
+    return ["claude", "-p", worker_prompt(job), "--model", model, "--effort", effort,
+            "--setting-sources", "project", "--permission-mode", "dontAsk",
+            "--output-format", "stream-json", "--verbose", "--allowedTools", *ALLOWED_TOOLS]
+
+
+def _blocks(event: dict) -> list[dict]:
+    content = (event.get("message") or {}).get("content")
+    return [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
+
+
+def _calls_transcript(block: dict) -> bool:
+    return block.get("name") == "Bash" and "scripts/transcript.py" in str((block.get("input") or {}).get("command", ""))
+
+
+def stage_from_event(event: dict, current: str) -> str:
+    """assistant 의 툴 호출만 본다. 단계는 STAGES 순서에서 뒤로 가지 않는다."""
+    if not isinstance(event, dict) or event.get("type") != "assistant":
+        return current
+    found = current
+    for b in _blocks(event):
+        if b.get("type") != "tool_use":
+            continue
+        inp = b.get("input") or {}
+        if _calls_transcript(b):
+            new = "자막 받는 중"
+        elif b.get("name") in ("Write", "Edit") and _NOTE_PATH_RE.search(str(inp.get("file_path", ""))):
+            new = "작성 중"
+        else:
+            continue
+        if STAGES.index(new) > STAGES.index(found) if found in STAGES else True:
+            found = new
+    return found
+
+
+def _text(content) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(str(c.get("text", "")) for c in content if isinstance(c, dict))
+    return ""
+
+
+def failure_reason(events: list[dict], exit_code: int) -> str:
+    """자막 실패 → 권한 거부 → result 텍스트 마지막 줄 → exit 코드 순."""
+    transcript_ids, result = set(), None
+    for ev in events:
+        if not isinstance(ev, dict):
+            continue
+        if ev.get("type") == "assistant":
+            transcript_ids |= {b.get("id") for b in _blocks(ev) if b.get("type") == "tool_use" and _calls_transcript(b)}
+        elif ev.get("type") == "user":
+            for b in _blocks(ev):
+                if b.get("type") == "tool_result" and b.get("tool_use_id") in transcript_ids:
+                    text = _text(b.get("content"))
+                    if b.get("is_error") or "자막 없음" in text or "자막이 비어" in text:
+                        return "자막 없음"
+        elif ev.get("type") == "result":
+            result = ev
+    if result:
+        denials = result.get("permission_denials") or []
+        if denials:
+            return f"권한 거부: {(denials[0] or {}).get('tool_name', '?')}"
+        lines = [ln for ln in str(result.get("result") or "").splitlines() if ln.strip()]
+        if lines:
+            return lines[-1].strip()
+    return f"exit {exit_code}"
+
+
 # ------------------------------------------------------------------- selftest
 
 def selftest():
@@ -187,6 +284,27 @@ def selftest():
     def ps(text):
         return parse_selection(text, c)
 
+
+    # 실측 이벤트(spike-project-hook.jsonl · spike-abs.jsonl, 긴 필드는 줄임)
+    ev_write = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Write", "input": {
+        "file_path": "/Users/ymac/IdeaProjects/ai-projects/rich-to-be/.claude/worktrees/ms-spike-2/notes/invest/000000_spike2.html",
+        "content": "<h1>spike2</h1>\n"}}]}}
+    ev_tr = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t2", "name": "Bash", "input": {
+        "command": "/Users/ymac/IdeaProjects/ai-projects/rich-to-be/.venv/bin/python scripts/transcript.py --selftest"}}]}}
+    ev_tr_rel = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t3", "name": "Bash", "input": {
+        "command": ".venv/bin/python scripts/transcript.py https://www.youtube.com/watch?v=aircAruvnKk"}}]}}
+    ev_user_ok = {"type": "user", "message": {"content": [{"tool_use_id": "t2", "type": "tool_result",
+                                                           "content": "selftest OK", "is_error": False}]}}
+    ev_user_fail = {"type": "user", "message": {"content": [{"tool_use_id": "t3", "type": "tool_result",
+                                                             "content": "Exit code 1\n자막 없음 — 이 영상은 처리할 수 없다", "is_error": True}]}}
+    ev_result = {"type": "result", "subtype": "success", "is_error": False, "permission_denials": [],
+                 "result": "`selftest OK`: 통과했습니다.\n\nnotes/invest/260101_x.html"}
+    ev_denied = {**ev_result, "permission_denials": [{"tool_name": "Write", "tool_use_id": "t9", "tool_input": {}}]}
+    ev_init = {"type": "system", "subtype": "init", "session_id": "s"}
+    dj = {"video_id": "aircAruvnKk", "skill": "news-briefing-digest", "folder": "morning-routine", "title": "제목XYZ", "channel": "채널ABC"}
+    st = {**dj, "skill": "youtube-study-note"}
+    re_ = {**dj, "folder": "real-estate"}
+    argv_dj, argv_st = worker_argv(dj), worker_argv(st)
     started = start_runner(spawn=fake_spawn, pid_path=dead, logs_dir=tmp / "logs")
     cmd, spk = spawned[0] if spawned else ([], {})
     spawned.clear()
@@ -233,6 +351,36 @@ def selftest():
         ("없음 → 접수 없음", none_out == ["접수 없음"]),
         ("비연속 요약", split[-1].startswith("접수 ms-261215-5") and "~" not in split[-1]),
         ("중복 줄 포함", any("건너뜀: 4 — 이미 진행 중" in s for s in split)),
+        ("다이제스트는 sonnet/medium", argv_dj[argv_dj.index("--model") + 1] == "sonnet"
+         and argv_dj[argv_dj.index("--effort") + 1] == "medium"),
+        ("스터디는 opus/high", argv_st[argv_st.index("--model") + 1] == "opus" and argv_st[argv_st.index("--effort") + 1] == "high"),
+        ("argv 고정 순서", argv_dj[:2] == ["claude", "-p"] and argv_dj[3] == "--model"
+         and argv_dj[argv_dj.index("--setting-sources") + 1] == "project"
+         and argv_dj[argv_dj.index("--permission-mode") + 1] == "dontAsk"
+         and argv_dj[argv_dj.index("--output-format") + 1] == "stream-json" and "--verbose" in argv_dj
+         and argv_dj[argv_dj.index("--allowedTools") + 1:] == ALLOWED_TOOLS),
+        ("Write·Edit 는 notes/** 로 좁힘", "Write(notes/**)" in ALLOWED_TOOLS and "Edit(notes/**)" in ALLOWED_TOOLS
+         and "Write" not in ALLOWED_TOOLS and f"Bash({ROOT}/.venv/bin/python scripts/transcript.py:*)" in ALLOWED_TOOLS),
+        ("프롬프트에 폴더 고정", "notes/real-estate/" in worker_prompt(re_) and "self-study" in worker_prompt(re_)),
+        ("프롬프트에 영상·파일명·상대경로 규칙", "watch?v=aircAruvnKk" in worker_prompt(dj) and "방송일" in worker_prompt(dj)
+         and "-2" in worker_prompt(dj) and ".venv/bin/python scripts/transcript.py" in worker_prompt(dj)),
+        ("인자에 제목·채널 없음", all("제목XYZ" not in a and "채널ABC" not in a for a in argv_dj)),
+        ("검증 실패 job 은 거부", raises(lambda: worker_prompt({**dj, "folder": "self-study"}))
+         and raises(lambda: worker_argv({**dj, "video_id": "x; rm -rf"}))),
+        ("transcript 호출 → 자막 단계", stage_from_event(ev_tr, "대기") == "자막 받는 중"
+         and stage_from_event(ev_tr_rel, "대기") == "자막 받는 중"),
+        ("notes Write → 작성 단계", stage_from_event(ev_write, "자막 받는 중") == "작성 중"),
+        ("단계는 뒤로 안 감", stage_from_event(ev_tr, "작성 중") == "작성 중"),
+        ("assistant 아닌 이벤트·빈 이벤트는 현재 유지", all(stage_from_event(e, "자막 받는 중") == "자막 받는 중"
+                                          for e in (ev_init, ev_user_ok, ev_result, {"type": "rate_limit_event"}, {},
+                                                    {"type": "assistant"}, {"type": "assistant", "message": {"content": "x"}}))),
+        ("notes 밖 Write 는 무시", stage_from_event({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write",
+                                                     "input": {"file_path": "/r/scripts/x.txt"}}]}}, "대기") == "대기"),
+        ("자막 실패 → 자막 없음", failure_reason([ev_tr_rel, ev_user_fail, ev_result], 1) == "자막 없음"),
+        ("자막 성공 결과는 실패로 안 봄", failure_reason([ev_tr, ev_user_ok, ev_result], 1) == "notes/invest/260101_x.html"),
+        ("권한 거부 사유", failure_reason([ev_denied], 1) == "권한 거부: Write"),
+        ("result 마지막 줄", failure_reason([ev_init, ev_result], 1) == "notes/invest/260101_x.html"),
+        ("result 없으면 exit 코드", failure_reason([ev_init], 137) == "exit 137" and failure_reason([], 2) == "exit 2"),
     ]
     # 비연속 요약은 단위로도 확인
     checks.append(("비연속 나열", _summary(["ms-261215-1", "ms-261215-3"]) == "ms-261215-1, ms-261215-3"))
