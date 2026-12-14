@@ -9,20 +9,30 @@
 - 입력은 쉼표로 나눈 항목마다 `번호 [형식] [폴더]` (순서 자유). 형식 = 브리핑/다이제스트/스터디, 폴더 = invest/real-estate/morning-routine.
   생략하면 candidates.json 의 기본값(skill·folder)을 쓴다. 같은 번호가 또 나오면 첫 항목만 쓴다.
 - 후보 목록(candidates.json)은 scan_id 로부터 24시간 안에서만 유효하다.
-- `worker_argv` · `worker_prompt` · `stage_from_event` · `failure_reason` 은 워커 실행 계층의 순수 함수다. `serve` (데몬) 는 아직 없다 — 이후 태스크에서 채운다.
+- `worker_argv` · `worker_prompt` · `stage_from_event` · `failure_reason` 은 워커 실행 계층의 순수 함수다.
+- `serve` (데몬, `start` 가 띄운다): pending/ 을 state.json 으로 옮기고, 작업마다 `.claude/worktrees/<브랜치>` 에서
+  워커를 최대 3개 돌린다. 20분 넘으면 죽이고, 실행·대기가 0 이 되면 묶음을 batch.finish 에 넘기고, 30분 유휴면 끝난다.
+  runner.pid 에 flock 을 걸어 한 개만 돈다. 재시작하면 감시를 잃은 실행 중 항목은 `실패 · runner 재시작`.
 """
 
+import fcntl
+import functools
+import json
+import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import time
+import types
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from jobs import (CANDIDATES_PATH, FOLDERS, LOGS_DIR, RUNNER_PID, STAGES, JobError,  # noqa: E402
-                  enqueue, pid_alive, read_json, validate, write_json_atomic)
-from scan import BRIDGE_PORT, ROOT  # noqa: E402
+from jobs import (CANDIDATES_PATH, FOLDERS, LOGS_DIR, PENDING_DIR, RUNNER_PID, STAGES, STATE_PATH,  # noqa: E402
+                  JobError, enqueue, kst_today, pid_alive, read_json, validate, write_json_atomic)
+from scan import BRIDGE_PORT, KST, ROOT  # noqa: E402
 
 SKILL_WORDS = {"브리핑": "news-briefing-digest", "다이제스트": "news-briefing-digest", "스터디": "youtube-study-note"}
 SKILL_LABEL = {"news-briefing-digest": "브리핑", "youtube-study-note": "스터디"}
@@ -238,7 +248,450 @@ def failure_reason(events: list[dict], exit_code: int) -> str:
     return f"exit {exit_code}"
 
 
+# ------------------------------------------------------------------- serve (데몬)
+
+# ponytail: 3 은 설계 3.2 의 사용자 결정이다. 구독 사용량 한도에 자주 걸리거나 로컬이 버거우면 줄인다.
+MAX_PARALLEL = 3
+# ponytail: 20분은 설계 3.2 의 제한이다. 실측은 sonnet 한 줄 작업 약 19초뿐 — opus 스터디 노트가 정상인데도 자주 넘으면 늘린다.
+TIMEOUT_SEC = 1200
+# ponytail: 30분은 설계 7¼ 사용자 결정. 터미널 접수는 runner 를 다시 띄우지만 패널 접수는 runner 가 꺼지면 막히므로, 패널을 오래 보고 고르면 늘린다.
+IDLE_EXIT_SEC = 1800
+# ponytail: 1초는 설계 3.2 권장(1~2초) 안에서 고른 값이다. 진행 페이지가 굼뜨면 줄이고 CPU 가 보이면 늘린다.
+POLL_SEC = 1.0
+
+RUNNING_STAGES = ("자막 받는 중", "작성 중")
+DONE_STAGES = ("커밋됨", "실패")
+WORKTREES = ".claude/worktrees"
+BRANCH_RE = re.compile(r"^ms-(\d{6})-(\d+)$")
+JOB_FIELDS = ("branch", "video_id", "title", "channel", "skill", "folder", "source", "stage",
+              "created", "started", "ended", "reason", "note", "log")
+
+
+def _order(branch: str) -> tuple:
+    """ms-{yyMMdd}-{#} 를 날짜 → 번호(정수) 순으로. 형식이 아니면 맨 뒤."""
+    m = BRANCH_RE.fullmatch(branch)
+    return (0, m.group(1), int(m.group(2)), branch) if m else (1, "", 0, branch)
+
+
+def _run(cmd: str):
+    def run(args: list[str], cwd: Path) -> subprocess.CompletedProcess:
+        return subprocess.run([cmd, *args], cwd=cwd, capture_output=True, text=True)
+    return run
+
+
+def _parse_lines(data: bytes) -> list[dict]:
+    events = []
+    for line in data.splitlines():
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict):
+            events.append(ev)
+    return events
+
+
+class Runner:
+    """state.json 의 유일한 작성자. tick() 한 번이 접수 → 감시 → 시작 → 묶음 → 유휴 판정 한 바퀴다."""
+
+    def __init__(self, *, git, spawn, clock, finish, root: Path = ROOT, state_path: Path = STATE_PATH,
+                 pending_dir: Path = PENDING_DIR, logs_dir: Path = LOGS_DIR, killpg=os.killpg):
+        self.git, self.spawn, self.clock, self.finish, self.killpg = git, spawn, clock, finish, killpg
+        self.root, self.state_path = Path(root), Path(state_path)
+        self.pending_dir, self.logs_dir = Path(pending_dir), Path(logs_dir)
+        state = read_json(self.state_path, {})
+        self.state = state if isinstance(state, dict) else {}
+        self.state.setdefault("jobs", {})
+        self.state.setdefault("batches", [])
+        self.running: dict[str, dict] = {}  # 브랜치 → {"proc", "t0", "offset"}
+        self.reaping: list = []              # 시간 초과로 죽인 프로세스 — 좀비가 안 남게 poll 한다
+        self.idle_since: float | None = None
+        self.dirty = False
+
+    # -- 상태
+
+    def _now_iso(self) -> str:
+        return datetime.fromtimestamp(self.clock(), KST).isoformat(timespec="seconds")
+
+    def _set(self, branch: str, **fields) -> None:
+        self.state["jobs"][branch].update(fields)
+        self.dirty = True
+
+    def _fail(self, branch: str, reason: str, **fields) -> None:
+        self._set(branch, stage="실패", reason=reason, ended=self._now_iso(), **fields)
+
+    def _save(self) -> None:
+        write_json_atomic(self.state_path, self.state)
+        self.dirty = False
+
+    def _waiting(self) -> list[str]:
+        return sorted((b for b, j in self.state["jobs"].items() if j.get("stage") == "대기" and not j.get("started")),
+                      key=_order)
+
+    # -- 한 바퀴
+
+    def recover(self) -> None:
+        """이 runner 가 띄우지 않은 실행 중 항목은 감시할 수 없다 → 실패로 닫는다."""
+        for branch, job in self.state["jobs"].items():
+            if branch in self.running:
+                continue
+            stage = job.get("stage")
+            if stage in RUNNING_STAGES or (stage == "대기" and job.get("started")):
+                self._fail(branch, "runner 재시작", last_stage=stage)
+        if self.dirty:
+            self._save()
+
+    def _intake(self) -> bool:
+        files = sorted(self.pending_dir.glob("*.json"), key=lambda p: _order(p.stem))
+        for f in files:
+            branch = f.stem
+            if branch in self.state["jobs"]:
+                continue  # 옮긴 뒤 지우기 전에 죽었던 경우
+            raw = read_json(f, None)
+            raw = raw if isinstance(raw, dict) else {}
+            entry = {k: None for k in JOB_FIELDS}
+            entry.update(branch=branch, batched=False,
+                         created=raw.get("created") if isinstance(raw.get("created"), str) else None)
+            try:
+                if not BRANCH_RE.fullmatch(branch):
+                    raise JobError(f"작업 파일 이름이 브랜치 형식이 아니다: {branch}")
+                entry.update(validate(raw), stage="대기")
+            except JobError as err:
+                entry.update(stage="실패", reason=str(err), ended=self._now_iso(),
+                             video_id=raw.get("video_id") if isinstance(raw.get("video_id"), str) else None)
+            self.state["jobs"][branch] = entry
+        if files:
+            self._save()  # state 에 먼저 옮기고 나서 지운다 — 사이에 죽어도 작업을 잃지 않는다
+            for f in files:
+                f.unlink(missing_ok=True)
+        return bool(files)
+
+    def _start(self, branch: str) -> None:
+        job = self.state["jobs"][branch]
+        rel = f"{WORKTREES}/{branch}"
+        wt = self.root / rel
+        self._set(branch, started=self._now_iso())
+        for args in (["fetch", "-q", "origin", "main"], ["worktree", "add", "-b", branch, rel, "origin/main"]):
+            if self.git(args, self.root).returncode != 0:
+                return self._fail(branch, "worktree 생성 실패")
+        link = wt / ".venv"
+        try:
+            if not (link.exists() or link.is_symlink()):
+                os.symlink(self.root / ".venv", link)
+        except OSError:
+            return self._fail(branch, "worktree 생성 실패")
+        self.logs_dir.mkdir(parents=True, exist_ok=True)
+        log = self.logs_dir / f"{branch}.jsonl"
+        offset = log.stat().st_size if log.exists() else 0
+        try:
+            with open(log, "ab") as out:
+                proc = self.spawn(worker_argv(job), cwd=str(wt), stdin=subprocess.DEVNULL, stdout=out,
+                                  stderr=subprocess.STDOUT, start_new_session=True)
+        except OSError as err:
+            return self._fail(branch, f"워커 실행 실패: {err}", log=str(log))
+        self.running[branch] = {"proc": proc, "t0": self.clock(), "offset": offset, "start": offset}
+        self._set(branch, log=str(log))
+
+    def _new_events(self, branch: str, run: dict, final: bool = False) -> list[dict]:
+        """offset 뒤의 완성된 줄만 읽는다. 마지막 줄이 쓰다 만 것이면 다음 틱에 이어 읽는다."""
+        try:
+            with open(self.state["jobs"][branch]["log"], "rb") as f:
+                f.seek(run["offset"])
+                data = f.read()
+        except (OSError, TypeError):
+            return []
+        end = len(data) if final else data.rfind(b"\n") + 1
+        run["offset"] += end
+        return _parse_lines(data[:end])
+
+    def _all_events(self, branch: str, run: dict) -> list[dict]:
+        """실패 사유용으로 이번 실행 로그 전체를 한 번 읽는다 — 이벤트를 메모리에 쌓아 두지 않는다."""
+        try:
+            with open(self.state["jobs"][branch]["log"], "rb") as f:
+                f.seek(run["start"])
+                return _parse_lines(f.read())
+        except (OSError, TypeError):
+            return []
+
+    def _watch(self, branch: str, run: dict) -> None:
+        job, proc = self.state["jobs"][branch], run["proc"]
+        code = proc.poll()
+        stage = job["stage"]
+        for ev in self._new_events(branch, run, final=code is not None):
+            stage = stage_from_event(ev, stage)
+        if stage != job["stage"]:
+            self._set(branch, stage=stage)
+        if code is None:
+            if self.clock() - run["t0"] > TIMEOUT_SEC:
+                try:
+                    self.killpg(proc.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                del self.running[branch]
+                self.reaping.append(proc)
+                self._fail(branch, "시간 초과 (20분)", last_stage=stage)
+            return
+        del self.running[branch]
+        wt = self.root / WORKTREES / branch
+        log = self.git(["log", "origin/main..HEAD", "--oneline"], wt)
+        if code == 0 and log.returncode == 0 and log.stdout.strip():
+            diff = self.git(["diff", "--name-only", "origin/main..HEAD", "--", "notes"], wt)
+            paths = diff.stdout.split() if diff.returncode == 0 else []
+            self._set(branch, stage="커밋됨", ended=self._now_iso(), note=paths[0] if paths else None)
+        else:
+            self._fail(branch, failure_reason(self._all_events(branch, run), code), last_stage=stage)
+
+    def _finish_batch(self) -> None:
+        done = [b for b, j in self.state["jobs"].items() if j.get("stage") in DONE_STAGES and not j.get("batched")]
+        if not done:
+            return
+        try:
+            batch = dict(self.finish(self.state, kst_today()) or {})
+        except Exception as err:  # noqa: BLE001 — 묶음 실패로 runner 가 죽으면 안 된다
+            batch = {"error": str(err)}
+        batch.setdefault("ended", self._now_iso())
+        self.state["batches"].append(batch)
+        for b in done:  # 성공이든 예외든 다시 묶지 않는다 — 무한 재시도 방지
+            self.state["jobs"][b]["batched"] = True
+        self.dirty = True
+
+    def tick(self) -> bool:
+        busy = self._intake()
+        for branch, run in list(self.running.items()):
+            self._watch(branch, run)
+        self.reaping = [p for p in self.reaping if p.poll() is None]
+        for branch in self._waiting():
+            if len(self.running) >= MAX_PARALLEL:
+                break
+            self._start(branch)
+        if not self.running and not self._waiting():
+            batches = len(self.state["batches"])
+            self._finish_batch()
+            busy = busy or len(self.state["batches"]) != batches
+        busy = busy or bool(self.running or self.reaping or self._waiting())
+        if self.dirty:
+            self._save()
+        if busy:
+            self.idle_since = None
+            return True
+        if self.idle_since is None:
+            self.idle_since = self.clock()
+        return self.clock() - self.idle_since < IDLE_EXIT_SEC
+
+
+def serve(pid_path: Path = RUNNER_PID) -> None:
+    """flock 으로 한 개만 돈다. PID 파일은 jobs.pid_alive 가 읽는다."""
+    pid_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(pid_path, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(fd)
+        print("OK  runner 이미 실행 중")
+        return
+    try:
+        os.ftruncate(fd, 0)
+        os.write(fd, f"{os.getpid()}\n".encode())
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # finally 로 PID 파일을 지우게
+        import batch  # Task 8 — 없으면 여기서 ImportError
+        git = _run("git")
+        runner = Runner(git=git, spawn=subprocess.Popen, clock=time.time,
+                        finish=functools.partial(batch.finish, git=git, gh=_run("gh"), notify=batch.osascript_notify))
+        runner.recover()
+        while runner.tick():
+            time.sleep(POLL_SEC)
+    finally:
+        pid_path.unlink(missing_ok=True)
+        os.close(fd)
+
+
 # ------------------------------------------------------------------- selftest
+
+class _FakeProc:
+    def __init__(self, pid):
+        self.pid, self.code = pid, None
+
+    def poll(self):
+        return self.code
+
+
+def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
+    """Runner 를 가짜 git·spawn·clock·finish·killpg 로 돌린다. 실제 git·claude 는 부르지 않는다."""
+    root, pend, logs, state_path = base / "root", base / "pending", base / "logs", base / "state.json"
+    root.mkdir(parents=True)
+    now = [1000.0]
+    git_calls, fail_wt, has_commit = [], {"ms-261215-5"}, set()
+
+    def fake_git(args, cwd):
+        git_calls.append((list(args), Path(cwd)))
+        rc, out = 0, ""
+        if args[:2] == ["worktree", "add"]:
+            if args[3] in fail_wt:
+                rc = 128
+            else:
+                (Path(cwd) / args[4]).mkdir(parents=True)
+        elif args[0] == "log":
+            out = "abc1234 invest: x.html\n" if Path(cwd).name in has_commit else ""
+        elif args[0] == "diff":
+            out = f"notes/invest/261215_{Path(cwd).name}.html\n"
+        return subprocess.CompletedProcess(args, rc, out, "")
+
+    spawn_calls, procs = [], {}
+
+    def fake_spawn(argv, **kw):
+        name = Path(kw["cwd"]).name
+        proc = _FakeProc(100 + len(spawn_calls))
+        spawn_calls.append(types.SimpleNamespace(argv=argv, cwd=str(kw["cwd"]), kw=kw))
+        procs[name] = proc
+        kw["stdout"].write((json.dumps(ev_tr) + "\n").encode())
+        if name == "ms-261215-1":  # 쓰다 만 마지막 줄 — 다음 틱에 이어 읽어야 한다
+            kw["stdout"].write(json.dumps(ev_write)[:20].encode())
+        return proc
+
+    killed, finish_calls = [], []
+
+    def fake_finish(state, today):
+        finish_calls.append((today, sorted(b for b, j in state["jobs"].items() if not j.get("batched"))))
+        if len(finish_calls) == 3:
+            raise RuntimeError("cherry-pick 실패")
+        return {"pr_branch": f"ms-{today}-pr{len(finish_calls)}", "url": "u", "branches": [], "skipped": []}
+
+    def make(**kw):
+        return Runner(git=fake_git, spawn=fake_spawn, clock=lambda: now[0], finish=fake_finish, root=root,
+                      state_path=state_path, pending_dir=pend, logs_dir=logs,
+                      killpg=lambda pid, sig: killed.append((pid, sig)), **kw)
+
+    def job(n, **over):
+        return {"video_id": f"vid{n:08d}", "skill": "youtube-study-note", "folder": "invest",
+                "title": f"제목{n}", "channel": "소수몽키", "source": "terminal",
+                "branch": f"ms-261215-{n}", "created": "2026-12-15T09:00:00+09:00", **over}
+
+    for n in range(1, 6):
+        write_json_atomic(pend / f"ms-261215-{n}.json", job(n))
+    write_json_atomic(pend / "ms-261215-6.json", job(6, folder="self-study"))
+
+    r = make()
+    r.recover()
+    t1 = r.tick()
+    jobs_ = r.state["jobs"]
+    started3 = len(spawn_calls)
+    pending_left = sorted(p.name for p in pend.iterdir())
+    bad = dict(jobs_["ms-261215-6"])
+    fetch_then_add = [a for a, _ in git_calls[:2]] == [
+        ["fetch", "-q", "origin", "main"],
+        ["worktree", "add", "-b", "ms-261215-1", ".claude/worktrees/ms-261215-1", "origin/main"]]
+    venv = root / ".claude/worktrees/ms-261215-1/.venv"
+    kw1 = spawn_calls[0].kw
+
+    now[0] += 1
+    r.tick()
+    stage_tr = jobs_["ms-261215-1"]["stage"]
+    with open(logs / "ms-261215-1.jsonl", "ab") as f:  # 쓰다 만 줄의 나머지
+        f.write((json.dumps(ev_write)[20:] + "\n").encode())
+    now[0] += 1
+    r.tick()
+    stage_write = jobs_["ms-261215-1"]["stage"]
+
+    has_commit.add("ms-261215-1")
+    procs["ms-261215-1"].code = 0
+    procs["ms-261215-2"].code = 0  # 커밋 없음
+    now[0] += 1
+    t_wt = r.tick()  # 1·2 끝 → 4 시작, 5 는 worktree 실패
+    one, two, five = (dict(jobs_[f"ms-261215-{n}"]) for n in (1, 2, 5))
+    fourth_cwd = spawn_calls[3].cwd if len(spawn_calls) > 3 else ""
+    spawned_after = len(spawn_calls)
+
+    now[0] = 1000 + 1201  # 3 은 1000 에 시작 → 초과, 4 는 1003 에 시작 → 아직
+    r.tick()
+    three, four_stage = dict(jobs_["ms-261215-3"]), jobs_["ms-261215-4"]["stage"]
+    finish_before = len(finish_calls)
+    has_commit.add("ms-261215-4")
+    procs["ms-261215-4"].code = 0
+    procs["ms-261215-3"].code = -15
+    now[0] += 1
+    r.tick()
+    finish_one = len(finish_calls)
+    first_batch_today, first_batch_jobs = finish_calls[0] if finish_calls else ("", [])
+    all_batched = all(j.get("batched") for j in jobs_.values())
+    now[0] += 1
+    r.tick()
+    finish_still_one = len(finish_calls)
+    saved, keys_then = read_json(state_path, {}), set(jobs_)
+
+    write_json_atomic(pend / "ms-261215-7.json", job(7))
+    now[0] += 1
+    r.tick()
+    has_commit.add("ms-261215-7")
+    procs["ms-261215-7"].code = 0
+    now[0] += 1
+    r.tick()
+    finish_two = len(finish_calls)
+
+    write_json_atomic(pend / "ms-261215-8.json", job(8))
+    now[0] += 1
+    r.tick()
+    procs["ms-261215-8"].code = 1
+    now[0] += 1
+    r.tick()  # finish 가 예외 → 오류 묶음, 다시 부르지 않는다
+    now[0] += 1
+    r.tick()
+    err_batch = r.state["batches"][-1] if r.state["batches"] else {}
+    eight_batched = jobs_["ms-261215-8"].get("batched")
+    finish_three = len(finish_calls)
+
+    idle_ticks = []
+    for dt in (0, 1799, 1):
+        now[0] += dt
+        idle_ticks.append(r.tick())
+
+    write_json_atomic(state_path, {"jobs": {
+        "ms-261215-20": {**job(20), "stage": "작성 중", "started": "x"},
+        "ms-261215-21": {**job(21), "stage": "대기", "started": "x"},
+        "ms-261215-22": {**job(22), "stage": "대기", "started": None},
+        "ms-261215-23": {**job(23), "stage": "커밋됨", "started": "x"}}, "batches": []})
+    r2 = make()
+    r2.recover()
+    rj = read_json(state_path, {}).get("jobs", {})
+
+    order = sorted(["ms-261215-10", "ms-261215-9", "ms-261216-1"], key=_order)
+
+    return [
+        ("대기 5건 → 동시 3개만 시작", t1 is True and started3 == 3),
+        ("대기 파일은 옮긴 뒤 지운다", pending_left == []),
+        ("검증 실패 대기 파일 → 실패 기록", bad.get("stage") == "실패" and "self-study" in (bad.get("reason") or "")),
+        ("fetch → worktree add 순서·상대경로", fetch_then_add),
+        (".venv 링크", venv.is_symlink() and os.readlink(venv) == str(root / ".venv")),
+        ("새 세션·DEVNULL·로그 append", kw1.get("start_new_session") is True and kw1.get("stdin") == subprocess.DEVNULL
+         and kw1.get("stderr") == subprocess.STDOUT and spawn_calls[0].cwd.endswith(".claude/worktrees/ms-261215-1")
+         and jobs_["ms-261215-1"]["log"] == str(logs / "ms-261215-1.jsonl")),
+        ("워커 인자는 worker_argv", spawn_calls[0].argv == worker_argv(job(1))),
+        ("로그 → 자막 단계", stage_tr == "자막 받는 중"),
+        ("쓰다 만 줄은 이어 읽는다", stage_write == "작성 중"),
+        ("하나 끝나면 4번째 시작 (번호 순)", fourth_cwd.endswith("ms-261215-4") and spawned_after == 4),
+        ("커밋 있고 exit 0 → 커밋됨", one["stage"] == "커밋됨" and one["note"] == "notes/invest/261215_ms-261215-1.html"
+         and one["ended"]),
+        ("커밋 없음 → 실패", two["stage"] == "실패" and two["reason"] == "exit 0"),
+        ("worktree 실패 → 그 건만 실패, runner 계속", five["stage"] == "실패" and five["reason"] == "worktree 생성 실패"
+         and t_wt is True),
+        ("1201초 → 시간 초과", three["stage"] == "실패" and three["reason"] == "시간 초과 (20분)"
+         and three.get("last_stage") == "자막 받는 중" and killed == [(102, signal.SIGTERM)]),
+        ("시간 안 된 건은 계속", four_stage == "자막 받는 중" and finish_before == 0),
+        ("모두 끝나면 finish 1회", finish_one == 1 and finish_still_one == 1 and all_batched),
+        ("finish 에 KST 오늘·묶을 건", first_batch_today == kst_today()
+         and first_batch_jobs == [f"ms-261215-{n}" for n in range(1, 7)]),
+        ("state.json 원자적 저장", set(saved.get("jobs", {})) == keys_then and len(saved.get("batches", [])) == 1
+         and saved["batches"][0].get("ended")),
+        ("묶음 뒤 새 접수 → 다음 묶음", finish_two == 2),
+        ("finish 예외 → 오류 묶음, 재시도 없음", "cherry-pick 실패" in err_batch.get("error", "")
+         and err_batch.get("ended") and eight_batched is True and finish_three == 3),
+        ("1800초 유휴 → 종료", idle_ticks == [True, True, False]),
+        ("재시작 복구", rj["ms-261215-20"]["stage"] == "실패" and rj["ms-261215-20"]["reason"] == "runner 재시작"
+         and rj["ms-261215-21"]["stage"] == "실패"),
+        ("복구는 안 시작한 대기·끝난 건을 안 건드림", rj["ms-261215-22"]["stage"] == "대기"
+         and rj["ms-261215-23"]["stage"] == "커밋됨"),
+        ("번호 순 정렬 (10 > 9, 날짜 먼저)", order == ["ms-261215-9", "ms-261215-10", "ms-261216-1"]),
+    ]
+
 
 def selftest():
     def raises(fn):
@@ -385,6 +838,7 @@ def selftest():
     # 비연속 요약은 단위로도 확인
     checks.append(("비연속 나열", _summary(["ms-261215-1", "ms-261215-3"]) == "ms-261215-1, ms-261215-3"))
     checks.append(("단건 요약", _summary(["ms-261215-7"]) == "ms-261215-7"))
+    checks += _serve_checks(tmp / "serve", ev_tr, ev_write)
     print()
     bad = 0
     for label, ok in checks:
@@ -408,8 +862,7 @@ def main(argv):
     elif cmd == "start":
         print("OK  runner 시작" if start_runner() else "OK  runner 이미 실행 중")
     elif cmd == "serve":
-        print("FAIL  serve 는 아직 없다")
-        sys.exit(1)
+        serve()
     else:
         print(__doc__)
 
