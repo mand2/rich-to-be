@@ -13,8 +13,11 @@
     .venv/bin/python .claude/skills/morning-scan/scripts/scan.py --out X    # 출력 경로 지정
 """
 
+import contextlib
+import io
 import json
 import os
+import re
 import sys
 import tempfile
 import urllib.error
@@ -42,6 +45,15 @@ SKILL_LABEL = {
     "youtube-study-note": "스터디 노트",
     "news-briefing-digest": "뉴스브리핑",
 }
+
+# 메뉴 태그의 형식 라벨. 스킬 이름은 jobs.SKILLS 화이트리스트와 같다 (scan 은 jobs 를 import 하지 않는다 — jobs 가 scan 을 import 한다).
+MENU_SKILL_LABEL = {
+    "news-briefing-digest": "브리핑",
+    "youtube-study-note": "스터디",
+}
+VIDEO_URL_RE = re.compile(r"(?:watch\?v=|youtu\.be/)([A-Za-z0-9_-]{11})")
+# ponytail: 메뉴 한 줄의 제목 길이 상한. 터미널 80~100칸에 태그·채널명과 같이 들어가도록 잡은 값이다. 줄이 자주 넘치면 줄인다.
+MENU_TITLE_MAX = 50
 
 HERE = Path(__file__).resolve().parent
 
@@ -111,6 +123,65 @@ def default_skill(title):
     if any(k in title for k in DIGEST_TITLE_KEYWORDS):
         return "news-briefing-digest"
     return "youtube-study-note"
+
+
+def default_folder(skill, title):
+    """후보의 기본 폴더. 모닝루틴 브리핑이면 morning-routine, 나머지는 invest."""
+    if skill == "news-briefing-digest" and any(k in title for k in DIGEST_TITLE_KEYWORDS):
+        return "morning-routine"
+    return "invest"
+
+
+def noted_ids(notes_dir=None):
+    """notes/*/*.html 에 이미 링크된 유튜브 videoId 집합 — 메뉴의 (정리됨) 표시용."""
+    notes_dir = Path(notes_dir) if notes_dir else ROOT / "notes"
+    found = set()
+    for f in notes_dir.glob("*/*.html"):
+        try:
+            found.update(VIDEO_URL_RE.findall(f.read_text(encoding="utf-8", errors="replace")))
+        except OSError:
+            continue
+    return found
+
+
+def build_candidates(fresh, quiet, noted, now):
+    """번호 메뉴의 원본. 새 영상(최신순) 다음 직전 업로드(최신순) 순으로 1부터 번호를 매긴다."""
+    items = []
+    for section, entries in (("new", fresh), ("prev", quiet)):
+        for e in entries:
+            skill = e.get("skill") or default_skill(e["title"])
+            items.append({
+                "n": len(items) + 1,
+                "section": section,
+                "video_id": e["video_id"],
+                "title": e["title"],
+                "channel": e["channel_name"],
+                "skill": skill,
+                "folder": default_folder(skill, e["title"]),
+                "done": e["video_id"] in noted,
+            })
+    return {"scan_id": now.astimezone(KST).isoformat(), "items": items}
+
+
+def format_menu(cands):
+    items = cands["items"]
+    if not items:
+        return ""
+    tags = {i["n"]: f"[{MENU_SKILL_LABEL[i['skill']]} · {i['folder']}]" for i in items}
+    width = max(len(t) for t in tags.values())
+    lines = []
+    for num, (section, header) in enumerate((("new", "새 영상"), ("prev", "직전 업로드")), 1):
+        rows = [i for i in items if i["section"] == section]
+        if not rows:
+            continue
+        lines.append(f"{num}. {header}")
+        for i in rows:
+            title = i["title"] if len(i["title"]) <= MENU_TITLE_MAX else i["title"][:MENU_TITLE_MAX] + "…"
+            done = "   (정리됨)" if i["done"] else ""
+            lines.append(f"  {i['n']}) {tags[i['n']].ljust(width)}  {i['channel']}: {title}{done}")
+    lines.append("")
+    lines.append("번호를 고르세요. 형식·폴더를 바꿀 때만 적으면 됩니다 (예: 2, 4 브리핑, 5 real-estate)")
+    return "\n".join(lines)
 
 
 class ScanError(RuntimeError):
@@ -337,11 +408,18 @@ def render_empty_feed():
 
 
 def render_quiet(entry):
-    return f"""    <a class="qrow" href="{watch_url(entry['video_id'])}" target="_blank" rel="noopener">
+    # 카드와 같은 구조: 제목 링크(.qrow-link)가 행 전체를 덮고, 버튼(.actions)은 그 위에 뜬다 — 버튼이 링크 안에 중첩되면 안 된다.
+    primary = entry.get("skill") or default_skill(entry["title"])
+    other = next(s for s in SKILL_LABEL if s != primary)
+    return f"""    <div class="qrow" data-v="{entry['video_id']}">
       <span class="qchan">{esc(entry['channel_name'])}</span>
-      <span class="qtitle">{esc(entry['title'])}</span>
+      <span class="qtitle"><a class="qrow-link" href="{watch_url(entry['video_id'])}" target="_blank" rel="noopener">{esc(entry['title'])}</a></span>
       <span class="qago">{entry['ago']}</span>
-    </a>"""
+      <div class="actions">
+        <button class="act primary" type="button" data-skill="{primary}">정리하기 → {SKILL_LABEL[primary]}</button>
+        <button class="act" type="button" data-skill="{other}">{SKILL_LABEL[other]} 형식으로</button>
+      </div>
+    </div>"""
 
 
 def render_roster():
@@ -481,7 +559,7 @@ def render(fresh, quiet, filtered, dateline):
     )
 
 
-def run(key, out_path, now=None):
+def run(key, out_path, now=None, notes_dir=None):
     now = now or datetime.now(timezone.utc)
     fresh, quiet, filtered = scan(key, now)
     dateline = dateline_for(now)
@@ -490,6 +568,10 @@ def run(key, out_path, now=None):
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html, encoding="utf-8")
+
+    cands = build_candidates(fresh, quiet, noted_ids(notes_dir), now)
+    (out_path.parent / "candidates.json").write_text(
+        json.dumps(cands, ensure_ascii=False, indent=2), encoding="utf-8")
 
     names = ", ".join(e["channel_name"] for e in fresh) if fresh else "없음"
     print(f"OK  {dateline}")
@@ -500,6 +582,12 @@ def run(key, out_path, now=None):
         print(f"    - {e['channel_name']} · {e['title']} · {e['duration']} · {kind} · {watch_url(e['video_id'])}")
     for f in filtered:
         print(f"    x {f['channel_name']} · {f['title']} · {f['duration']} ({f['reason']})")
+    for e in quiet:
+        print(f"    · {e['channel_name']} · {e['title']} · {e['ago']} · {watch_url(e['video_id'])}")
+    menu = format_menu(cands)
+    if menu:
+        print()
+        print(menu)
     return html
 
 
@@ -567,8 +655,18 @@ def selftest():
     api_get = fake_api_get
     now = datetime(2026, 9, 4, 1, 0, tzinfo=timezone.utc)  # 09-04 10:00 KST
 
-    with tempfile.TemporaryDirectory() as tmp:
-        html = run("TEST", Path(tmp) / "out.html", now=now)
+    with tempfile.TemporaryDirectory() as tmp_name:
+        tmp = Path(tmp_name)
+        notes = tmp / "notes"
+        (notes / "invest").mkdir(parents=True)
+        (notes / "invest" / "260901_fed.html").write_text(
+            '<a href="https://www.youtube.com/watch?v=qXuK203LR5Y">원본</a>', encoding="utf-8")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            html = run("TEST", tmp / "out.html", now=now, notes_dir=notes)
+        captured_stdout = buf.getvalue()
+        cands = json.loads((tmp / "candidates.json").read_text(encoding="utf-8"))
+    menu = format_menu(cands)
 
     checks = [
         ("새 영상 카드에 한경 라이브", "GqTNwCSiS_k" in html),
@@ -594,6 +692,17 @@ def selftest():
         ("브리지 포트 치환", f"const BRIDGE_PORT = {BRIDGE_PORT};" in html),
         ("default_skill", default_skill("이란 전쟁이 끝날 3가지 신호") == "youtube-study-note"
                           and default_skill("한국경제신문 30분 만에 읽기 | #모닝루틴") == "news-briefing-digest"),
+        ("default_folder 모닝루틴", default_folder("news-briefing-digest", "… #모닝루틴") == "morning-routine"),
+        ("default_folder 그 외", default_folder("youtube-study-note", "이란 전쟁") == "invest"),
+        ("후보 번호: 새 영상 먼저", [i["video_id"] for i in cands["items"]][:1] == ["GqTNwCSiS_k"]),
+        ("후보: 직전 업로드 4건 section=prev", sum(i["section"] == "prev" for i in cands["items"]) == 4),
+        ("정리됨 판정", next(i for i in cands["items"] if i["video_id"] == "qXuK203LR5Y")["done"] is True),
+        ("메뉴 형식", "  1) [브리핑 · morning-routine]  한경 코리아마켓:" in menu and "(정리됨)" in menu),
+        ("메뉴 섹션 헤더", "1. 새 영상" in menu and "2. 직전 업로드" in menu),
+        ("빈 후보는 빈 메뉴", format_menu({"scan_id": "x", "items": []}) == ""),
+        ("stdout 직전 업로드 줄", "    · 박종훈의 지식한방 · 이란 전쟁이 끝날 3가지 신호" in captured_stdout),
+        ("candidates.json 기록", bool(cands["items"]) and "scan_id" in cands),
+        ("조용한 채널 행에도 버튼", 'class="qrow" data-v="e3jLOQUfkyI"' in html and html.count('class="actions"') == 5),
         ("외부 이미지 없음", "i.ytimg.com" not in html),
         ("search 는 라이브 판별 채널 4곳만", calls.count("search") == 4),
         ("videos 는 한 번에", calls.count("videos") == 1),

@@ -307,12 +307,17 @@
     gap: 16px;
     padding: 13px 2px;
     border-bottom: 1px solid var(--border);
-    text-decoration: none;
+    position: relative;
     color: inherit;
   }
 
-  .qrow:hover .qtitle, .qrow:focus-visible .qtitle { color: var(--accent-ink); }
-  .qrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .qrow:hover .qtitle, .qrow:has(.qrow-link:focus-visible) .qtitle { color: var(--accent-ink); }
+  .qrow:has(.qrow-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* 카드와 같은 오버레이: 제목 링크가 행 전체를 덮고 버튼(.actions)은 그 위에 뜬다. */
+  .qrow-link { color: inherit; text-decoration: none; outline: none; }
+  .qrow-link::after { content: ""; position: absolute; inset: 0; }
+  .qrow .actions { grid-column: 1 / -1; margin-top: 0; }
 
   .qchan { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
 
