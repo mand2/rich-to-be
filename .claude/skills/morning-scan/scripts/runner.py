@@ -441,8 +441,11 @@ class Runner:
         wt = self.root / WORKTREES / branch
         log = self.git(["log", "origin/main..HEAD", "--oneline"], wt)
         if code == 0 and log.returncode == 0 and log.stdout.strip():
-            diff = self.git(["diff", "--name-only", "origin/main..HEAD", "--", "notes"], wt)
-            paths = diff.stdout.split() if diff.returncode == 0 else []
+            # 세 점: 워커 출발점 대비 — 다른 워커의 fetch 로 origin/main 이 앞서도 main 의 새 노트가 안 섞인다.
+            # quotepath off: 한글 파일명이 "\355…" 로 인용돼 오지 않게.
+            diff = self.git(["-c", "core.quotepath=off", "diff", "--name-only", "--diff-filter=A",
+                             "origin/main...HEAD", "--", "notes"], wt)
+            paths = [ln for ln in diff.stdout.splitlines() if ln.strip()] if diff.returncode == 0 else []
             self._set(branch, stage="커밋됨", ended=self._now_iso(), note=paths[0] if paths else None)
         else:
             self._fail(branch, failure_reason(self._all_events(branch, run), code), last_stage=stage)
@@ -553,8 +556,10 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
                 (Path(cwd) / args[4]).mkdir(parents=True)
         elif args[0] == "log":
             out = "abc1234 invest: x.html\n" if Path(cwd).name in has_commit else ""
-        elif args[0] == "diff":
-            out = f"notes/invest/261215_{Path(cwd).name}.html\n"
+        elif "diff" in args:  # 진짜 git 처럼: quotepath off·세 점이 아니면 인용된 경로를 준다
+            name = f"notes/invest/261215_{Path(cwd).name}_한경.html"
+            ok = "core.quotepath=off" in args and "origin/main...HEAD" in args
+            out = (name if ok else '"' + name.encode().decode("latin-1").encode("unicode_escape").decode() + '"') + "\n"
         return subprocess.CompletedProcess(args, rc, out, "")
 
     spawn_calls, procs = [], {}
@@ -730,7 +735,7 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
         ("로그 → 자막 단계", stage_tr == "자막 받는 중"),
         ("쓰다 만 줄은 이어 읽는다", stage_write == "작성 중"),
         ("하나 끝나면 4번째 시작 (번호 순)", fourth_cwd.endswith("ms-261215-4") and spawned_after == 4),
-        ("커밋 있고 exit 0 → 커밋됨", one["stage"] == "커밋됨" and one["note"] == "notes/invest/261215_ms-261215-1.html"
+        ("커밋 있고 exit 0 → 커밋됨", one["stage"] == "커밋됨" and one["note"] == "notes/invest/261215_ms-261215-1_한경.html"
          and one["ended"]),
         ("커밋 없음 → 실패", two["stage"] == "실패" and two["reason"] == "exit 0"),
         ("worktree 실패 → 그 건만 실패, runner 계속", five["stage"] == "실패" and five["reason"] == "worktree 생성 실패"
