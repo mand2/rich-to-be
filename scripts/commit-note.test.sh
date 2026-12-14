@@ -39,6 +39,13 @@ echo a > notes/invest/na.html; sh "$HOOK" >/dev/null
 git diff --quiet HEAD -- notes/invest/na.html || fail "에이전트 브랜치에서 커밋이 안 됨"
 on_origin refs/heads/worktree-agent-zz && fail "에이전트 브랜치가 푸시됨"
 
+# 모닝스캔 워커 브랜치(ms-*): 에이전트 브랜치와 같다 — 커밋만 하고 안 올린다
+cd "$T/work"; git worktree add -q "$T/wtm" -b ms-261215-1 main
+cd "$T/wtm"; git config user.email t@t; git config user.name t
+echo m > notes/invest/nm.html; sh "$HOOK" >/dev/null
+git diff --quiet HEAD -- notes/invest/nm.html || fail "ms 브랜치에서 커밋이 안 됨"
+on_origin refs/heads/ms-261215-1 && fail "ms 브랜치가 푸시됨"
+
 
 # --- PR 분기: gh 스텁으로 PR 없음 / 열림 / 닫힘 3가지
 mkdir -p "$T/bin"
@@ -71,4 +78,4 @@ for st in NONE OPEN CLOSED; do
   esac
 done
 
-echo "commit-note.sh: 8 assertions ok"
+echo "commit-note.sh: 10 assertions ok"

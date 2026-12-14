@@ -36,7 +36,9 @@ br=$(git rev-parse --abbrev-ref HEAD)
 # 병렬 에이전트(slack-mention-notes)는 건마다 푸시하면 Actions 런이 건수만큼 돈다.
 # 커밋만 남기고 메인 세션이 cherry-pick 해서 한 번에 푸시한다.
 # ponytail: isolation:"worktree" 가 붙이는 브랜치 이름에 기댄다. 이름 규칙이 바뀌면 여기도 바뀐다.
-case "$br" in worktree-agent-*) exit 0 ;; esac
+# 모닝스캔 워커(ms-{yyMMdd}-{#})도 같다 — runner 가 모아서 PR 하나로 올린다.
+# ms-{yyMMdd}-pr{n} 은 PR 브랜치라 거기서 노트 Write 는 일어나지 않는다.
+case "$br" in worktree-agent-*|ms-*) exit 0 ;; esac
 
 # 그 밖의 워크트리(스킬 격리 브랜치)면 브랜치를 올리고 PR 을 연다.
 # main 은 사람이 머지할 때 움직이고, 그때 pages.yml 이 돌아 발행된다.

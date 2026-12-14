@@ -30,6 +30,15 @@ git worktree add -q "$W/merged"  -b merged  main
 git worktree add -q "$W/open"    -b open    main
 git worktree add -q "$W/dirty"   -b dirty   main
 git worktree add -q "$T/outside" -b outside main       # .claude/worktrees/ 밖
+# ms-* 워커: 브랜치 이름의 날짜가 오늘(PRUNE_TODAY)보다 7일 이상 전이면 gh 없이도 지운다
+PRUNE_TODAY=261215; export PRUNE_TODAY
+git worktree add -q "$W/ms-261201-1"  -b ms-261201-1  main   # 14일 전 → 삭제
+git worktree add -q "$W/ms-261208-2"  -b ms-261208-2  main   # 정확히 7일 전 → 삭제
+git worktree add -q "$W/ms-261209-3"  -b ms-261209-3  main   # 6일 전 → 유지
+git worktree add -q "$W/ms-261215-1"  -b ms-261215-1  main   # 오늘 → 유지
+git worktree add -q "$W/ms-261201-4"  -b ms-261201-4  main   # 오래됐지만 더러움 → 유지
+git worktree add -q "$W/ms-261201-pr1" -b ms-261201-pr1 main # PR 브랜치: 날짜 규칙 대상 아님(OPEN) → 유지
+echo tweak > "$W/ms-261201-4/scratch.txt"
 printf 'merged\ndirty\noutside\n' > "$MERGED_LIST"
 
 echo tweak >> "$W/dirty/scripts_stub.txt"              # 노트가 아닌 커밋 안 한 변경분
@@ -44,8 +53,25 @@ has_wt "$W/dirty"   || fail "커밋 안 한 변경분이 있는 워크트리를 
 has_wt "$T/outside" || fail ".claude/worktrees/ 밖 워크트리를 지웠다"
 grep -q "정리 건너뜀 (dirty)" "$T/out" || fail "건너뛴 이유를 안 알렸다"
 
+if has_wt "$W/ms-261201-1"; then fail "7일 넘은 ms 워크트리가 안 지워졌다"; fi
+if git rev-parse --verify -q ms-261201-1 >/dev/null; then fail "7일 넘은 ms 브랜치가 안 지워졌다"; fi
+if has_wt "$W/ms-261208-2"; then fail "정확히 7일 지난 ms 워크트리가 안 지워졌다"; fi
+has_wt "$W/ms-261209-3" || fail "6일 된 ms 워크트리를 지웠다"
+has_wt "$W/ms-261215-1" || fail "오늘 ms 워크트리를 지웠다"
+has_wt "$W/ms-261201-4" || fail "더러운 ms 워크트리를 지웠다"
+grep -q "정리 건너뜀 (ms-261201-4)" "$T/out" || fail "더러운 ms 건너뜀을 안 알렸다"
+has_wt "$W/ms-261201-pr1" || fail "ms-*-pr* 에 날짜 규칙이 적용됐다"
+
+# gh 가 없어도 ms 날짜 규칙은 돈다 (MERGED 규칙만 gh 필요)
+git worktree add -q "$W/ms-261202-9" -b ms-261202-9 main
+git worktree add -q "$W/open2"       -b open2       main
+printf 'open2\n' > "$MERGED_LIST"
+PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$SUT" >/dev/null
+if has_wt "$W/ms-261202-9"; then fail "gh 없이 ms 규칙이 안 돌았다"; fi
+has_wt "$W/open2" || fail "gh 없이 MERGED 규칙이 돌았다"
+
 # 워크트리 안에서 돌리면 아무것도 안 한다
 cd "$W/open"; sh "$SUT" >/dev/null
 cd "$R"; has_wt "$W/open" || fail "워크트리 안에서 자기를 지웠다"
 
-echo "prune-note-worktrees.sh: 7 assertions ok"
+echo "prune-note-worktrees.sh: 16 assertions ok"
