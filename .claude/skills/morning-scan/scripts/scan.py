@@ -703,6 +703,9 @@ def selftest():
         ("stdout 직전 업로드 줄", "    · 박종훈의 지식한방 · 이란 전쟁이 끝날 3가지 신호" in captured_stdout),
         ("candidates.json 기록", bool(cands["items"]) and "scan_id" in cands),
         ("조용한 채널 행에도 버튼", 'class="qrow" data-v="e3jLOQUfkyI"' in html and html.count('class="actions"') == 5),
+        ("패널: runner 상태를 주기적으로 다시 읽는다", "RECHECK_MS = 5000" in html and "setInterval(() => poll(false)" in html
+         and html.count("fetch(base + '/health'") == 1 and "box._orig" in html),
+        ("패널: 접수된 칸·접수 중 칸은 안내로 안 바꿈", "box.querySelector('.sent, :disabled')" in html),
         ("외부 이미지 없음", "i.ytimg.com" not in html),
         ("search 는 라이브 판별 채널 4곳만", calls.count("search") == 4),
         ("videos 는 한 번에", calls.count("videos") == 1),

@@ -480,9 +480,6 @@
     const base = 'http://127.0.0.1:' + BRIDGE_PORT;
     const STUDY = 'youtube-study-note';
     const FOLDERS = [['invest', '투자'], ['real-estate', '부동산']];
-    const ctrl = new AbortController();
-    setTimeout(() => ctrl.abort(), 1500);
-
     function folderSelect() {
       const sel = document.createElement('select');
       sel.className = 'folder';
@@ -492,6 +489,8 @@
     }
 
     function wire(btn) {
+      if (btn.dataset.wired) return;
+      btn.dataset.wired = '1';
       const row = btn.closest('.card, .qrow');
       let folder = null;
       if (btn.dataset.skill === STUDY) {
@@ -524,22 +523,42 @@
       });
     }
 
-    fetch(base + '/health', { signal: ctrl.signal })
-      .then(r => (r.ok ? r.text() : Promise.reject(new Error('health ' + r.status))))
-      .then(text => {
-        if (!text.startsWith('ok')) return;
-        document.body.classList.add('bridge');
-        if (text.includes('runner-down')) {
-          document.querySelectorAll('.card .actions, .qrow .actions').forEach(box => {
-            const msg = document.createElement('span');
-            msg.className = 'runner-down';
-            msg.textContent = 'runner 꺼짐 · 모닝스캔을 다시 돌리세요';
-            box.replaceChildren(msg);
-          });
-          return;
+    // runner 상태는 5초마다 다시 읽는다. 꺼지면 버튼 자리를 안내로 바꾸고(원래 노드는 box._orig 에 보관),
+    // 다시 뜨면 되돌린다. 이미 접수돼 "진행 보기" 링크가 된 칸과 접수 중인 칸은 건드리지 않는다.
+    const RECHECK_MS = 5000;
+    function settle(text) {
+      const down = text.includes('runner-down');
+      document.querySelectorAll('.card .actions, .qrow .actions').forEach(box => {
+        if (down) {
+          if (box._orig || box.querySelector('.sent, :disabled')) return;
+          box._orig = Array.from(box.childNodes);
+          const msg = document.createElement('span');
+          msg.className = 'runner-down';
+          msg.textContent = 'runner 꺼짐 · 모닝스캔을 다시 돌리세요';
+          box.replaceChildren(msg);
+        } else {
+          if (box._orig) {
+            box.replaceChildren(...box._orig);
+            box._orig = null;
+          }
+          box.querySelectorAll('.act:not(.sent)').forEach(wire);
         }
-        document.querySelectorAll('.card .act, .qrow .act').forEach(wire);
-      })
-      .catch(() => { /* 브리지 없음 — 버튼은 숨긴 채로 둔다 */ });
+      });
+    }
+
+    function poll(first) {
+      const ctrl = new AbortController();
+      setTimeout(() => ctrl.abort(), 1500);
+      fetch(base + '/health', { signal: ctrl.signal })
+        .then(r => (r.ok ? r.text() : Promise.reject(new Error('health ' + r.status))))
+        .then(text => {
+          if (!text.startsWith('ok')) return;
+          document.body.classList.add('bridge');
+          settle(text);
+          if (first) setInterval(() => poll(false), RECHECK_MS);
+        })
+        .catch(() => { /* 브리지 없음 — 첫 응답이 없으면 버튼은 숨긴 채로 두고 다시 묻지 않는다 */ });
+    }
+    poll(true);
   })();
 </script>
