@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부모님 노후준비, 어떻게 해야 할까요? — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step p { margin: 0 0 6px; }
+.step p:last-of-type { margin-bottom: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0 4px; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: var(--wash); font-weight: 700; }
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, table { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 노후 준비 · 구독자 Q&A</div>
+    <h1>부모님 노후준비, 어떻게 해야 할까요? — 연금부자수업 EP.22 댓글 읽기</h1>
+    <div class="meta">박곰희TV · 2026.12.13 · 44분 7초 · <a href="https://www.youtube.com/watch?v=JKlD798nHKg">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    투자 경험 없는 부모 세대의 목돈은 주식으로 불리지 말고 배당·채권으로 '예금의 두 배' 현금흐름을 만들어 여유를 사고, 사회 초년생은 반대로 주식 비중을 늘리는 용기를 내야 한다. 이미 적립 중인 포트가 올해 폭락했다면 바꾸지 말고 더 담는다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 출발점 — 같은 질문, 나이에 따라 반대인 처방</h2>
+    <p class="sub">영상의 바탕에 깔린 두 극단 <time>00:15–02:31</time> · <time>25:54–26:08</time></p>
+    <p>도입에서 화자는 2020년 12월, 코스피 3,000 돌파 직전에 낸 첫 책 『박곰희 투자법』을 2027년 4월쯤 리뉴얼하고 싶다고 말한다(확정되지 않은 계획이라고 단서를 단다). 당시 상승장 한가운데서 "여러분들 머지않아 손실을 겪게 될 거예요"라는 경계성 멘트를 했다가 방송에서 편집됐던 일화, "시장이 막 한 3년 또는 5년마다 계속 도는 게 느껴지죠"라는 말로 지금의 폭락장을 연결한다.</p>
+    <p>이어지는 다섯 사연에 대한 답은 하나의 스펙트럼 위에 놓인다. 화자가 손으로 그린 축은 한쪽 끝이 예금, 다른 쪽 끝이 레버리지다. 누가 어디서 출발하느냐에 따라 처방의 방향이 정반대가 된다.</p>
+    <div class="split">
+      <div class="card"><h4>70대 · 투자 경험 없음 → 예금 쪽으로</h4><p>주식은 거의 하지 않는다. 예금의 두 배(5~6%)만 만들어도 만족하는 세대이므로 배당주·미국채로 충분하다. 목표는 돈이 더 많은 삶이 아니라 여유가 많은 삶.</p></div>
+      <div class="card"><h4>20대 초년생 → 레버리지 쪽으로</h4><p>보기로 든 배당 포트·곰희 포트도 "제 눈에는 안정적"이다. 지금 용기 내야 할 것은 주식을 늘리는 것 — 주식 절반 이상인 포트로 출발.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에서 설명 없이, 또는 짧게만 지나간 개념</p>
+
+    <div class="term">
+      <h4>8% 배당 포트 <em>커버드콜 한 방울</em></h4>
+      <p>연 8% 배당을 목표로 커버드콜을 소량 섞은 화자의 배당 포트폴리오. 1억이면 연 800만 원, 월 70만 원 정도가 들어온다.</p>
+      <p class="aside"><b>포인트</b> — 보험이 받쳐 줄 때의 선택지. 보험이 부족하면 목표를 5%(1억에 월 40만 원 정도)로 낮춰 원금을 최대한 지킨다.</p>
+    </div>
+
+    <div class="term">
+      <h4>건강보험 피부양자 탈락 <em>dependent status</em></h4>
+      <p>소득이 생겨 가족 밑의 피부양자 자격을 잃는 것. 탈락하면 지역가입자가 되고, 배당 같은 소득과 보유한 집이 건보료를 올리는 요인이 된다.</p>
+      <p class="aside"><b>읽는 법</b> — 화자 설명 기준으로 배당이 1년에 1,000을 넘지 않으면 탈락하지 않는다. 피부양자를 유지할지 말지 고민의 중심은 보통 부동산이다.</p>
+    </div>
+
+    <div class="term">
+      <h4>금종세자 <em>금융소득종합과세 대상자</em></h4>
+      <p>배당 등 금융소득이 연 2,000을 넘으면 해당된다. 3억에 5~6%(연 1,500~1,800)는 이 선을 넘지 않는다.</p>
+      <p class="aside"><b>포인트</b> — 2,000을 안 넘어도 국민연금과 합친 소득으로 피부양자에서는 탈락할 수 있다. 두 선은 별개다.</p>
+    </div>
+
+    <div class="term">
+      <h4>실질 배당 수익률 <em>after-cost yield</em></h4>
+      <p>배당에서 늘어난 건보료 등을 빼고 실제로 남는 수익률. 고가의 집이 있으면 건보료가 높게 나와 많이 낮아진다.</p>
+    </div>
+
+    <div class="term">
+      <h4>ISA · 연저 80 : 20</h4>
+      <p>화자가 늘 권하는 분배 — 투자금 100만 원이면 ISA에 80, 연금저축(연저)에 20.</p>
+      <p class="aside"><b>쉽게</b> — 젊으면 ISA는 주식 자산배분, 연저 20은 금액이 작으니 천만 원대가 될 때까지 TDF로만 모은다.</p>
+    </div>
+
+    <div class="term">
+      <h4>TDF <em>Target Date Fund</em></h4>
+      <p>은퇴 시점(예: 2035)에 맞춰 비중이 바뀌어 가는 펀드. 화자는 소액일 때 자산배분 대신 쓰는 그릇으로 설명한다.</p>
+      <p class="aside"><b>포인트</b> — 은퇴가 가까운 TDF 2035는 채권 비중이 커서 "주식이라 보기는 어려워요". 다만 TDF 속에는 보통 미국 주식이 절반이라 올해 10% 넘게 빠졌다.</p>
+    </div>
+
+    <div class="term">
+      <h4>랩 <em>wrap account</em></h4>
+      <p>증권사에 맡겨 두는 상품. 영상 속 사례는 10% 수익이 나면 팔아서 돌려주고 다시 넣는 구조로, 장이 좋을 땐 짧게 짧게 받다가 장이 무너지면 그대로 잠겼다.</p>
+      <p class="aside"><b>포인트</b> — 화자: "위험이라기보다 애초에 그냥 말도 안 되는 구조를 가진 게 되게 많아요." 투자 안 하던 분이 혹할 만한 장치가 많다.</p>
+    </div>
+
+    <div class="term">
+      <h4>패시브 8 : 액티브 2</h4>
+      <p>대부분을 채권형·배당 같은 안정 자산(패시브)에, 일부만 주식(액티브)에 두는 비율. 5억이면 4억 : 1억.</p>
+      <p class="aside"><b>쉽게</b> — "이 정도 비율이면 대부분 안 힘들 거예요." 4억의 배당이 1억의 손실을 메꾼다.</p>
+    </div>
+
+    <div class="term">
+      <h4>총량의 법칙</h4>
+      <p>평생 받는 소득의 총량은 비슷하고 받는 시점만 다르다는 화자의 관점. 대기업은 앞에 몰아서 받고 일찍 나오며, 공무원·공직·생산직은 처음이 작지만 서서히 올라가 길게 받는다.</p>
+      <p class="aside"><b>비유</b> — "이거 미분해 보면 어때요, 이거? 아, 적분을 해야 되나? 다 똑같은 거 아니에요?"</p>
+    </div>
+
+    <div class="term">
+      <h4>현금흐름 1층 · 2층 · 3층</h4>
+      <p>노후 월 현금흐름을 층으로 쌓아 계산하는 방식. 1층 국민연금, 2층 퇴직금을 배당 세팅한 돈, 3층 연금저축을 배당 세팅한 돈.</p>
+      <p class="aside"><b>읽는 법</b> — 원금은 그대로 두고 배당만 쓰는 가정이라 "무한히 나옵니다". 수익금을 빼고 가장 보수적으로 잡은 값이 바닥이 된다.</p>
+    </div>
+
+    <div class="term">
+      <h4>물타기 2배 <em>averaging down</em></h4>
+      <p>떨어진 자산에 처음 투자한 금액의 두 배 정도를 더 넣어야 확실하게 살아난다는 화자의 기준.</p>
+      <p class="aside"><b>포인트</b> — 주식은 "끝이 없으니까" 어렵고, 채권·배당주처럼 밴드가 있는 자산이 그 밴드에 닿았을 때 해볼 만하다.</p>
+    </div>
+
+    <div class="term">
+      <h4>슈링크플레이션 <em>shrinkflation</em></h4>
+      <p>인플레이션을 체감하는 한 형태. 화자의 예: 혼자 먹으려 시키는 치킨 반 마리 세트를 따져 보면 원래 가격의 4분의 3이다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 사연별 처방의 논리</h2>
+    <p class="sub">다섯 사연 — 각 답이 어떤 순서로 결론에 닿는지</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>59년생 어머니의 1억 · 월급 350으로 둘이 사는 30대 중반 <time>02:38–10:35</time></h4>
+        <p><b>먼저 보험.</b> 새 보험은 이 나이에 너무 비싸니 옛날 것을 한꺼번에 정리해 어떤 병에 어떤 보상이 나오는지 점검한다. 생명보험사는 보통 80세, 손해보험사는 100세까지 보장 기간이 세팅된다.</p>
+        <p><b>보험이 충분하면</b> 1억으로 8% 배당 → 월 70만 원. 350만 원에서 월세·공과금은 혼자 살아도 비슷한 고정비라, 70을 얹으면 식비·생활이 풍족해지거나 투자 여력이 생긴다. <b>보험이 부족하면</b> 5%로 낮춰 월 40만 원 정도만 받으며 1억을 지킨다 — 아프실 때 일부를 팔아야 하는데 마이너스면 원치 않는 손실을 실현하게 되기 때문. 국민연금은 4대보험 안 해 주던 시대라 얼마 안 나올 것으로 본다.</p>
+        <p><b>본인은</b> 100만 원을 짜내 ISA 80(2026년 폭락장이라 주식 자산배분) + 연저 20(TDF). 월 70 배당은 1년 1,000을 넘지 않아 피부양자 탈락 걱정도 없다.</p>
+        <blockquote>"하지만 우리는 아플지도 모르니까 돈을 빼놓는 거는 안 돼요. 안 아플 확률이 더 높다고 생각을 하고 일단 액션을 취하고 있고 아프실 때 그때 대응하는 게 더 중요하거든요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>70대, 예금 5억 중 3억을 투자하고 싶다 <time>10:38–25:07</time></h4>
+        <p><b>투자를 안 한 건 당연하다.</b> 그 시대엔 글로벌 분산 투자를 하고 싶어도 못 했다 — 존 보글의 『모든 주식을 소유하라』에 감동해도 ETF가 없었고, 해외 투자가 열린 지는 십몇 년, 화자 입사 때는 유선 주문만 됐다.</p>
+        <p><b>인플레 걱정엔 동의한다.</b> 코로나·전쟁처럼 사건 때 쭉 오르고 정책으로 속도를 늦추는 식으로 가속화된다. 원인은 셋 — ① 긴축하는 정부는 인기가 없어 계속 돈을 푼다(08년 이후 양적완화, 미국 채권 전체 오경·이자만 천조 원), ② 원자재·건축비 상승, ③ AI 등으로 일부 뜨거운 경기(양극화, 좋은 경상수지). 혼자 배달 한 끼가 거의 이만 원, 직원들과 나가면 13만 원.</p>
+        <p><b>그래서 처방은</b> ① 주식은 거의 안 한다 ② 예금의 두 배(5~6%)를 배당주나 3년 이상 미국채로 — 3억이면 연 1,500~1,800, 월 125~150. 이분은 국민연금도 클 테니 여기에 150을 얹어 친구들 밥 사주며 쓰면 된다. 세금은 2,000 미만이라 금종세자는 아니지만 국민연금과 합쳐 피부양자는 탈락이고, 고가 주택이 있으면 실질 수익률이 많이 낮아진다.</p>
+        <p><b>5억 전부를 들고 오면</b> 4억 채권형 + 1억 주식. 4억에서 6% 배당이면 연 2,400(월 거의 200)이라, 1억이 2~30% 빠져도 "1년치 배당 정도"로 받아들일 수 있다. 지금은 폭락해 싸니까 1억 정도는 해 보라고 하겠다는 것. 하지 말아야 할 것 하나는 증권사 랩.</p>
+        <blockquote>"자, 돈이 더 많은 삶보다는요. 더 여유가 많은 삶이 돼야 되는데 돈이 많으려고 주식을 많이 하는 순간 어떻게 되냐면요. … 일단 코티솔이 올라가요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>20대 사회 초년생, 월 30~50 · ISA를 배당 포트로? 지수로? <time>25:09–28:10</time></h4>
+        <p>배당은 "별로", 지수 투자면 된다. 예금↔레버리지 축에서 지금은 예금 쪽 끝에서 출발한 상태라, 용기 낼 방향은 주식을 늘리는 쪽이다. 배당 포트는 수익을 소비하려는 게 아니면 지금은 안 맞고 30대 넘어가서 해도 충분하다. 곰희 포트도 지수는 일부라, 주식이 60% 정도인 공격형(6:4 근처)으로 출발하면 괜찮다. 연금계좌는 천만 단위가 될 때까지 TDF로 모은 뒤 곰희 포트로 옮긴다.</p>
+        <blockquote>"기간을 더 길게 잡고 더 큰 수익을 기대해 보세요. 수익률을 높이지는 말고."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>53세 현장 기술직 25년 차 · 퇴직 후 현금흐름 <time>28:11–38:45</time></h4>
+        <p>대기업 친구들이 명퇴로 밀려나는 지금 자신이 제일 안정적이라는 사연에서 화자는 '총량의 법칙'을 꺼낸다. 그리고 현금흐름을 층으로 쌓는다.</p>
+        <table>
+          <tr><th>층</th><th>재료 (사연 + 화자 가정)</th><th>월 현금흐름</th></tr>
+          <tr><td>1층</td><td>국민연금 168만 원, 2039년 개시</td><td>168만 원</td></tr>
+          <tr><td>2층</td><td>DB형 퇴직금 연 688만 원 × 30 ≈ 2억 → 6% 배당 1,200</td><td>100만 원</td></tr>
+          <tr><td>3층</td><td>연금저축 연 900 × 5년(가정) + 5년 더 ≈ 1억 → 6% 600</td><td>50만 원</td></tr>
+          <tr><td colspan="2">가장 보수적으로 잡은 합계 (원금 유지, 수익금 제외)</td><td>약 320만 원</td></tr>
+        </table>
+        <p>포트(TDF 2035 40%, S&P 500 25%, 금현물 20%, 미국 달러 단기채 15%, 연 1회 리밸런싱)는 TDF 2035를 채권 비중이 커서 제쳐 두면 주식 4 : 안전자산 6으로 "엄청 잘 돼 있다". 문제는 올해 네 가지가 모두 마이너스라는 점 — 그래도 바꾸지 않고 더 모은다. 연금저축이라면 연말에 900을 더 넣고, 해가 바뀌면 1,800을 넣어 바짝 담은 뒤 1년을 거치로 간다.</p>
+        <blockquote>"근데 지금이 제일 싼 거잖아요. 계속 담아야죠. 계속 담아야죠. 그러니까 이대로 포트를 변경하지 않고 이대로 더 모으는 수밖에는 없는 게 지금입니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>책의 배당 포트, 종목을 업데이트해야 하나 <time>38:47–43:14</time></h4>
+        <p>포트 속 ETF 하나하나는 더 좋은 게 나오면 바꿀 수 있고 실제로 자주 바꾼다. 하지만 한국 주식·한국 채권·미국 주식·미국 채권으로 나눈 큰 비율은 안 바뀌고, ETF 조금의 차이로 결과가 크게 다르지 않다. 큰 스탠스 변화가 생기면 "온갖 수를 다 써서 알리겠습니다". 리밸런싱은 어떤 포트든 하면 좋다 — 자산배분 포트는 안 하면 효과가 없어지는 정도지만, 배당 포트는 리밸런싱을 안 해도 배당은 나오니 "해주면 뭔가 더 가져갈 수 있다" 정도다.</p>
+        <blockquote>"그 분산 효과를 현실적인 수익으로 만드는 게 리밸런싱이 되기 때문에요."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+
+    <div class="insight">
+      <h4>① 목표 수익률은 '얼마를 원하나'가 아니라 '얼마면 만족하나'에서 정한다</h4>
+      <p>예금의 두 배로 만족하는 사람에게 주식은 불필요한 위험이다. 필요한 수익률을 더 안전한 수단으로 달성할 수 있다면, 그 위의 수익을 좇는 비용은 돈이 아니라 마음의 평온(코티솔)으로 치른다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 위험자산의 크기는 '손실을 무엇이 메꿔 주는가'로 정한다</h4>
+      <p>1억의 -30%도 4억이 1년간 내는 배당으로 메꿔지면 "1년치 배당 정도"가 된다. 같은 손실률이라도 그것을 흡수할 현금흐름이 옆에 있느냐에 따라 견딜 수 있는 손실이 되기도 하고 못 견디는 손실이 되기도 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 꺼내 쓸 시점을 내가 고를 수 없는 돈일수록 변동성을 줄인다</h4>
+      <p>병원비처럼 언제 필요할지 모르는 돈은 마이너스일 때 팔게 될 수 있다. 다만 일어날지 모르는 일에 대비해 아예 묶어 두는 것도 답이 아니다 — 확률이 높은 쪽(안 아플 것)에 맞춰 움직이되, 최악의 경우를 감당할 만큼만 보수적으로 조정한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 처방은 출발점에 따라 방향이 정반대다</h4>
+      <p>같은 "배당이냐 지수냐" 질문도 70대에겐 더 안전한 쪽으로, 20대에겐 더 공격적인 쪽으로 답이 간다. 조언을 들을 때는 내용보다 먼저 그 조언이 누구의 출발점을 가정하는지를 확인해야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 결과를 정하는 건 큰 비율이고, 종목은 미세 조정이다</h4>
+      <p>자산군 사이의 비율이 유지되는 한 개별 상품을 바꾸지 않았다고 큰일이 생기지 않는다. 마찬가지로 이미 굴러가는 계획은 하락장에서 틀을 바꾸기보다 같은 틀로 더 사는 쪽이 일관적이다 — 바꿀 수 있는 건 시작하기 전이다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>연말·연초 연금저축 납입</b> — 화자 처방: 올해 남은 한도(900)를 연말에 채우고, 해가 바뀌면 1,800을 넣어 바짝 담은 뒤 1년 거치. 세액공제 계좌로 쓰는 경우 이월도 가능하다는 대화가 이어졌다.</li>
+      <li><b>배당 소득의 두 임계값</b> — 연 1,000(건보 피부양자 유지, 화자 설명 기준)과 연 2,000(금융소득종합과세). 국민연금 등 다른 소득과 고가 주택 보유 여부가 실질 수익률을 가른다.</li>
+      <li><b>부모님 보험 점검</b> — 기존 보험의 보장 범위(생보 80세 / 손보 100세)를 먼저 확인해야 1억의 배당 목표를 8%로 갈지 5%로 갈지 정해진다.</li>
+      <li><b>소액 연금계좌가 천만 원대에 닿는 시점</b> — 그때까지는 TDF, 이후 자산배분(곰희 포트)으로 쪼갠다.</li>
+      <li><b>2027년 4월 전후 『박곰희 투자법』 리뉴얼</b> — 화자가 원하는 일정일 뿐 확정되지 않았다고 밝힘.</li>
+      <li><b>배당 포트의 큰 스탠스 변화 공지</b> — 예: 한국 주식 비중을 뺀다 같은 변화가 생기면 화자가 별도로 알리겠다고 함. 화자는 그런 일이 생길 거라고 보지는 않는다.</li>
+    </ul>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리 (타임스탬프는 미측정 기본값 2.2초 보정). 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다. 사연자의 수치와 화자의 가정(근속 연수·납입 기간 등)은 영상에서 말한 그대로 옮겼습니다.</footer>
+</div>
+</body>
+</html>
