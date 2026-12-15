@@ -69,7 +69,7 @@ alert() {
   /usr/bin/osascript -e "display notification \"$1\" with title \"모닝스캔\" sound name \"Basso\"" >/dev/null 2>&1 || true
 }
 
-# 저장된 로그인 정보가 있나. 서버에서 만료된 토큰은 여기서 못 잡는다 — 그건 rc_ready 가 잡는다.
+# 저장된 로그인 정보가 있나. 서버에서 만료된 토큰은 여기서 못 잡는다 — 그건 scan_ran 이 잡는다.
 logged_in() {
   "$CLAUDE_BIN" auth status 2>/dev/null | /usr/bin/python3 -c '
 import json, sys
@@ -225,7 +225,7 @@ main() {
       echo "OK  세션이 스캔을 마쳤다"
     else
       # 창은 닫지 않는다 — 그 안에서 /login 하면 이어서 쓸 수 있다.
-      alert "모닝스캔 세션이 스캔을 못 끝냈다. 로그인 만료나 권한 질문일 수 있다 — cmux 의 모닝스캔 창을 확인"
+      alert "모닝스캔 세션이 스캔을 못 끝냈다. 로그인 만료·권한 질문·수집 FAIL 중 하나다 — cmux 의 모닝스캔 창을 확인"
     fi
   else
     echo "FAIL  워크스페이스를 못 만들었다: $out"
