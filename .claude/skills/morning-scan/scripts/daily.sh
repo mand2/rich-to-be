@@ -8,6 +8,9 @@
 # - 띄우기 전에 caffeinate 를 켜고, tailscale 이 꺼져 있었으면 켠다. 1시간 뒤(걸린 작업이 있으면 끝난 뒤) 워크스페이스를
 #   닫고, 이 실행이 켠 tailscale 만 끈다. 오늘 PR 이 전부 머지·배포됐으면(PR 이 없었어도) 패널 서버(bridge)도 끈다.
 #   그래서 이 스크립트는 1시간 넘게 떠 있다.
+# - Claude 로그인이 풀려 있으면 조용히 멈춘 세션만 남는다. 그래서 띄우기 전에 `claude auth status` 를 보고,
+#   띄운 뒤엔 세션이 스캔 결과 파일을 새로 썼는지 본다 (모델이 실제로 돌았다는 증거). 어느 쪽이든 안 되면 로그에 FAIL 을 남기고 맥 화면에 알린다
+#   (로그인이 없으면 휴대폰으로는 못 보낸다).
 #
 #   .claude/skills/morning-scan/scripts/daily.sh            # 지금 바로 한 번
 #   .claude/skills/morning-scan/scripts/daily.sh --dry-run  # 닫을 워크스페이스와 띄울 명령만 출력
@@ -22,6 +25,9 @@ export CMUX_QUIET=1
 
 HOLD_SEC=${HOLD_SEC:-3600}   # 켜 두는 시간
 GRACE_SEC=${GRACE_SEC:-300}  # 작업이 끝난 뒤 세션이 휴대폰 알림을 보낼 여유
+# ponytail: 2026-12-15 실측으로 띄운 뒤 결과 파일까지 1분 안팎. 스캔이 느려져 오경보가 나면 늘린다.
+SCAN_WAIT_SEC=${SCAN_WAIT_SEC:-300}  # 띄운 뒤 결과 파일이 새로 써지길 기다리는 시간
+CLAUDE_BIN=${CLAUDE_BIN:-claude} # 로그인 확인에만 쓴다 — 시험할 때 가짜로 바꿔 끼우는 자리
 NAME="모닝스캔"
 TAG="morning-scan-daily"
 CLAUDE_CMD="claude --remote-control $NAME --permission-mode auto /morning-scan"
@@ -53,6 +59,36 @@ for w in json.load(sys.stdin).get("workspaces", []):
     else
       cmux close-workspace --workspace "$ref" --force && echo "세션 닫음: $ref"
     fi
+  done
+}
+
+# 로그에 FAIL 을 남기고 맥 알림 센터에 띄운다. 문구는 이 파일의 고정 문자열만 넘긴다 (따옴표 없음).
+alert() {
+  echo "FAIL  $1"
+  [ "$DRY" = --dry-run ] && return
+  /usr/bin/osascript -e "display notification \"$1\" with title \"모닝스캔\" sound name \"Basso\"" >/dev/null 2>&1 || true
+}
+
+# 저장된 로그인 정보가 있나. 서버에서 만료된 토큰은 여기서 못 잡는다 — 그건 scan_ran 이 잡는다.
+logged_in() {
+  "$CLAUDE_BIN" auth status 2>/dev/null | /usr/bin/python3 -c '
+import json, sys
+try:
+    sys.exit(0 if json.load(sys.stdin).get("loggedIn") is True else 1)
+except ValueError:
+    sys.exit(1)
+'
+}
+
+# 세션이 스캔을 돌려 결과 파일을 $1(띄우기 직전에 만든 표시 파일)보다 새로 썼나.
+# 화면 글자로는 못 본다 — Remote Control 안내 줄은 Claude 화면이 다시 그려지면서 스크롤백에서도 사라진다 (2026-12-15 실측).
+scan_ran() {
+  local stamp=$1 waited=0
+  while :; do
+    [ -n "$(find .work/morning-scan/morning-scan.html -newer "$stamp" 2>/dev/null)" ] && return 0
+    [ "$waited" -ge "$SCAN_WAIT_SEC" ] && return 1
+    sleep 10 & wait $!
+    waited=$((waited + 10))
   done
 }
 
@@ -151,34 +187,54 @@ stop_panel() {
 # 백그라운드 sleep + wait 라야 기다리는 중에 TERM 을 받아도 바로 뒷정리한다.
 pause() { sleep "$1" & wait $!; }
 
-if ! command -v cmux >/dev/null 2>&1; then
-  echo "FAIL  cmux CLI 를 못 찾았다"
-  exit 1
-fi
+# 본문을 함수로 감싸 끝까지 읽은 뒤 실행한다 — bash 는 스크립트를 조금씩 읽으므로, 1시간 넘게 도는 중에
+# 이 파일을 고치면 엉뚱한 줄을 실행한다 (2026-12-15 실제로 대기 끝에 문법 오류로 죽었다 — 고친 뒤 git checkout 으로
+# 되돌려도 bash 는 이미 열어 둔 옛 파일을 계속 읽는다).
+main() {
+  if ! command -v cmux >/dev/null 2>&1; then
+    echo "FAIL  cmux CLI 를 못 찾았다"
+    exit 1
+  fi
 
-if [ "$DRY" != --dry-run ]; then
-  echo $$ >"$OWNER"
-  trap cleanup EXIT
-  trap 'exit 143' INT TERM HUP
-  caffeinate -i -w $$ &
-  # tailscale 이 안 켜져도 스캔은 돈다.
-  ts_up || true
-fi
+  if [ "$DRY" != --dry-run ]; then
+    echo $$ >"$OWNER"
+    trap cleanup EXIT
+    trap 'exit 143' INT TERM HUP
+    caffeinate -i -w $$ &
+    # tailscale 이 안 켜져도 스캔은 돈다.
+    ts_up || true
+  fi
 
-close_old || exit 1
+  close_old || exit 1
 
-if [ "$DRY" = --dry-run ]; then
-  echo "띄울 것: cmux new-workspace --name $NAME --description $TAG --cwd $ROOT --command '$CLAUDE_CMD'"
-  exit 0
-fi
+  if ! logged_in; then
+    alert "Claude 로그인이 풀려 있어 세션을 띄우지 않았다. 터미널에서 claude 를 열어 /login 뒤 launchctl start com.morningscan.daily"
+    exit 1
+  fi
 
-if out=$(cmux new-workspace --name "$NAME" --description "$TAG" --cwd "$ROOT" --focus false --command "$CLAUDE_CMD" 2>&1); then
-  echo "OK  $out · $CLAUDE_CMD"
-else
-  echo "FAIL  워크스페이스를 못 만들었다: $out"
-  exit 1
-fi
+  if [ "$DRY" = --dry-run ]; then
+    echo "띄울 것: cmux new-workspace --name $NAME --description $TAG --cwd $ROOT --command '$CLAUDE_CMD'"
+    exit 0
+  fi
 
-pause "$HOLD_SEC"
-.venv/bin/python .claude/skills/morning-scan/scripts/runner.py wait & wait $!
-pause "$GRACE_SEC"
+  STAMP=.work/morning-scan/daily.stamp
+  touch "$STAMP"
+  if out=$(cmux new-workspace --name "$NAME" --description "$TAG" --cwd "$ROOT" --focus false --command "$CLAUDE_CMD" 2>&1); then
+    echo "OK  $out · $CLAUDE_CMD"
+    if scan_ran "$STAMP"; then
+      echo "OK  세션이 스캔을 마쳤다"
+    else
+      # 창은 닫지 않는다 — 그 안에서 /login 하면 이어서 쓸 수 있다.
+      alert "모닝스캔 세션이 스캔을 못 끝냈다. 로그인 만료·권한 질문·수집 FAIL 중 하나다 — cmux 의 모닝스캔 창을 확인"
+    fi
+  else
+    echo "FAIL  워크스페이스를 못 만들었다: $out"
+    exit 1
+  fi
+
+  pause "$HOLD_SEC"
+  .venv/bin/python .claude/skills/morning-scan/scripts/runner.py wait & wait $!
+  pause "$GRACE_SEC"
+}
+main "$@"
+exit

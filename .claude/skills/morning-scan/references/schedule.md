@@ -8,10 +8,12 @@
 09:00 launchd (com.morningscan.daily)
   → scripts/daily.sh
       → caffeinate -i, tailscale 이 꺼져 있었으면 켠다 (켜져 있었으면 손대지 않는다)
+      → claude auth status 로 로그인 확인 — 풀려 있으면 띄우지 않고 FAIL + 맥 알림
       → 어제의 "모닝스캔" cmux 워크스페이스를 닫는다 (description = morning-scan-daily 로 찾는다)
       → 새 "모닝스캔" 워크스페이스에서
           claude --remote-control 모닝스캔 --permission-mode auto /morning-scan
         → 대화형 Claude 가 스킬 전체를 돈다: 수집 → bridge·runner 기동 → Artifact 갱신 → 번호 메뉴
+      → 5분 안에 결과 파일이 새로 안 써지면(만료된 로그인·권한 질문) FAIL + 맥 알림, 창은 남겨 둔다
 사용자 (Claude 앱 → "모닝스캔" 세션)
   → 번호를 보낸다 → runner.py enqueue → 워커가 병렬로 노트 → PR 1개
   → 세션이 runner.py wait 로 기다렸다가 PushNotification → 휴대폰 알림
@@ -57,7 +59,17 @@ launchctl unload ~/Library/LaunchAgents/com.morningscan.daily.plist
 
 plist 를 고친 뒤에는 반드시 `unload` → `load` 를 다시 해야 반영된다.
 
-### 2. 맥 깨우기
+### 2. cmux 소켓을 비밀번호 모드로
+
+cmux 기본값 `cmuxOnly` 는 cmux 안에서 띄운 프로세스만 받는다. launchd 가 부른 `daily.sh` 는 cmux 밖이라 `액세스 거부됨` 으로 막힌다 (2026-12-15 첫 9시 실행에서 실측 — cmux 안에서 손으로 돌린 테스트는 통과해서 못 잡았다). `~/.config/cmux/cmux.json` 에:
+
+```jsonc
+"automation": { "socketControlMode": "password", "socketPassword": "<openssl rand -hex 24>" },
+```
+
+cmux CLI 는 저장된 비밀번호를 알아서 쓰므로 `daily.sh` 는 고칠 게 없다. 확인은 cmux 밖에서 해야 한다 — `launchctl submit -l t -- /bin/sh -c 'cmux ping > ~/t.out 2>&1'` 뒤 `cat ~/t.out` · `launchctl remove t`.
+
+### 3. 맥 깨우기
 
 ```sh
 sudo pmset repeat wakeorpoweron MTWRFSU 08:58:00
@@ -66,7 +78,7 @@ pmset -g sched   # 확인
 
 하루 한 번 깨우는 것이라 배터리 영향은 없다. 덮개를 닫아 두면(외부 모니터 없이) 깨어도 금방 다시 잠들 수 있다.
 
-### 3. 첫 실행 한 번
+### 4. 첫 실행 한 번
 
 ```sh
 .claude/skills/morning-scan/scripts/daily.sh --dry-run   # 닫을 것·띄울 명령만 본다
@@ -79,7 +91,11 @@ pmset -g sched   # 확인
 
 먼저 `.work/morning-scan/daily.log` (daily.sh 의 기록), 그다음 "모닝스캔" 워크스페이스 화면.
 
-**`FAIL  cmux 응답 없음`** — 9시에 cmux 앱이 꺼져 있었다. cmux 를 켜고 `launchctl start com.morningscan.daily`.
+**`FAIL  cmux 응답 없음`** — 괄호 안이 `액세스 거부됨` 이면 준비 2 (소켓 모드). 아니면 9시에 cmux 앱이 꺼져 있었다. cmux 를 켜고 `launchctl start com.morningscan.daily`.
+
+**맥 알림 "Claude 로그인이 풀려 있어…"** — 터미널에서 `claude` 를 열어 `/login`, 그다음 `launchctl start com.morningscan.daily`. 로그인이 없으면 휴대폰 알림은 못 보내므로 맥 화면에만 뜬다.
+
+**맥 알림 "스캔을 못 끝냈다"** — 저장된 로그인은 있지만 서버에서 만료됐거나, 권한 질문에서 멈췄거나, 수집이 FAIL 로 끝났다. "모닝스캔" 창에서 `/login` 하거나 질문에 답하면 그 자리에서 이어진다.
 
 **워크스페이스는 떴는데 Claude 가 멈춰 있다** — 권한 질문이나 위의 auto 모드 안내 창이다. 화면에서 고르거나, 반복되면 `.claude/settings.json` 권한을 본다.
 
