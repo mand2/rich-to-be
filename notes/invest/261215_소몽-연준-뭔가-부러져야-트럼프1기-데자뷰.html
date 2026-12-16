@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결국 무언가 부러져야 이번 하락장 끝난다? 연준의 실수 반복될까 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 4px 0 14px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--wash); font-weight: 700; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step p { margin: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, table { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 연준과 미국 증시</div>
+    <h1>결국 무언가 부러져야 이번 하락장 끝난다? 연준의 실수 반복될까</h1>
+    <div class="meta">소수몽키 · 2026.12.15 · 16분 38초 · <a href="https://www.youtube.com/watch?v=qrFvVRiT7BY">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    지금 증시는 트럼프 1기(2018년 말)와 판박이다. 매파 연준이 스스로 꺾이려면 "뭔가 부러지는" 충격과 한 번 더 하락이 필요할 수 있다. 하지만 그 고비를 넘겨 긴축·AI 불확실이 해소되면, 터질 버블도 없는 2027년은 1기 때처럼 대세 상승장이 될 수 있다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, 트럼프 1기 데자뷰</h2>
+    <p class="sub">영상의 출발점 — 차트만이 아니라 환경까지 겹친다 <time>00:00–01:49</time></p>
+    <div class="split">
+      <div class="card"><h4>아쉬운 말씀</h4><p>1기처럼 간다면 한 번 더 하락을 각오해야 될 수 있다.</p></div>
+      <div class="card"><h4>좋은 말씀</h4><p>그 한 번의 하락만 맞으면 그 다음부터는 "대세 상승 아주 긍정적인 랠리"가 이어진다.</p></div>
+    </div>
+    <p>화자의 전제는 "사람 쉽게 바뀌는 거 아니다" — 트럼프 대통령은 1기와 2기가 한 사람이므로 본질은 크게 바뀌지 않고, 주가도 그 흐름을 반영한다는 것. 나스닥이 S&P 500보다 더 닮았다고 본다. 화자가 짚은 겹침은 아래와 같다.</p>
+    <table>
+      <tr><th>항목</th><th>2018년 (1기)</th><th>지금 (2기)</th></tr>
+      <tr><td>성장 둔화 우려</td><td>클라우드 붐 → 클라우드 성장 둔화 우려로 엔비디아부터 빅테크 하락</td><td>AI 성장 둔화 우려</td></tr>
+      <tr><td>규제·안보</td><td>화웨이 타깃</td><td>엔비디아 타깃 대중국 규제, 정치인 발언 연일</td></tr>
+      <tr><td>12월 FOMC</td><td>파월 "앞으로 갈 길이 멀다", 긴축 계속</td><td>케빈 워시 "물가가 너무 높다", 잭슨홀 원칙 고수</td></tr>
+      <tr><td>주식시장 발언</td><td>파월 "주식 시장 크게 신경 안 쓴다"</td><td>워시 "주식 시장이 일순위는 아니다"</td></tr>
+      <tr><td>트럼프 반응</td><td>"미국의 유일한 문제는 연준", "금리 올리는 건 바보 짓", 파월 해임 여론</td><td>"연준이 시장을 죽였다", "연준이 미 경제를 파괴시키고 있다"</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>잭슨홀 원칙 <em>Jackson Hole principle</em></h4>
+      <p>케빈 워시 연준 의장이 2026년 8월 잭슨홀 미팅 때 말한 원칙. 물가부터 잡겠다는 것. 이번 FOMC에서 이를 고수하겠다고 여러 차례 강조했다.</p>
+      <p class="aside"><b>쉽게</b> — 화자 표현으로 "돌려 말한 건데 결국은 물가 때려잡겠다"는 뜻.</p>
+    </div>
+
+    <div class="term">
+      <h4>매파 <em>hawkish</em></h4>
+      <p>물가를 잡기 위해 긴축(금리 인상)을 밀어붙이는 쪽의 태도·해석.</p>
+      <p class="aside"><b>포인트</b> — 화자는 의장이 좋은 말("물가가 잡히고 있고 더 나빠지지는 않고 있다")도 했지만, 전반적으로는 매파·긴축적 해석이 맞다고 개인적으로 판단했다.</p>
+    </div>
+
+    <div class="term">
+      <h4>점도표 <em>dot plot</em></h4>
+      <p>연준 위원들이 앞으로의 기준금리 경로를 각자 찍어 보인 전망. 이번엔 내년 두 번 인상 9명, 세 번 인상 8명.</p>
+      <p class="aside"><b>읽는 법</b> — 현재 4.25%에서 두 번이면 4.75%, 세 번이면 5%. 화자는 "원금도 보장되는 예적금이 5% 가까이 주면 웬만한 투자처보다 낫지 않냐"며 그만큼 긴축적이라고 설명.</p>
+    </div>
+
+    <div class="term">
+      <h4>피벗 <em>pivot</em></h4>
+      <p>연준이 긴축 기조에서 물러나는 방향 전환. 2018년엔 다음 해 1월 FOMC에서 "좀 더 지켜봐도 될 것 같다"며 전환했다.</p>
+      <p class="aside"><b>비유</b> — 화자는 이를 일관되게 연준의 "항복"이라고 부른다.</p>
+    </div>
+
+    <div class="term">
+      <h4>뭔가 부러져야 한다 <em>something breaks</em></h4>
+      <p>무리한 긴축이 꺾이려면 어디선가 문제가 터져야 한다는 시장의 논리. 그래야 연준이 "너무 무리하게 끌어왔다"며 물러난다.</p>
+      <p class="aside"><b>포인트</b> — 증시를 안 본다고 했으니, 증시 하락이 아니라 신용·채권 시장, 지역은행 부도, 데이터센터·네오클라우드 파산 같은 금융 시스템 이상 우려가 그 "부러짐"이 된다 (JP모건 보고서 요지).</p>
+    </div>
+
+    <div class="term">
+      <h4>지역은행 ETF <em>regional bank ETF</em></h4>
+      <p>미국 지역은행을 모아놓은 ETF. 잘 버티다 최근 급락하기 시작했다. 2008년 금융위기 전에도, 2023년 지역은행 파산 때도(기준금리 5%대) 지역은행이 먼저 빠졌다.</p>
+      <p class="aside"><b>비유</b> — "탄광의 카나리아", 위기 선행 지표. 지역은행은 우리나라로 치면 상호금융·새마을금고 같은 곳이라 JP모건 같은 대형은행보다 민감하다.</p>
+    </div>
+
+    <div class="term">
+      <h4>네오클라우드 <em>neocloud</em></h4>
+      <p>화자가 부도 위험 후보로 꼽은 중소형 AI 데이터센터·클라우드 회사들.</p>
+      <p class="aside"><b>포인트</b> — 이들이 자금을 못 구해 파산·부도 신호가 나오면 연준이나 트럼프 대통령이 반응하지 않을까 하는 기대로 이어진다. 일론 머스크가 말한 AI 부채 문제와 연결.</p>
+    </div>
+
+    <div class="term">
+      <h4>백미러 판단 <em>backward-looking</em></h4>
+      <p>이미 지나간 물가 지표만 보고 금리 인상을 판단하는 것. 다른 애널리스트들이 연준을 비판한 표현.</p>
+      <p class="aside"><b>비유</b> — "연준은 또 백미러 지난 물가 보고 금리 인상 판단 중이다." AI 투자 둔화는 반영하지 않는다는 지적.</p>
+    </div>
+
+    <div class="term">
+      <h4>기저 효과 <em>base effect</em></h4>
+      <p>비교 대상인 작년 수치가 높으면 올해 수치가 상대적으로 낮게 나오는 효과.</p>
+      <p class="aside"><b>쉽게</b> — 미·이란 전쟁이 2026년 2월 말~3월 시작돼 유가가 급등했으니, 내년 3월부터는 물가가 상대적으로 낮게 나올 것이라는 기대.</p>
+    </div>
+
+    <div class="term">
+      <h4>마지막 금리 인상에 사라</h4>
+      <p>주식 시장의 격언. 금리 인상이 끝났다는 건 내려갈 일만 남았다는 뜻이니, 긴축의 정점에 사면 수익률이 좋았다는 것.</p>
+      <p class="aside"><b>포인트</b> — 화자는 실제로 마지막 인상 한두 달 전에 사면 수익률이 꽤 괜찮았다는 통계도 있다고 하되, 시점마다 다르다고 단서를 단다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">"판박이"에서 "그래서 2027년은 좋다"까지 7단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>시장 환경이 2018년과 겹친다 <time>01:09–01:48</time></h4>
+        <p>성장 둔화 우려(클라우드 → AI), 안보 규제(화웨이 → 엔비디아), 엔비디아 하락까지 같은 구조다. 그리고 이번 주 FOMC 이후 흐름마저 같았다.</p>
+        <blockquote>"FOMC도 제가 설마설마했는데 이후의 흐름도 똑같습니다. 거의 판박이예요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>연준 의장도 매파로 돌았다 <time>01:58–03:22</time></h4>
+        <p>워시 의장은 잭슨홀 원칙을 고수하겠다고 했다. 화자는 이를 1월·3월 FOMC까지 물가를 보면서 안 잡히면 더 올리겠다는 뜻으로 읽었다. 화자는 물가가 2%까지 내려오는 건 쉬운 일이 아니라고 본다. 주식 시장이 일순위가 아니라는 발언에 시장이 또 실망했는데, 2018년 파월도 같은 말을 했다.</p>
+        <blockquote>"그래서 저는 이제 상당히 어려운 길을 간다. 이렇게 생각 들었습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>점도표가 고강도 긴축을 예고했다 <time>03:28–04:23</time></h4>
+        <p>내년 두 번 인상 9명, 세 번 인상 8명. 이번에 올린 4.25%에서 4.75~5%까지 간다는 뜻이다. 시장은 "이대로 올리면 뭔가 부러진다", 2022년이나 2018년 같은 쇼크가 올 수 있다고 반영하기 시작했다. (03:30 구간의 현재 금리 언급은 자막 수치 불명확 — 04:17·11:11 구간에서는 4.25로 말한다.)</p>
+        <blockquote>"와 진짜 이렇구나. 진짜 시장이 지금 엄청나게 고강도 긴축을 반영하는구나"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>트럼프의 반응까지 똑같다 <time>04:25–05:14</time></h4>
+        <p>증시 하락을 연준 탓으로 돌린다. 2018년 말에도 파월을 비난하며 해임 여론을 일부러 만들었고, 12월 말 쇼크 속에 불확실성이 요동쳤다. 화자는 끼워 맞추는 게 아니라고 강조한다.</p>
+        <blockquote>"연준이 증시를 하락시켰다. 연준이 시장을 죽였다. 연준이 미 경제를 파괴시키고 있다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>그때 하락장을 끝낸 건 연준의 항복이었다 <time>05:14–06:07</time></h4>
+        <p>2018년엔 추가 폭락과 문제가 터질 우려가 커지자 연준이 1월 FOMC에서 피벗했다. 저점은 12월 24일 트럼프의 "주식을 살 어마어마한 기회" 발언 때였다. 대세 상승은 1월부터 연준의 항복과 트럼프의 시그널이 맞물리며 시작됐다. 화자는 지금 이 시나리오의 확률이 높아지고 있다고 본다.</p>
+        <blockquote>"무리한 연준의 이 긴축 기조가 꺾이려면은 뭔가 부러져야 된다. 이게 참 좋은 말이 아니고 안 좋은 얘긴데"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>경고음이 여러 곳에서 울린다 <time>06:13–10:22</time></h4>
+        <p>빌 애크먼은 연준이 미국 경제를 경기 침체로 몰아넣을 실수를 저질렀다고 경고했다(물가 3%대까지만 잡으면 충분하다는 입장). 다른 애널리스트는 미국 성장률 3% 중 1% 이상이 AI 데이터센터 투자 덕인데, 그 둔화를 반영하지 않는 "백미러" 판단이라고 비판했다. 지역은행 ETF는 급락 중이고, JP모건은 결국 뭔가 부러져야 연준이 항복할 것이라고 봤다.</p>
+        <blockquote>"참 아이러니합니다. 뭔가 부서져야 증시는 오른다는 게, 오를 수 있다는 게."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>고비만 넘기면 2027년은 좋은 환경 <time>10:24–15:31</time></h4>
+        <p>낙관론자는 1월 한 번, 3월 마지막 인상으로 긴축이 1분기에 끝난다고 보고, 신중론자는 물가·지정학에 따라 더 이어질 수 있다고 본다. 화자는 AI 불확실이 12~1월, 긴축 불확실이 1~3월에 해소되면 악재는 다 반영됐으니 호재 위주로 반영될 수 있다고 본다. 나스닥100이 1기 대비 수익률 차이가 별로 없다며 AI 버블론에는 동의하지 않는다.</p>
+        <blockquote>"뭐 희망회로 돌리는 게 아니라 터질 버블도 없다."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">영상 밖에서도 통하는 원칙</p>
+
+    <div class="insight">
+      <h4>① 반복을 읽을 땐 차트보다 행위자와 환경을 겹쳐 본다</h4>
+      <p>가격 모양이 닮은 건 우연일 수 있다. 같은 의사결정자가 같은 구조의 압력(성장 우려·규제·긴축)을 만나 같은 말을 하고 있다면, 그때 반복 가능성을 진지하게 볼 근거가 생긴다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 공개적으로 버틴 쪽은 스스로 물러서지 않는다 — 명분이 필요하다</h4>
+      <p>강경 기조를 여러 번 공언한 주체는 데이터가 조금 나빠진 정도로는 방향을 틀지 않는다. 눈에 보이는 사고가 "우리가 무리했다"고 말할 명분이 되고, 그래서 정책 전환과 바닥은 대개 악재 다음에 온다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 스트레스는 가장 약한 고리에서 먼저 보인다</h4>
+      <p>대형 플레이어는 진짜 위기 전까지 흔들리지 않는다. 고금리 같은 압력의 선행 신호를 찾으려면 체력이 약하고 민감한 곳(지역은행, 자금 조달이 어려운 중소형사)의 가격을 본다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 후행 지표로 운전하면 과하게 밟는다</h4>
+      <p>지난 수치만 보고 판단하면 이미 꺾이기 시작한 흐름(투자 둔화)을 놓치고 필요 이상으로 조인다. 판단의 근거가 백미러인지 앞 유리인지부터 구분해야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 단기 비관과 중기 낙관은 시간축이 다르면 양립한다</h4>
+      <p>"한 번 더 빠질 수 있다"와 "그 뒤엔 좋다"는 모순이 아니다. 하락 원인이 버블 붕괴인지 불확실성인지 먼저 가른다 — 쌓인 상승분이 적다면 터질 것도 적고, 불확실이 걷히는 순간이 기회가 된다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>돌아오는 주</b> — 마이크론 실적, 오라클 실적, 러트닉 상무장관 증언.</li>
+      <li><b>2027년 1월·3월 FOMC</b> — 점도표대로 2~3회 인상(4.75~5%)으로 가는지, 낙관론처럼 3월 인상이 마지막이 되는지. 정점이 3월이면 화자는 그 한두 달 전(12~1월)이 바닥일 수 있다고 본다.</li>
+      <li><b>1월 물가 · 3월 기저 효과</b> — 보고서들은 3월부터 물가가 많이 잡힌다고 전망. 실제로 낮게 나오는지가 긴축 정점 기대의 근거.</li>
+      <li><b>"부러짐" 신호</b> — 지역은행 ETF 급락 지속 여부, 신용·채권 시장, 네오클라우드·데이터센터 기업의 자금 조달 실패·부도.</li>
+      <li><b>트럼프의 시그널 전환</b> — 아직은 연준 비판만 하고 "주식 사라"는 말은 없다. 2018년 12월 24일 같은 "살 기회" 발언이 나오는지.</li>
+      <li><b>규제·엔비디아 불확실</b> — 규제 불확실은 1월쯤 해소될 수 있고, 엔비디아 우려의 정점은 기껏해야 한두 달이라는 것이 화자의 전망.</li>
+    </ul>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리 (미측정 기본값 2.2초 보정). 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다. 영상 말미의 유료 강의 홍보 부분은 제외했습니다.</footer>
+</div>
+</body>
+</html>
