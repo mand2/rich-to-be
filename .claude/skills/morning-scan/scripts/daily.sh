@@ -200,7 +200,11 @@ main() {
     echo $$ >"$OWNER"
     trap cleanup EXIT
     trap 'exit 143' INT TERM HUP
-    caffeinate -i -w $$ &
+    # -i 만으로는 못 버틴다 — 네트워크 패킷에 잠깐 깬 DarkWake 상태에선 idle 방지가 안 먹고 몇십 초마다
+    # Maintenance Sleep 으로 다시 잠든다. 자는 동안 Remote Control 연결이 끊기고 워커도 멈춘다 (2026-12-16 pmset 로그 실측).
+    # -s 는 시스템 잠자기 자체를 막는다 (전원 연결 시에만 유효). -u 는 사용자 활동으로 선언해 FullWake 로 올린다.
+    caffeinate -s -i -w $$ &
+    caffeinate -u -t 5 &
     # tailscale 이 안 켜져도 스캔은 돈다.
     ts_up || true
   fi
@@ -236,5 +240,4 @@ main() {
   .venv/bin/python .claude/skills/morning-scan/scripts/runner.py wait & wait $!
   pause "$GRACE_SEC"
 }
-main "$@"
-exit
+main "$@"; exit   # 한 줄이어야 main 이 끝난 뒤 bash 가 (실행 중 바뀌었을 수 있는) 파일을 더 읽지 않는다

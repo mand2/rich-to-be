@@ -7,7 +7,7 @@
 ```
 09:00 launchd (com.morningscan.daily)
   → scripts/daily.sh
-      → caffeinate -i, tailscale 이 꺼져 있었으면 켠다 (켜져 있었으면 손대지 않는다)
+      → caffeinate -s -i(잠자기 방지) + -u(화면 켜 FullWake), tailscale 이 꺼져 있었으면 켠다 (켜져 있었으면 손대지 않는다)
       → claude auth status 로 로그인 확인 — 풀려 있으면 띄우지 않고 FAIL + 맥 알림
       → 어제의 "모닝스캔" cmux 워크스페이스를 닫는다 (description = morning-scan-daily 로 찾는다)
       → 새 "모닝스캔" 워크스페이스에서
@@ -72,9 +72,11 @@ cmux CLI 는 저장된 비밀번호를 알아서 쓰므로 `daily.sh` 는 고칠
 ### 3. 맥 깨우기
 
 ```sh
-sudo pmset repeat wakeorpoweron MTWRFSU 08:58:00
+sudo pmset repeat wakeorpoweron MTWRFSU 09:00:00
 pmset -g sched   # 확인
 ```
+
+**09:00 정각에 깨운다.** 08:58 로 두었더니 시스템 잠자기가 1분이라 08:59:13 에 다시 잠들어 9시 실행이 놓쳤다 (2026-12-16 실측 — 다음 DarkWake 인 09:05 에야 돌았다). launchd 는 자는 동안 놓친 시각을 깨어나자마자 실행하므로 정각에 깨우면 바로 돈다. 그 뒤엔 `daily.sh` 의 `caffeinate -s -u` 가 붙잡는다 — `-s` 는 **전원 연결 시에만** 유효하니 9시엔 충전기에 꽂아 둔다.
 
 하루 한 번 깨우는 것이라 배터리 영향은 없다. 덮개를 닫아 두면(외부 모니터 없이) 깨어도 금방 다시 잠들 수 있다.
 
@@ -98,6 +100,8 @@ pmset -g sched   # 확인
 **맥 알림 "스캔을 못 끝냈다"** — 저장된 로그인은 있지만 서버에서 만료됐거나, 권한 질문에서 멈췄거나, 수집이 FAIL 로 끝났다. "모닝스캔" 창에서 `/login` 하거나 질문에 답하면 그 자리에서 이어진다.
 
 **워크스페이스는 떴는데 Claude 가 멈춰 있다** — 권한 질문이나 위의 auto 모드 안내 창이다. 화면에서 고르거나, 반복되면 `.claude/settings.json` 권한을 본다.
+
+**앱에서 세션이 자꾸 끊긴다 / 워커가 한 단계에서 오래 멈춘다** — 맥이 잠들었다 깨기를 반복한다. `pmset -g log | grep -E " (Sleep|DarkWake) "` 에 `Maintenance Sleep` 이 몇십 초 간격으로 찍히면 그것이다. 충전기 연결과 `daily.sh` 의 `caffeinate -s` 를 확인한다.
 
 **앱에서 "모닝스캔" 세션이 안 보인다** — Remote Control 로그인 상태다. 워크스페이스 화면 맨 위에 `/remote-control is active` 줄이 있어야 한다.
 
