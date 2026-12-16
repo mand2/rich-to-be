@@ -181,7 +181,8 @@ def worker_prompt(job: dict) -> str:
     return (f"{j['skill']} 스킬을 Skill 툴로 불러 그대로 따라 https://www.youtube.com/watch?v={j['video_id']} 의 노트를 만들어라. "
             f"저장 폴더는 notes/{j['folder']}/ 로 이미 정해졌다 — 묻지 말고, 다른 폴더(특히 self-study)를 고르지 마라. "
             "파일명 날짜는 영상 방송일이고, 같은 이름의 파일이 이미 있으면 -2 를 붙인다. "
-            "transcript.py 는 상대경로 `.venv/bin/python scripts/transcript.py` 로 부른다. "
+            "transcript.py 는 상대경로 `.venv/bin/python scripts/transcript.py <URL>` 로, 다른 명령과 묶지 말고 "
+            "(`;`·`&&`·파이프·리다이렉트 없이) 그 한 줄만 부른다 — 허용 목록이 명령 전체로 판정해 묶으면 거부된다. "
             "사용자에게 질문할 수 없는 무인 실행이다. 푸시하지 마라. 끝나면 만든 노트 파일 경로 한 줄만 출력하라.")
 
 
@@ -229,9 +230,18 @@ def _text(content) -> str:
     return ""
 
 
+def _denied_ids(events: list[dict]) -> set:
+    ids = set()
+    for ev in events:
+        if isinstance(ev, dict) and ev.get("type") == "result":
+            ids |= {(d or {}).get("tool_use_id") for d in ev.get("permission_denials") or []}
+    return ids
+
+
 def failure_reason(events: list[dict], exit_code: int) -> str:
-    """자막 실패 → 권한 거부 → result 텍스트 마지막 줄 → exit 코드 순."""
-    transcript_ids, result = set(), None
+    """자막 실패 → 권한 거부 → result 텍스트 마지막 줄 → exit 코드 순.
+    권한에 막힌 transcript.py 호출은 자막 실패가 아니다 (2026-12-16 `ls …; transcript.py …` 묶음이 거부됐는데 '자막 없음' 으로 찍혔다)."""
+    transcript_ids, result, denied = set(), None, _denied_ids(events)
     for ev in events:
         if not isinstance(ev, dict):
             continue
@@ -239,7 +249,8 @@ def failure_reason(events: list[dict], exit_code: int) -> str:
             transcript_ids |= {b.get("id") for b in _blocks(ev) if b.get("type") == "tool_use" and _calls_transcript(b)}
         elif ev.get("type") == "user":
             for b in _blocks(ev):
-                if b.get("type") == "tool_result" and b.get("tool_use_id") in transcript_ids:
+                if (b.get("type") == "tool_result" and b.get("tool_use_id") in transcript_ids
+                        and b.get("tool_use_id") not in denied):
                     text = _text(b.get("content"))
                     if b.get("is_error") or "자막 없음" in text or "자막이 비어" in text:
                         return "자막 없음"
@@ -858,6 +869,13 @@ def selftest():
                  "result": "`selftest OK`: 통과했습니다.\n\nnotes/invest/260101_x.html"}
     ev_denied = {**ev_result, "permission_denials": [{"tool_name": "Write", "tool_use_id": "t9", "tool_input": {}}]}
     ev_init = {"type": "system", "subtype": "init", "session_id": "s"}
+    # 2026-12-16 실측(ms-261216-2.jsonl): 묶은 명령이 dontAsk 에 거부됐는데 자막 없음으로 찍혔다
+    ev_tr_combo = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t4", "name": "Bash", "input": {
+        "command": "ls -la .venv 2>&1 | head -2; .venv/bin/python scripts/transcript.py \"https://www.youtube.com/watch?v=qrFvVRiT7BY\" 2>&1 | tail -20"}}]}}
+    ev_user_denied = {"type": "user", "message": {"content": [{"tool_use_id": "t4", "type": "tool_result", "is_error": True,
+        "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode."}]}}
+    ev_result_denied = {**ev_result, "result": "노트를 만들지 못했습니다.",
+                        "permission_denials": [{"tool_name": "Bash", "tool_use_id": "t4", "tool_input": {}}]}
     dj = {"video_id": "aircAruvnKk", "skill": "news-briefing-digest", "folder": "morning-routine", "title": "제목XYZ", "channel": "채널ABC"}
     st = {**dj, "skill": "youtube-study-note"}
     re_ = {**dj, "folder": "real-estate"}
@@ -1018,6 +1036,9 @@ def selftest():
         ("자막 실패 → 자막 없음", failure_reason([ev_tr_rel, ev_user_fail, ev_result], 1) == "자막 없음"),
         ("자막 성공 결과는 실패로 안 봄", failure_reason([ev_tr, ev_user_ok, ev_result], 1) == "notes/invest/260101_x.html"),
         ("권한 거부 사유", failure_reason([ev_denied], 1) == "권한 거부: Write"),
+        ("거부된 자막 호출은 자막 없음이 아니다",
+         failure_reason([ev_tr_combo, ev_user_denied, ev_result_denied], 1) == "권한 거부: Bash"),
+        ("프롬프트가 묶지 말라고 한다", "묶지 말고" in worker_prompt(st)),
         ("result 마지막 줄", failure_reason([ev_init, ev_result], 1) == "notes/invest/260101_x.html"),
         ("result 없으면 exit 코드", failure_reason([ev_init], 137) == "exit 137" and failure_reason([], 2) == "exit 2"),
     ]
