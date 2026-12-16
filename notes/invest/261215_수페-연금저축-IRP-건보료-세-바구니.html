@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연금저축, IRP도 건보료 부과? 저는 이렇게 할겁니다 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.step p { margin: 0 0 6px; }
+.step p:last-child { margin-bottom: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 10px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--wash); font-weight: 600; font-size: 13px; }
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+  a { text-decoration: underline; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 건강보험료와 노후 연금</div>
+    <h1>연금저축, IRP도 건보료 부과? 저는 이렇게 할겁니다 (ft. SCHD, JEPQ)</h1>
+    <div class="meta">수페TV · 2026.12.15 · 10분 57초 · <a href="https://www.youtube.com/watch?v=cSfDvFbQLwg">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    국민연금과 배당으로 노후를 준비한다면 피부양자는 생각조차 말아야 한다. 기준은 갈수록 타이트해지고 국민연금은 물가만큼 오르기 때문이다. 피하는 대신 네 숫자(연금 포함 소득 2,000만 원 · 금융소득 1,000만 원 · 사업소득 1원 · 재산 5억 4,000만 원)를 기준으로 국민연금 · 연금저축 · 해외 직투 세 바구니를 나눠 두면, 연금저축에 건보료가 붙는 최악의 경우에도 한 바구니만 흔들린다는 것이 화자의 전략이다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, 같은 배당 200만 원인데 고지서가 다른 두 친구</h2>
+    <p class="sub">영상의 출발점 — 같은 소득, 다른 건보료. 갈림길은 직장 가입자냐 지역 가입자냐 <time>0:00–1:37</time></p>
+    <div class="split">
+      <div class="card">
+        <h4>친구 1 — 직장 가입자</h4>
+        <p>올해 월 200만 원씩 배당금을 받아 건보료가 올랐다. 추가 금액은 27,000원. 10억 원짜리 아파트까지 보유하고 있다. 직장 가입자는 건보료의 절반을 기업이 내준다.</p>
+      </div>
+      <div class="card">
+        <h4>친구 2 — 지역 가입자</h4>
+        <p>똑같이 월 200만 원 배당인데 추가 금액이 16만 3,000원. 1년이면 163만 원을 더 내는 차이다. 무주택자인데도 더 내고, 집을 사면 재산이 반영돼 또 오른다.</p>
+      </div>
+    </div>
+    <p>지역 가입자는 직장인과 같은 월 400만 원 소득이어도 건보료 자체가 높고, 재산까지 포함된다. 화자의 예로는 사업소득 월 400만 원 + 월 배당 200만 원 + 10억 원 아파트면 건보료가 63만 4,000원이다. "나는 직장 가입자라 다행"이라는 생각에 화자는 선을 긋는다 — 본업 은퇴는 평균 53세, 제2의 직장을 거쳐 63세쯤 진짜 은퇴하니, 45세면 10년도 안 남았고 50세라면 "디 마이너스 3년"이다. 누구나 결국 지역 가입자가 된다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>직장 가입자 / 지역 가입자 <em>health insurance subscriber types</em></h4>
+      <p>건강보험 가입 유형. 직장 가입자는 보험료 절반을 회사가 내고, 지역 가입자는 소득에 더해 재산까지 반영돼 같은 소득이어도 보험료가 높다.</p>
+      <p class="aside"><b>포인트</b> — 퇴직하면 누구나 지역 가입자 쪽으로 넘어간다. 화자가 "지역 가입자가 될 준비를 미리 해야" 한다고 말하는 이유다.</p>
+    </div>
+
+    <div class="term">
+      <h4>피부양자 <em>dependent</em></h4>
+      <p>가족의 건강보험에 얹혀 본인은 건보료를 내지 않는 자격. 소득·재산 조건을 넘으면 탈락해 지역 가입자로 건보료를 내게 된다.</p>
+      <p class="aside"><b>쉽게 —</b> 영상 속 은퇴자 A·B는 연금이 똑같이 월 200만 원인데, B는 0원이고 A는 매달 21만 4,000원이다. 피부양자 자격 하나가 가른 차이다.</p>
+    </div>
+
+    <div class="term">
+      <h4>피부양자 탈락 기준 — 화자가 꼽은 네 숫자</h4>
+      <p>연금 포함 소득 연 2,000만 원, 금융소득 1,000만 원, 사업소득 1원, 재산 5억 4,000만 원.</p>
+      <p class="aside"><b>읽는 법</b> — 화자 설명으로는 재산 5억 4,000만 원 · 소득 2,000만 원 이상이면 탈락, 재산이 더 많으면 소득 1,000만 원만 넘어도 탈락. 공적연금은 50%를 적용해 따지고, 부업으로 사업소득이 1원이라도 생기면 탈락이다. 소득 기준은 각각 4,000만 원에서 합산 2,000만 원으로 8년 만에 절반이 됐다.</p>
+    </div>
+
+    <div class="term">
+      <h4>금융소득 종합과세 <em>comprehensive taxation of financial income</em></h4>
+      <p>화자가 피하려 했지만 결국 들어간 상태. 처음에는 2,000만 원을 넘지 않으려고 노력했지만 적립식 투자를 하다 보니 결국 대상자가 됐다고 말한다.</p>
+      <p class="aside"><b>포인트</b> — 배당을 꾸준히 모으는 투자자에게 이 문턱은 피하기 어렵다는 것이 화자의 경험담이다. "주식 투자자에게 이 조건은 너무 타이트하죠."</p>
+    </div>
+
+    <div class="term">
+      <h4>매매차익의 배당소득 간주</h4>
+      <p>국내 상장 해외 ETF(예: 코덱스 나스닥 100)는 매매차익을 배당소득으로 본다. 그래서 일반 계좌에서 수익이 나면 건보료 대상이 된다. 해외 상장 ETF(예: QQQM)의 매매차익은 건보료가 부과되지 않는다.</p>
+      <p class="aside"><b>포인트</b> — 같은 나스닥 100을 사도 어느 시장에 상장된 상품을 어느 계좌로 샀느냐에 따라 건보료가 갈린다. 국내판은 연금저축·IRP·ISA 같은 절세 계좌에 담으라는 것이 화자의 결론.</p>
+    </div>
+
+    <div class="term">
+      <h4>수익 통산 <em>netting of gains and losses</em></h4>
+      <p>여러 종목의 수익과 손실을 합쳐 순수익에만 세금을 매기는 것. 해외 주식은 나스닥 100 +3천만 원, 반도체 −5천만 원이면 통산 −2천만 원이라 양도세가 없다.</p>
+      <p class="aside"><b>포인트</b> — 국내 일반 계좌로 같은 두 종목을 매매하면 3천만 원 수익엔 배당소득세와 건보료가 붙고, 5천만 원 손실은 "어디에서도 보정해 주지 않습니다."</p>
+    </div>
+
+    <div class="term">
+      <h4>임의계속가입자 <em>voluntary continued subscriber</em></h4>
+      <p>퇴직할 때 신청하면 최대 36개월 동안 직장 보험료를 유지할 수 있는 제도. 화자가 직장인에게 남은 "한 가지 희망"이라고 부른다.</p>
+      <p class="aside"><b>포인트</b> — 유지 기간 뒤 고지서가 어느 해 자료로 정산되는지 챙겨야 한다. 화자 예시로는 2027년 6월 퇴사 → 3년 유지 → 2030년 11월 고지서 → 2030년이 아니라 2029년 자료 기준.</p>
+    </div>
+
+    <div class="term">
+      <h4>커버드콜 ETF · 배당성장 ETF <em>JEPQ · SCHD</em></h4>
+      <p>화자가 적립식 사례로 든 두 상품. 월 50만 원씩 모으면 연금이 없어도 JEPQ는 11년 차부터 건보료 대상, SCHD는 약 19년 차부터 피부양자에서 탈락한다.</p>
+      <p class="aside"><b>비유</b> — 화자는 국민연금을 SCHD에 빗댄다. "SCHD가 배당 성장하듯 국민연금도 매년 오르죠."</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">피부양자를 버리고 세 바구니로 가기까지 6단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>연금이 있어도 안심할 수 없다 <time>1:41–2:49</time></h4>
+        <p>은퇴자 A·B 모두 10억 원 아파트, 연금 월 200만 원. A는 국민연금 167만 원 + 연금저축 33만 원인데, 연간 국민연금이 2,004만 원이라 50%를 적용해도 1,000만 원을 넘겨 피부양자에서 탈락했다. B는 국민연금이 2,000만 원을 넘지 않아 아슬아슬하게 지켰지만, 아내까지 매달 배당금 84만 원을 받으면서 금융소득 조건을 넘겨 둘 다 탈락했다.</p>
+        <blockquote>"4만 원 때문에 건보료가 0원에서 21만 4,000원이 됐습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>기준은 해마다 타이트해진다 <time>3:01–3:31</time></h4>
+        <p>사례가 운 나쁜 예외가 아니라는 근거. 소득 기준이 각각 4,000만 원에서 합산 2,000만 원으로 8년 만에 절반이 됐고, 2022년 이후 공적연금 때문에 탈락한 사람이 31만 명을 넘는다. 화자는 건강보험 재정이 안 좋아 더 가혹해지고 있다고 본다.</p>
+        <blockquote>"날이 갈수록 피부양자 조건이 타이트해지고 있는데요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>국민연금은 피해갈 수 없다 — 물가만큼 오르니까 <time>3:43–4:32</time></h4>
+        <p>성장주만 사서 배당을 피해도 국민연금이 남는다. 2020년에 150만 원 받던 국민연금이 지금은 176만 원 들어온다. 국민연금은 소비자 물가와 1년 차이로 똑같이 움직여, 기준선은 그대로인데 연금이 문턱을 넘어간다. 2020년부터 피부양자가 341만 명 줄었다.</p>
+        <blockquote>"국민연금과 배당금으로 노후 준비를 하고 있다면 피부양자는 생각조차 말아야겠습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>피하려고 깎는 건 손해다 <time>6:01–8:16</time></h4>
+        <p>그렇다면 피부양자 대신 덜 내는 방법을 찾는다. 국민연금을 5년 당겨 받으면 화자 기준 13년간 피부양자로 지낼 수 있지만(다른 배당이 없다는 전제), 탈락 시점의 연금은 작게는 30만 원, 많게는 137만 원까지 차이 난다. 65세 정상 수령이든 70세 연기 수령이든 바로 탈락하기는 마찬가지다. SCHD·JEPQ 적립식도 결국 탈락 시점이 온다.</p>
+        <blockquote>"결국 피부양자 유지하려고 연금을 적게 받겠다는 꼴이죠. 그럴 바에는 건보료를 내더라도 더 많이 받는 게 이득입니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>대신 그릇과 시점을 관리한다 <time>6:03–8:56</time></h4>
+        <p>덜 내는 수단은 따로 있다. 국내 상장 해외 ETF는 일반 계좌 대신 연금저축·IRP·ISA에 담는다. 직장인은 퇴직 때 임의계속가입자를 신청해 최대 36개월 직장 보험료를 유지한다. 화자 예시로는 2027년 6월 퇴사 시 2030년 11월 고지서가 2030년이 아니라 2029년 자료로 정산되니 예적금 이자와 배당 소득을 미리 체크하고, 2030년 5월 종합소득세 신고 때 11월 건보료를 미리 알 수 있다.</p>
+        <blockquote>"금융 소득이 많은 분들은 꼭 챙기시길 바랍니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>최악의 경우까지 세 바구니로 대비한다 <time>8:56–10:04</time></h4>
+        <p>연금저축·IRP에도 건보료가 붙을 수 있다는 논란은 아직 결정된 바 없지만, 화자는 언젠가 진행될 것 같다고 본다. 그래서 월 300만 원이 필요하다는 가정으로 현재안과 최악안을 나란히 짠다.</p>
+        <table>
+          <tr><th></th><th>현재 (연금저축엔 건보료 없음)</th><th>최악 (연금저축도 건보료 대상)</th></tr>
+          <tr><td>국민연금</td><td>월 110만 원 (화자 예정액)</td><td>월 110만 원</td></tr>
+          <tr><td>연금저축</td><td>연 1,500만 원, 연금소득세 5.5%</td><td>해외 직투 뒤 나머지 금액</td></tr>
+          <tr><td>해외 직투</td><td>배당소득세 15.4% 내고 65만 원</td><td>연 1,000만 원까지 맞춤</td></tr>
+          <tr><td>추가 건보료</td><td>없음</td><td>약 9만 원 — "폭탄 수준은 아니죠"</td></tr>
+        </table>
+        <blockquote>"저는 이 숫자를 기준으로 국민연금, 연금저축, 해외 직투 세 가지 바구니를 나눠서 생각하고 투자합니다. 규칙이 바뀌어도 한 바구니만 흔들리겠죠."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+
+    <div class="insight">
+      <h4>① 절벽형 기준 바로 아래에 서 있으면 작은 변화가 전부를 가져간다</h4>
+      <p>조금 넘으면 조금 더 내는 구조가 아니라, 문턱 하나에 0원과 21만 원이 갈리는 구조가 있다. 이런 기준 근처에서는 평균이 아니라 여유폭으로 설계해야 한다. "아슬아슬하게 지켰다"는 것은 지킨 게 아니라 다음 변수 하나를 기다리는 상태다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 오르는 소득과 멈춘 문턱은 시간이 만나게 한다</h4>
+      <p>물가에 연동되는 소득은 가만히 있어도 고정된 기준선을 향해 걸어간다. 지금 기준 아래에 있다는 사실보다 몇 년 뒤 넘게 되는지가 더 중요한 질문이다. 기준이 함께 좁혀지는 중이라면 그 시점은 더 앞당겨진다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 같은 자산이라도 담는 그릇이 비용을 결정한다</h4>
+      <p>상품 선택만큼 상장 시장과 계좌 종류가 결과를 바꾼다. 수익이 어떤 소득으로 분류되는지, 손실이 수익과 상계되는지는 수익률표에 드러나지 않지만 세후·보험료 후 수익을 크게 가른다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 혜택 하나를 지키려고 본체를 깎지 마라</h4>
+      <p>비용을 피하는 것 자체가 목표가 되면, 비용보다 큰 몫을 포기하는 선택이 합리적으로 보이기 시작한다. 피해야 할 비용과 그 대가로 잃는 것을 같은 시점, 같은 단위로 놓고 비교해야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 규칙이 바뀔 수 있는 곳은 나눠서, 한 번에 한 곳만 흔들리게</h4>
+      <p>정책은 내가 통제할 수 없는 변수다. 예측해서 맞히기보다, 규칙이 바뀌었을 때 영향받는 범위를 한 바구니로 가두는 편이 견고하다. 최악의 경우를 미리 계산해 두면 "폭탄"인지 감당할 만한지 미리 안다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>연금저축 · IRP 건보료 부과 여부</b> — 영상 시점엔 "아직 결정된 바 없다". 결정되면 화자의 최악안(해외 직투 연 1,000만 원 + 나머지 연금저축, 건보료 약 9만 원)으로 바구니 비중을 옮기는 것이 대응.</li>
+      <li><b>내 네 숫자 점검</b> — 연금 포함 소득 연 2,000만 원 · 금융소득 1,000만 원 · 사업소득 1원 · 재산 5억 4,000만 원 중 어디에 걸리는지. 화자는 수페TV 홈페이지 계산기 탭의 피부양자 탈락 판독기·건보료 계산기로 직접 확인하라고 권한다.</li>
+      <li><b>일반 계좌의 국내 상장 해외 ETF</b> — 매매차익이 배당소득으로 잡혀 건보료에 반영된다. 연금저축 · IRP · ISA로 옮길 대상인지 확인.</li>
+      <li><b>퇴직 시점</b> — 임의계속가입자 신청(최대 36개월). 화자 예시처럼 정산 기준이 되는 해의 예적금 이자 · 배당 소득을 미리 체크해 둘 것.</li>
+      <li><b>국민연금 수령 시기 결정</b> — 피부양자 유지만 보고 앞당기면 탈락 시점 연금이 30만~137만 원 적다는 화자 계산. 화자처럼 내 예상 수령액을 조회해 당겨 받기 · 정상 · 연기를 비교해 볼 것.</li>
+      <li><b>연말 세액공제 (광고 구간에서 언급)</b> — 연금저축 600만 원 · IRP 300만 원을 채우면 최대 148만 5천 원 환급, 납입 한도는 1,800만 원. <time>10:11–10:57</time></li>
+    </ul>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리 (미측정 기본값 2.2초 보정). 10:11 이후는 삼성자산운용 코덱스 연금 투자 가이드북 광고 구간. 발언자의 견해와 예시 계산이며 투자·세무 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
