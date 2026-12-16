@@ -85,6 +85,18 @@ h2, h3 { break-after: avoid; page-break-after: avoid; }
     <ul class="watch"><li><b>8/28 엔비디아 실적</b> — …</li></ul>
   </section>
 
+  <!-- 06 은 주식 영상에서 개별 회사가 나올 때만. 티커 열은 두지 않는다. -->
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사와 그 이유</p>
+    <table class="stocks">
+      <thead><tr><th>회사</th><th>왜 언급했나</th><th>시점</th></tr></thead>
+      <tbody>
+        <tr><td><b>엔비디아</b></td><td>AI 투자 사이클의 대표 사례 — 화자는 실적이 기대를 못 넘으면 지수 전체가 흔들린다고 본다</td><td><time>6:12</time></td></tr>
+      </tbody>
+    </table>
+  </section>
+
   <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 발언자의 견해이며 …</footer>
 </div>
 ```
@@ -168,13 +180,19 @@ blockquote {
 .watch { margin: 0; padding-left: 18px; }
 .watch li { margin-bottom: 9px; }
 
+.stocks { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stocks th, .stocks td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.stocks thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { white-space: nowrap; }
+.stocks td:last-child, .stocks th:last-child { white-space: nowrap; width: 1%; }
+
 footer {
   margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
   font-size: 12px; color: var(--muted);
 }
 
 @page { size: A4; margin: 14mm; }
-.card, .term, .step, .insight, .conclusion, blockquote { break-inside: avoid; page-break-inside: avoid; }
+.card, .term, .step, .insight, .conclusion, blockquote, .stocks tr { break-inside: avoid; page-break-inside: avoid; }
 h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
 @media print {
   .note { max-width: none; padding: 0; font-size: 10.5pt; }
