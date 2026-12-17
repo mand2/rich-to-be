@@ -14,12 +14,6 @@
 
 - [ ] 실제로 깨지거나 v5 가 안정되면 `checkout` · `upload-pages-artifact` · `deploy-pages` 를 한꺼번에 올린다
 
-## 3. 폰(Tailscale)에서 morning-scan "정리하기" 버튼
-
-`bridge.py`(47821) 페이지를 `tailscale serve` 로 폰에서 열면 목록은 보이지만 버튼이 숨는다. `.claude/skills/morning-scan/scripts/template.html` 이 `http://127.0.0.1:BRIDGE_PORT` 를 직접 부르기 때문이다.
-
-- [ ] http(s) 로 연 경우엔 접속한 주소(same-origin)를 쓰도록 고치고 (`file://` 는 지금처럼 127.0.0.1) 페이지를 다시 만든다. 고치면 tailnet 의 기기에서 맥 터미널로 정리 명령을 보낼 수 있게 된다
-
 ## 하지 않기로 한 것
 
 - **기존 self-study 노트 1건 추적 해제** — `notes/self-study/260826_Learning-while-you-sleep-...html` 은 gitignore 규칙보다 먼저 커밋돼(`9b490b8`) 지금도 추적·발행 중이다. 인지하고 두기로 함. 앞으로 만들 노트는 gitignore 가 잡는다.
