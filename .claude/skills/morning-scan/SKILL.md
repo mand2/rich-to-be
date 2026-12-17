@@ -58,30 +58,38 @@ Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 
 
 ## 3. 보고
 
-정상이면: `scan.py` 의 stdout 을 그대로 옮긴다 (`OK` 줄 · 건수 줄 · 새 영상 `-` 줄들 · 걸러낸 `x` 줄들, 그리고 `·` 직전 업로드 줄과 번호 메뉴까지) 그리고 발행된 URL 한 줄. `->` 경로 줄은 뺀다. 페이지 내용을 다시 서술하지 않는다. 끝줄은 `번호를 고르면 영상마다 별도 Claude 가 병렬로 노트를 만든다 · 진행: http://127.0.0.1:47821/progress`.
+정상이면: `scan.py` 의 stdout 을 그대로 옮긴다 (`OK` 줄 · 건수 줄 · 새 영상 `-` 줄들 · 걸러낸 `x` 줄들, 그리고 `·` 직전 업로드 줄과 번호 메뉴까지) 그리고 발행된 URL 한 줄. `->` 경로 줄은 뺀다. 페이지 내용을 다시 서술하지 않는다. 그다음 4 절로 곧장 간다 — 번호를 기다리지 않는다.
 
-문제가 있었으면 첫 줄이 `FAIL` 로 시작한다 (1·2 절의 문구 그대로). scan.py 의 FAIL 이면 `references/rules.md` 트러블슈팅에서 맞는 항목 한 줄을 사용자에게 같이 전한다. FAIL 보고에는 아래 마무리 줄을 붙이지 않는다.
+문제가 있었으면 첫 줄이 `FAIL` 로 시작한다 (1·2 절의 문구 그대로). scan.py 의 FAIL 이면 `references/rules.md` 트러블슈팅에서 맞는 항목 한 줄을 사용자에게 같이 전한다. **그리고 `PushNotification` 으로 그 FAIL 첫 줄을 보낸다** (`status: "proactive"`) — 자동 실행이라 사용자가 화면을 안 보고 있다. FAIL 이면 4 절로 가지 않는다.
 
-## 4. 고르기
+## 4. 자동 정리 (사람 입력 없이)
 
-보고 뒤 다음 사용자 메시지가 번호로 시작하는 선택 입력(숫자, 쉼표, 형식·폴더 단어만 있는 것, 예: `2, 4 브리핑, 5 real-estate`)이면 그 **원문을 그대로** 넘긴다:
+보고 직후 **(정리됨) 표시가 없는 후보를 전부** 접수한다. 번호를 묻지 않는다:
 
 ```sh
-.venv/bin/python .claude/skills/morning-scan/scripts/runner.py enqueue "<원문>"
+.venv/bin/python .claude/skills/morning-scan/scripts/runner.py enqueue --auto
 ```
 
-출력을 그대로 보여 준다. 모델이 번호를 해석하거나 고치지 않는다. 노트를 직접 쓰지 않는다 — 워커가 만든다.
-
-접수가 하나라도 됐으면 이어서 끝날 때까지 기다린다 — `run_in_background: true` 로:
+- 대상은 메뉴의 새 영상 · 직전 업로드 중 `(정리됨)` 이 없는 것 전부다. 형식·폴더는 후보의 기본값(`scan.py`). 이미 노트를 커밋한 영상(머지 실패로 PR 이 열려 있는 경우)은 `auto_text` 가 뺀다.
+- 출력을 그대로 보여 준다. `접수 없음 · 새로 정리할 영상이 없다` 면 알림 없이 끝낸다.
+- **접수가 하나라도 됐으면 곧바로 `PushNotification`** (`status: "proactive"`): `모닝스캔 노트 N건 정리 시작 · 진행: http://127.0.0.1:47821/progress` (N 은 접수된 건수). 접수 중 `건너뜀`·`실패` 줄이 있으면 문구 끝에 ` · 이상: <그 줄 요약>` 을 붙인다.
+- 이어서 끝날 때까지 기다린다 — `run_in_background: true` 로:
 
 ```sh
 .venv/bin/python .claude/skills/morning-scan/scripts/runner.py wait
 ```
 
-지금 걸린 작업이 전부 묶이면(PR 까지) 한 줄을 찍고 끝난다 (`모닝스캔 노트 2/3건 완료 · PR <url> · 2번 자막 없음`, 최대 60분이면 `FAIL  …`). 끝나면 그 줄을 **`PushNotification` 으로 보낸다** (`status: "proactive"`, 문구는 그 줄 그대로) — 사용자는 Claude 앱으로 이 세션에 붙어 번호만 보내고 자리를 떴을 수 있다. 같은 줄을 대화에도 남긴다. 기다리는 동안 다른 요청이 오면 그대로 처리한다.
+runner 는 묶음이 끝나면 PR 을 열고 **바로 머지하고, Pages 배포가 끝날 때까지 본다** (최대 10분). 배포가 실패하면 `gh run rerun --failed` 를 한 번 한다. `wait` 는 그게 다 끝나면 한 줄을 찍는다 (`모닝스캔 노트 2/3건 완료 · PR <url> · 머지·배포 완료`, 최대 60분이면 `FAIL  …`). **그 줄을 `PushNotification` 으로 그대로 보내고** 대화에도 남긴다:
+
+- 줄이 `이상 · ` 로 시작하면(노트 실패 · PR 실패 · 머지 실패 · 배포 실패/지연 · 재시도함) **이상 알림이다.** 재시도로 풀려 `머지·배포 완료 · 재시도함` 이어도 알림은 보낸다. 줄 그대로 보내고 문구를 순화하지 않는다.
+- `FAIL` 이면 그것도 그대로 보낸다.
+- 배포가 끝내 실패했거나 머지가 막혔으면, 알림을 보낸 뒤 대화에서 원인을 본다 (`gh run view <id> --log-failed` · `gh pr view <url>`). **코드·워크플로를 고치는 자동 수정은 하지 않는다** — 원인과 제안만 보고하고 사용자 승인을 받는다. 자동으로 하는 수정은 `batch.py` 의 일시 장애 재시도 하나뿐이다.
+
+기다리는 동안 다른 요청이 오면 그대로 처리한다. 사용자가 번호를 직접 보내면(`2, 4 브리핑, 5 real-estate`) 그 **원문을 그대로** `runner.py enqueue "<원문>"` 에 넘긴다 — 모델이 번호를 해석하거나 고치지 않는다. 노트를 직접 쓰지 않는다 — 워커가 만든다.
 
 ## 지키는 것
 
+- PR 은 `batch.finish` 가 `gh pr merge --merge` 로 바로 머지한다 (사람 승인 없음, 2026-12-17 사용자 결정). 머지·배포 이상은 macOS 알림(`모닝스캔 이상`)과 4 절의 푸시로 반드시 알린다 — 자동 재시도로 풀려도 알린다.
 - 이 스킬은 `notes/` 를 쓰지 않으므로 worktree 격리 대상이 아니다 (`.claude/skill-worktree.sh` 의 `case` 예외). 격리되면 `.env` · `.venv` · `.work/` 가 없어 반드시 실패한다. 시작할 때 `git rev-parse --absolute-git-dir` 와 `git rev-parse --path-format=absolute --git-common-dir` 가 다르면 워크트리 안이다 — 멈추고 그렇게 보고한다.
 - 새 영상이 있어도 자막을 받거나 내용을 요약하지 않는다. 그건 사용자가 다음에 링크를 주며 시키는 일이다.
 - 채널·규칙·기준값을 바꾸려면 `scan.py` 를 고친다. 이 파일이나 references 에 목록을 복제하지 않는다. 고친 뒤 `--selftest` (`scan.py` · `bridge.py` · `jobs.py` · `runner.py` · `batch.py` 전부).
@@ -89,4 +97,4 @@ Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 
 - `/note` 는 요청 헤더 `X-Morning-Scan: 1` 이 있어야 접수한다 (없으면 403). 상태를 바꾸는 GET 이라 다른 웹페이지가 브라우저를 시켜 부르는 것(CSRF)을 막는 장치다 — 교차 출처에서 이 헤더를 붙이면 preflight 가 필요한데 bridge 는 OPTIONS 를 허용하지 않는다. 이 헤더를 빼거나 OPTIONS·`Access-Control-Allow-Headers` 를 열지 않는다.
 - 사용자가 `tailscale serve` 로 `/`(bridge)와 `/jobs`(→ `/progress`)를 자기 tailnet 에 의도적으로 노출해 두었다. 원격에서는 진행 페이지만 쓸 수 있고, 패널 버튼은 보는 기기의 127.0.0.1 을 부르므로 원격에선 동작하지 않는다. 버그가 아니니 고치려 하지 않는다.
 - runner 가 SIGTERM 으로 끝나도 워커(`claude -p`, 별도 세션)는 계속 돈다. 감시를 잃은 그 작업은 다음 `runner.py start` 의 recover 가 `실패 · runner 재시작` 으로 표시한다. runner 살아 있음은 PID 값이 아니라 `runner.pid` 의 flock 으로 판정한다.
-- 매일 아침 9시는 launchd 가 `scripts/daily.sh` 로 cmux 에 "모닝스캔" 워크스페이스를 새로 만들고 대화형 `claude --remote-control 모닝스캔 --permission-mode auto /morning-scan` 을 띄워 이 스킬 전체를 돌린다 — 대화형이라 Artifact 가 갱신되고, 사용자는 Claude 앱에서 그 세션에 붙어 4 절로 고른다. 절차는 `references/schedule.md`.
+- 매일 아침 9시는 launchd 가 `scripts/daily.sh` 로 cmux 에 "모닝스캔" 워크스페이스를 새로 만들고 대화형 `claude --remote-control 모닝스캔 --permission-mode auto /morning-scan` 을 띄워 이 스킬 전체를 돌린다 — 대화형이라 Artifact 가 갱신되고, 4 절이 (정리됨) 없는 영상을 알아서 전부 정리하므로 사용자는 아무것도 안 보내도 되고, 시작·완료·이상은 휴대폰 알림으로 받는다 (번호를 직접 보내 덮어쓸 수도 있다). 절차는 `references/schedule.md`.
