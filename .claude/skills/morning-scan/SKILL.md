@@ -79,7 +79,7 @@ Artifact 발행(2 절)은 그대로 한다. Artifact 쪽에선 외부 fetch 가 
 .venv/bin/python .claude/skills/morning-scan/scripts/runner.py wait
 ```
 
-runner 는 묶음이 끝나면 PR 을 열고 **바로 머지하고, Pages 배포가 끝날 때까지 본다** (최대 10분). 배포가 실패하면 `gh run rerun --failed` 를 한 번 한다. `wait` 는 그게 다 끝나면 한 줄을 찍는다 (`모닝스캔 노트 2/3건 완료 · PR <url> · 머지·배포 완료`, 최대 60분이면 `FAIL  …`). **그 줄을 `PushNotification` 으로 그대로 보내고** 대화에도 남긴다:
+runner 는 묶음이 끝나면 PR 을 열고, 제대로 만들어졌는지(OPEN · head 브랜치 · 충돌 없음) 확인한 뒤 **머지하고, Pages 배포가 끝날 때까지 본다** (최대 10분). 배포가 실패하면 `gh run rerun --failed` 를 한 번 한다. `wait` 는 그게 다 끝나면 한 줄을 찍는다 (`모닝스캔 노트 2/3건 완료 · PR <url> · 머지·배포 완료`, 최대 60분이면 `FAIL  …`). **그 줄을 `PushNotification` 으로 그대로 보내고** 대화에도 남긴다:
 
 - 줄이 `이상 · ` 로 시작하면(노트 실패 · PR 실패 · 머지 실패 · 배포 실패/지연 · 재시도함) **이상 알림이다.** 재시도로 풀려 `머지·배포 완료 · 재시도함` 이어도 알림은 보낸다. 줄 그대로 보내고 문구를 순화하지 않는다.
 - `FAIL` 이면 그것도 그대로 보낸다.
