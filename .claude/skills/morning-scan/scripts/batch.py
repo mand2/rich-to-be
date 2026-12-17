@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -35,6 +36,15 @@ from scan import KST  # noqa: E402
 NOTE_RE = re.compile(r"^notes/[^/]+/[^/]+\.html$")
 NOTIFY_TITLE = "모닝스캔 노트"
 NO_QUOTE = ["-c", "core.quotepath=off"]  # 한글 파일명이 "\355…" 로 인용되지 않게
+ALERT_TITLE = "모닝스캔 이상"
+DEPLOY_WORKFLOW = "pages.yml"
+# ponytail: 2026-12-17 정한 값이다 (실측 아님). 노트 PR 의 Pages 배포는 보통 1~2분 — 런이 2분 넘게 안 뜨면 트리거가
+# 안 걸린 것이고, 10분 넘게 안 끝나면 막힌 것으로 본다. 오경보가 나면 늘린다.
+DEPLOY_RUN_WAIT_SEC = 120
+DEPLOY_LIMIT_SEC = 600
+DEPLOY_POLL_SEC = 10
+VERIFY_TRIES, VERIFY_POLL_SEC = 5, 2  # mergeable 계산 대기 — 최대 약 8초
+RERUN_STALE_SEC = 30  # 재시도 직후 API 가 아직 옛 실패 상태를 돌려주는 시간
 
 
 def added_only(name_status: str) -> tuple[bool, list[str]]:
@@ -98,6 +108,116 @@ def _reason_summary(drops: list[str]) -> str:
     return f" ({', '.join(f'{k} {v}' for k, v in counts.items())})" if counts else ""
 
 
+def verify_pr(url: str, gh, cwd: Path, branch: str, *, sleep=time.sleep) -> str:
+    """PR 이 제대로 만들어졌나 — 열려 있고(OPEN) 우리 브랜치가 head 고 충돌이 없다. 반환 = 문제 사유, 비면 통과.
+
+    mergeable 은 GitHub 가 비동기로 계산해 막 만든 PR 은 UNKNOWN 일 수 있다 — 몇 번 다시 본다.
+    """
+    for attempt in range(VERIFY_TRIES):
+        view = gh(["pr", "view", url, "--json", "state,headRefName,mergeable"], cwd)
+        try:
+            info = json.loads(view.stdout) if view.returncode == 0 else None
+        except ValueError:
+            info = None
+        if not isinstance(info, dict):
+            return f"PR 확인 실패: {_err(view)}"
+        if info.get("state") != "OPEN":
+            return f"PR 상태가 OPEN 이 아님: {info.get('state')}"
+        if info.get("headRefName") != branch:
+            return f"PR head 가 다름: {info.get('headRefName')}"
+        if info.get("mergeable") == "CONFLICTING":
+            return "PR 에 충돌이 있음"
+        if info.get("mergeable") == "MERGEABLE":
+            return ""
+        if attempt + 1 < VERIFY_TRIES:
+            sleep(VERIFY_POLL_SEC)
+    return ""  # UNKNOWN 이 계속되면 막지 않는다 — 머지 명령이 GitHub 의 최종 판정을 준다
+
+
+def merge_pr(url: str, gh, cwd: Path) -> tuple[str, str]:
+    """PR 을 머지 커밋으로 머지한다 (이 리포의 기존 머지 방식). 반환 (머지 커밋 sha, 실패 사유). 사유가 비면 성공.
+
+    sha 는 못 읽으면 빈 문자열 — 머지는 됐으니 실패로 치지 않고 배포 확인만 못 한다.
+    """
+    mg = gh(["pr", "merge", url, "--merge"], cwd)
+    if mg.returncode != 0:
+        return "", _err(mg)
+    view = gh(["pr", "view", url, "--json", "mergeCommit", "-q", ".mergeCommit.oid"], cwd)
+    return ((view.stdout or "").strip() if view.returncode == 0 else ""), ""
+
+
+def _deploy_runs(gh, cwd: Path) -> list[dict] | None:
+    cp = gh(["run", "list", "--workflow", DEPLOY_WORKFLOW, "--branch", "main", "-L", "10",
+             "--json", "databaseId,headSha,status,conclusion"], cwd)
+    try:
+        runs = json.loads(cp.stdout) if cp.returncode == 0 else None
+    except ValueError:
+        return None
+    return runs if isinstance(runs, list) else None
+
+
+def _failure_tail(gh, cwd: Path, run_id) -> str:
+    cp = gh(["run", "view", str(run_id), "--log-failed"], cwd)
+    lines = [ln.strip() for ln in (cp.stdout or "").splitlines() if ln.strip()] if cp.returncode == 0 else []
+    return " ".join(lines[-1].split())[:80] if lines else ""
+
+
+def watch_deploy(sha: str, gh, cwd: Path, *, notify, sleep=time.sleep, clock=time.monotonic) -> dict:
+    """머지 커밋 sha 의 pages.yml 런이 끝나길 기다린다. 반환 {status, retried, run?, detail?}.
+
+    status = ok · failed · timeout · no-run · unknown(sha 를 못 읽음).
+    런이 실패하면 `gh run rerun --failed` 를 한 번 하고 (일시 장애는 이걸로 나온다) 알림을 보낸다.
+    코드·워크플로 문제는 자동으로 못 고친다 — 재시도도 실패하면 failed 로 끝내 사람이 본다.
+    """
+    out = {"status": "unknown", "retried": False}
+    if not sha:
+        return out
+    start, rerun_at = clock(), None
+    while True:
+        runs = _deploy_runs(gh, cwd)
+        mine = [r for r in runs or [] if r.get("headSha") == sha]
+        run = mine[0] if mine else None
+        now = clock()
+        if run is None:
+            if now - start > DEPLOY_RUN_WAIT_SEC:
+                return {**out, "status": "no-run"}
+        elif run.get("status") == "completed":
+            stale = rerun_at is not None and now - rerun_at < RERUN_STALE_SEC
+            if run.get("conclusion") == "success":
+                return {**out, "status": "ok", "run": run.get("databaseId")}
+            if not stale:
+                detail = _failure_tail(gh, cwd, run.get("databaseId"))
+                if out["retried"]:
+                    return {**out, "status": "failed", "run": run.get("databaseId"), "detail": detail}
+                rr = gh(["run", "rerun", str(run.get("databaseId")), "--failed"], cwd)
+                out["retried"] = True
+                notify(ALERT_TITLE, f"Pages 배포 실패({run.get('conclusion')}) → 자동 재시도"
+                       + (f" · {detail}" if detail else ""))
+                if rr.returncode != 0:
+                    return {**out, "status": "failed", "run": run.get("databaseId"),
+                            "detail": f"재시도 실패: {_err(rr)}"}
+                rerun_at = now
+        if now - start > DEPLOY_LIMIT_SEC:
+            return {**out, "status": "timeout", "run": run.get("databaseId") if run else None}
+        sleep(DEPLOY_POLL_SEC)
+
+
+def ship_summary(res: dict) -> str:
+    """finish 알림·PR 이후 상태를 한 토막으로. 머지 안 했으면 빈 문자열."""
+    if res.get("merge_error"):
+        return f"머지 실패({res['merge_error'][:60]})"
+    if not res.get("merged"):
+        return ""
+    dep = res.get("deploy") or {}
+    st = dep.get("status")
+    retried = " · 재시도함" if dep.get("retried") else ""
+    if st == "ok":
+        return "머지·배포 완료" + retried
+    why = {"failed": "배포 실패", "timeout": "배포 10분 넘게 안 끝남", "no-run": "배포 런이 안 뜸",
+           "unknown": "배포 확인 못 함(머지 커밋 불명)"}.get(st, "배포 상태 불명")
+    return f"머지됨 · {why}{retried}" + (f" ({dep['detail']})" if dep.get("detail") else "")
+
+
 def _free_name(path: str, wt: Path) -> str:
     stem, ext = path.rsplit(".", 1)
     n = 2
@@ -136,8 +256,13 @@ def _err(cp: subprocess.CompletedProcess) -> str:
     return lines[-1].strip() if lines else f"exit {cp.returncode}"
 
 
-def finish(state: dict, today: str, *, git, gh, notify, root: Path = ROOT) -> dict:
-    """이번 묶음(커밋됨·실패 이면서 batched 아님)을 PR 1개로. state 는 읽기만 한다 — batched 표시는 runner 몫."""
+def finish(state: dict, today: str, *, git, gh, notify, root: Path = ROOT, auto_merge: bool = True,
+           sleep=time.sleep, clock=time.monotonic) -> dict:
+    """이번 묶음(커밋됨·실패 이면서 batched 아님)을 PR 1개로. state 는 읽기만 한다 — batched 표시는 runner 몫.
+
+    auto_merge 면 PR 을 바로 머지하고 Pages 배포가 끝나길 기다린다 (최대 10분, 그동안 runner 는 다음 묶음을 못 한다).
+    머지·배포가 이상하면 notify 로 ALERT_TITLE 알림을 따로 보낸다 — 자동 재시도로 풀려도 보낸다.
+    """
     batch = sorted((j for j in state.get("jobs", {}).values()
                     if j.get("stage") in ("커밋됨", "실패") and not j.get("batched")), key=lambda j: _order(j["branch"]))
     failed = [j for j in batch if j["stage"] == "실패"]
@@ -199,6 +324,16 @@ def finish(state: dict, today: str, *, git, gh, notify, root: Path = ROOT) -> di
                 res["error"] = f"gh pr create 실패: {_err(pr)}"
             else:
                 res["url"] = lines[-1]
+                if auto_merge:
+                    why = verify_pr(res["url"], gh, pr_wt, res["pr_branch"], sleep=sleep)
+                    sha = ""
+                    if not why:  # PR 이 제대로 만들어진 걸 확인한 뒤에만 머지한다
+                        sha, why = merge_pr(res["url"], gh, pr_wt)
+                    if why:
+                        res["merge_error"] = why
+                    else:
+                        res["merged"] = True
+                        res["deploy"] = watch_deploy(sha, gh, pr_wt, notify=notify, sleep=sleep, clock=clock)
     if res["url"]:  # 성공했을 때만 치운다 — 실패면 손으로 복구할 수 있게 전부 남긴다
         for j in included:
             git(["worktree", "remove", "--force", str(root / WORKTREES / j["branch"])], root)
@@ -212,8 +347,13 @@ def finish(state: dict, today: str, *, git, gh, notify, root: Path = ROOT) -> di
         msg += f" · PR 실패({res['error']})"
     if res["url"]:
         msg += f" · {res['url']}"
+    ship = ship_summary(res)
+    if ship:
+        msg += f" · {ship}"
     try:
         notify(NOTIFY_TITLE, msg)
+        if res.get("merge_error") or (res.get("merged") and (res.get("deploy") or {}).get("status") != "ok"):
+            notify(ALERT_TITLE, f"{res['url']} · {ship}")  # 재시도로 풀린 건 watch_deploy 가 이미 알렸다
     except Exception:  # noqa: BLE001 — 알림 실패로 묶음 결과를 잃지 않는다
         pass
     res["ended"] = datetime.now(KST).isoformat(timespec="seconds")
@@ -310,9 +450,31 @@ def selftest():
     gh = _Recorder(subprocess.CompletedProcess([], 0, "Creating pull request\nhttps://github.com/o/r/pull/7\n", ""))
     gh_calls = []
 
+    ok_run = {"databaseId": 11, "headSha": "abc123", "status": "completed", "conclusion": "success"}
+    bad_run = {**ok_run, "conclusion": "failure"}
+    cfg = {"merge": subprocess.CompletedProcess([], 0, "", ""), "runs": [[ok_run]]}  # runs: 호출마다 하나씩, 끝은 반복
+
     def fake_gh(args, cwd, input=None):
         gh_calls.append((args, cwd, input))
+        cp = lambda out="", rc=0, err="": subprocess.CompletedProcess(args, rc, out, err)  # noqa: E731
+        if args[:2] == ["pr", "merge"]:
+            return cfg["merge"]
+        if args[:2] == ["pr", "view"] and "state,headRefName,mergeable" in args:
+            return cfg.get("verify") or cp(json.dumps({"state": "OPEN", "headRefName": args_branch[0], "mergeable": "MERGEABLE"}))
+        if args[:2] == ["pr", "view"]:
+            return cp("abc123\n")
+        if args[:2] == ["run", "list"]:
+            runs = cfg["runs"].pop(0) if len(cfg["runs"]) > 1 else cfg["runs"][0]
+            return cp(json.dumps(runs))
+        if args[:2] == ["run", "rerun"]:
+            return cp()
+        if args[:2] == ["run", "view"]:
+            return cp("a\nTest failed: boom\n")
         return gh.result
+
+    args_branch = ["ms-261215-pr1"]
+    clk = [0]
+    tick = {"sleep": lambda s: clk.__setitem__(0, clk[0] + s), "clock": lambda: clk[0]}
 
     notify = _Recorder()
     st = _state(_job(3), _job(2), _job(1), _job(4, batched=True))
@@ -355,7 +517,10 @@ def selftest():
          and gh_args[gh_args.index("--body-file") + 1:gh_args.index("--body-file") + 2] == ["-"]
          and bool(body) and not any("파이프" in a or "채널" in a for a in gh_args)),
         ("알림 1회 · 문구", len(notify.calls) == 1 and notify.calls[-1][0] == "모닝스캔 노트"
-         and notify.calls[-1][1] == "성공 2 · 실패 1 (기존 노트를 덮어씀 1) · https://github.com/o/r/pull/7"),
+         and notify.calls[-1][1] == "성공 2 · 실패 1 (기존 노트를 덮어씀 1) · https://github.com/o/r/pull/7 · 머지·배포 완료"),
+        ("PR 뒤 머지 · 머지 커밋의 배포 런 확인", res.get("merged") is True and res.get("deploy", {}).get("status") == "ok"
+         and ["pr", "merge", "https://github.com/o/r/pull/7", "--merge"] in [c[0] for c in gh_calls]
+         and any(c[0][:2] == ["run", "list"] for c in gh_calls)),
         ("state 는 안 건드림", all(not j["batched"] for b, j in st["jobs"].items() if b != "ms-261215-4")
          and st["batches"] == []),
         ("반환 키", {"pr_branch", "url", "branches", "skipped", "failed", "ended"} <= set(res)
@@ -407,6 +572,55 @@ def selftest():
          and branch_exists(clone, "ms-261215-pr1")),
     ]
 
+    def scenario(name, runs=None, merge=None, verify=None):
+        _, cl = _fixture(tmp / name, {1: {"notes/invest/261215_a.html": "a\n"}}, seed)
+        gh.result = subprocess.CompletedProcess([], 0, "https://github.com/o/r/pull/8\n", "")
+        cfg["merge"] = merge or subprocess.CompletedProcess([], 0, "", "")
+        cfg["runs"] = runs or [[ok_run]]
+        cfg["verify"] = verify
+        gh_calls.clear()
+        clk[0] = 0
+        nt = _Recorder()
+        r = finish(_state(_job(1)), "261215", git=git, gh=fake_gh, notify=nt, root=cl, **tick)
+        return r, nt
+
+    r_merge, n_merge = scenario("mergefail", merge=subprocess.CompletedProcess([], 1, "", "not mergeable\n"))
+    r_retry, n_retry = scenario("retry", runs=[[bad_run], [bad_run], [ok_run]])
+    reruns = [c for c in gh_calls if c[0][:2] == ["run", "rerun"]]
+    not_open = subprocess.CompletedProcess([], 0, json.dumps({"state": "CLOSED", "headRefName": "ms-261215-pr1",
+                                                              "mergeable": "UNKNOWN"}), "")
+    r_closed, n_closed = scenario("closed", verify=not_open)
+    merges_closed = [c for c in gh_calls if c[0][:2] == ["pr", "merge"]]
+    conflict = subprocess.CompletedProcess([], 0, json.dumps({"state": "OPEN", "headRefName": "ms-261215-pr1",
+                                                              "mergeable": "CONFLICTING"}), "")
+    r_conf, _ = scenario("conflict", verify=conflict)
+    merges_conf = [c for c in gh_calls if c[0][:2] == ["pr", "merge"]]
+    unknown = subprocess.CompletedProcess([], 0, json.dumps({"state": "OPEN", "headRefName": "ms-261215-pr1",
+                                                             "mergeable": "UNKNOWN"}), "")
+    r_unk, _ = scenario("unknown", verify=unknown)
+    r_dead, n_dead = scenario("dead", runs=[[bad_run]])
+    r_norun, n_norun = scenario("norun", runs=[[]])
+    ship_checks = [
+        ("머지 실패 → merge_error · 배포 안 봄 · 알림 2회(이상)", r_merge.get("merge_error") == "not mergeable"
+         and not r_merge.get("merged") and "deploy" not in r_merge and len(n_merge.calls) == 2
+         and n_merge.calls[-1][0] == ALERT_TITLE and "머지 실패(not mergeable)" in n_merge.calls[-1][1]),
+        ("배포 실패 → 한 번 재시도 · 풀리면 ok · 재시도 알림", r_retry["deploy"]["status"] == "ok" and r_retry["deploy"]["retried"]
+         and len(reruns) == 1 and [c[0] for c in n_retry.calls].count(ALERT_TITLE) == 1
+         and "자동 재시도" in n_retry.calls[0][1] and n_retry.calls[-1][1].endswith("머지·배포 완료 · 재시도함")),
+        ("PR 확인 실패(CLOSED) → 머지 명령 안 부름 · 이상 알림", "OPEN 이 아님" in r_closed.get("merge_error", "")
+         and merges_closed == [] and n_closed.calls[-1][0] == ALERT_TITLE),
+        ("충돌 PR → 머지 안 함", "충돌" in r_conf.get("merge_error", "") and merges_conf == []),
+        ("mergeable UNKNOWN 이 계속돼도 머지 시도", r_unk.get("merged") is True),
+        ("머지 전에 PR 확인(view) 이 먼저", [c[0][:2] for c in gh_calls if c[0][:2] in (["pr", "view"], ["pr", "merge"])][:2]
+         == [["pr", "view"], ["pr", "merge"]]),
+        ("재시도 직후 옛 실패 상태는 무시", len(reruns) == 1),
+        ("재시도해도 실패 → failed · 이상 알림 · 사유 꼬리", r_dead["deploy"]["status"] == "failed"
+         and "Test failed: boom" in r_dead["deploy"].get("detail", "")
+         and [c[0] for c in n_dead.calls].count(ALERT_TITLE) == 2),
+        ("배포 런이 안 뜸 → no-run 이상 알림", r_norun["deploy"]["status"] == "no-run"
+         and n_norun.calls[-1][0] == ALERT_TITLE and "배포 런이 안 뜸" in n_norun.calls[-1][1]),
+    ]
+
     def git_with_branches(lines):
         return lambda args, cwd: subprocess.CompletedProcess(args, 0, "\n".join(lines) + "\n", "")
 
@@ -421,7 +635,7 @@ def selftest():
         ("첫 PR", pr_number("261215", git_with_branches([])) == 1),
         ("osascript 인자", _osascript_argv("t\"x", "a\nb") == ["osascript", "-e",
                                                                'display notification "a\\nb" with title "t\\"x"']),
-        *ok_checks, *all_fail, *push_fail, *gh_fail,
+        *ok_checks, *all_fail, *push_fail, *gh_fail, *ship_checks,
     ]
     shutil.rmtree(tmp, ignore_errors=True)
     print()

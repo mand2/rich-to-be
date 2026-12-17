@@ -3,6 +3,7 @@
 모닝스캔 runner — 터미널에서 받은 번호 선택을 작업 큐에 접수하고, 꺼져 있으면 runner 데몬을 띄운다.
 
     .venv/bin/python .claude/skills/morning-scan/scripts/runner.py enqueue "2, 4 브리핑, 5 real-estate"
+    .venv/bin/python .claude/skills/morning-scan/scripts/runner.py enqueue --auto   # (정리됨) 없는 후보를 전부 접수
     .venv/bin/python .claude/skills/morning-scan/scripts/runner.py start        # runner 가 꺼져 있으면 띄운다
     .venv/bin/python .claude/skills/morning-scan/scripts/runner.py wait         # 지금 걸린 작업이 다 묶일 때까지 기다려 한 줄 요약
     .venv/bin/python .claude/skills/morning-scan/scripts/runner.py --selftest
@@ -106,6 +107,17 @@ def parse_selection(text: str, cands: dict) -> tuple[list[dict], list[str]]:
                              "folder": folder or it.get("folder"),
                              "title": it.get("title"), "channel": it.get("channel")})
     return jobs, errors
+
+
+def auto_text(cands: dict, state: dict | None = None) -> str:
+    """(정리됨) 표시가 없는 후보 전부 → `1, 3, 4` 형태의 선택 원문. 없으면 "".
+
+    notes/ 에 아직 없어도 runner 가 이미 노트를 만들어 커밋한 영상(머지 실패로 PR 이 열려 있는 경우)은 뺀다 —
+    다시 접수하면 같은 노트 경로를 추가하는 두 번째 PR 이 생겨 머지 충돌 난다. 실패한 건은 다시 시도한다.
+    """
+    made = {j.get("video_id") for j in ((state or {}).get("jobs") or {}).values() if j.get("stage") == "커밋됨"}
+    return ", ".join(str(it["n"]) for it in cands.get("items", [])
+                     if not it.get("done") and it.get("video_id") not in made)
 
 
 def start_runner(spawn=subprocess.Popen, pid_path: Path = RUNNER_PID, logs_dir: Path = LOGS_DIR) -> bool:
@@ -960,9 +972,22 @@ def selftest():
         ("wait: 대상 = 안 묶인 작업 + pending, 번호 순", w_targets == ["ms-261215-3", "ms-261215-10"]),
         ("wait: 하나라도 안 묶였으면 None", wait_summary(["ms-261215-1", "ms-261215-3"], w_state) is None),
         ("wait: 요약 = 건수 · 해당 PR 만 · 실패 사유",
-         w_done == "모닝스캔 노트 1/2건 완료 · PR https://github.com/o/r/pull/12 · 2번 자막 없음"),
+         w_done == "이상 · 모닝스캔 노트 1/2건 완료 · PR https://github.com/o/r/pull/12 · 2번 자막 없음"),
         ("wait: 묶일 때까지 폴링", w_loop == "모닝스캔 노트 1/1건 완료 · PR https://github.com/o/r/pull/13"
          and len(w_sleeps) == 1),
+        ("wait: 머지·배포 완료는 정상 문구, 이상 접두어 없음", wait_summary(["ms-261215-1"], {"jobs": {"ms-261215-1": {
+            "stage": "커밋됨", "batched": True}}, "batches": [{"url": "u", "branches": ["ms-261215-1"], "merged": True,
+                                                            "deploy": {"status": "ok", "retried": False}}]})
+         == "모닝스캔 노트 1/1건 완료 · PR u · 머지·배포 완료"),
+        ("wait: 배포 이상·머지 실패 → 이상 접두어", all(wait_summary(["ms-261215-1"], {"jobs": {"ms-261215-1": {
+            "stage": "커밋됨", "batched": True}}, "batches": [{"url": "u", "branches": ["ms-261215-1"], **extra}]}).startswith(
+            "이상 · ") for extra in ({"merged": True, "deploy": {"status": "failed", "retried": True}},
+                                    {"merge_error": "not mergeable"}))),
+        ("auto: (정리됨) 없는 것만 · 이미 커밋된 영상 제외 · 없으면 빈 문자열",
+         auto_text({"items": [{"n": 1, "video_id": "a", "done": False}, {"n": 2, "video_id": "b", "done": True},
+                              {"n": 3, "video_id": "c", "done": False}, {"n": 4, "video_id": "d", "done": False}]},
+                   {"jobs": {"x": {"video_id": "c", "stage": "커밋됨"}, "y": {"video_id": "d", "stage": "실패"}}}) == "1, 4"
+         and auto_text({"items": [{"n": 1, "video_id": "a", "done": True}]}) == ""),
         ("wait: 대상 없으면 바로", wait(poll=lambda: {}, pending_dir=tmp / "no-pending") == "OK  기다릴 작업 없음"),
         ("wait: 시간 초과 FAIL", w_timeout.startswith("FAIL  60분 안에 안 끝남")),
         ("enqueue 제목 lone surrogate → 그 번호만 실패, 나머지 접수",
@@ -1068,25 +1093,35 @@ def wait_targets(state: dict, pending_dir: Path = PENDING_DIR) -> list:
     return sorted(targets, key=lambda b: (b.rsplit("-", 1)[0], int(b.rsplit("-", 1)[1]) if b.rsplit("-", 1)[1].isdigit() else 0))
 
 
+def _ship(batch: dict) -> str:
+    """묶음 기록의 머지·배포 상태 한 토막 (batch.ship_summary 와 같은 문구). 머지를 안 한 묶음이면 빈 문자열."""
+    import batch as batch_mod
+    return batch_mod.ship_summary(batch)
+
+
 def wait_summary(branches: list, state: dict) -> str | None:
     """branches 가 전부 묶였으면 휴대폰 알림용 한 줄, 아니면 None."""
     jobs = (state or {}).get("jobs") or {}
     if any(not jobs.get(b, {}).get("batched") for b in branches):
         return None
-    urls, fails = [], []
+    urls, fails, ships = [], [], []
     for batch in (state or {}).get("batches") or []:
         members = set(batch.get("branches") or []) | {x[0] for x in (batch.get("skipped") or []) + (batch.get("failed") or [])}
         if members & set(branches) and batch.get("url") and batch["url"] not in urls:
             urls.append(batch["url"])
         if members & set(branches) and batch.get("error"):
             fails.append(f"PR 실패 {batch['error'][:60]}")
+        if members & set(branches) and (ship := _ship(batch)):
+            ships.append(ship)
+            if not ship.startswith("머지·배포 완료"):
+                fails.append("머지·배포 이상")
     for b in branches:
         j = jobs.get(b, {})
         if j.get("stage") != "커밋됨":
             fails.append(f"{b.rsplit('-', 1)[1]}번 {j.get('reason') or '실패'}")
     ok = sum(1 for b in branches if jobs.get(b, {}).get("stage") == "커밋됨")
-    parts = [f"모닝스캔 노트 {ok}/{len(branches)}건 완료"] + [f"PR {u}" for u in urls] + fails
-    return " · ".join(parts)
+    parts = [f"모닝스캔 노트 {ok}/{len(branches)}건 완료"] + [f"PR {u}" for u in urls] + ships + fails
+    return ("이상 · " if fails else "") + " · ".join(parts)
 
 
 def wait(poll=None, sleep=time.sleep, clock=time.monotonic, state_path: Path = STATE_PATH,
@@ -1111,7 +1146,14 @@ def main(argv):
     cmd, rest = (argv[0], argv[1:]) if argv else ("", [])
     if cmd == "enqueue":
         try:
-            lines = enqueue_text(" ".join(rest))
+            if rest == ["--auto"]:
+                text = auto_text(load_candidates(CANDIDATES_PATH, datetime.now(timezone.utc)), read_json(STATE_PATH, {}))
+                if not text:
+                    print("접수 없음 · 새로 정리할 영상이 없다 (전부 정리됨)")
+                    return
+            else:
+                text = " ".join(rest)
+            lines = enqueue_text(text)
         except JobError as err:
             print(f"FAIL  {err}")
             sys.exit(1)
