@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S&P 500 사용설명서 — 사도 되지만 '그냥' 사면 안 된다 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+.card ol, .card ul { margin: 0; padding-left: 18px; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step p { margin: 0; }
+.step ul { margin: 6px 0 0; padding-left: 18px; }
+.step li { margin-bottom: 3px; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+.stocks { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+.stocks th, .stocks td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.stocks thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { white-space: nowrap; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, .stocks tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+  .meta a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 미국 지수 ETF</div>
+    <h1>S&P 500 사용설명서 — 사도 되지만 '그냥' 사면 안 된다</h1>
+    <div class="meta">박곰희TV · 2026.12.18 · 21분 51초 · <a href="https://www.youtube.com/watch?v=hGPT22I9sTc">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    S&P 500은 미국 1등부터 500등까지 한 바구니에 담은 좋은 도구지만 만능은 아니다. 결국 주식 100%이고, 빠질 때 크게 빠지며, 언제 빠지느냐에 따라 결과가 갈린다. 그래서 <b>계좌 정하고, 비율 정하고, 나이에 맞게 계획을 세우면</b> 사도 된다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 도입 — "S&P 500 그냥 사면 안 돼요?"</h2>
+    <p class="sub">영상의 출발점 — 국민 ETF가 된 S&P 500, 그런데 막상 사려면 손이 안 나간다 <time>0:07–0:56</time></p>
+    <div class="split">
+      <div class="card">
+        <h4>뉴스: 국민 ETF가 됐다</h4>
+        <p>이달 초 미국 S&P 500 ETF가 코스피 200 ETF를 제치고 국내 ETF 순자산 1등에 올랐다. 지금은 다시 2등이지만 순자산이 20조 원이 넘는다. 1등을 다투는 ETF가 미국 주식 ETF인 시대.</p>
+      </div>
+      <div class="card">
+        <h4>현실: 앱을 열면 막힌다</h4>
+        <p>어느 계좌에서 사야 하는지, 어떤 걸로 사야 하는지, 얼마를 사야 하는지에서 다 헷갈린다. 그래서 S&P 500 하나만 놓고 처음부터 끝까지 정리한다.</p>
+      </div>
+    </div>
+    <p>화자는 정답을 주기보다 "과연 이거 하나만 사면 다 해결될지" 시청자 <b>스스로의 답변</b>을 찾게 하겠다고 예고하고, 마지막에 같은 질문으로 돌아온다. 각 구간마다 "이렇게 기억을 해볼까요?"로 한 줄 암기 문장을 남기는 구성이다.</p>
+    <div class="card">
+      <h4>화자가 남긴 암기 문장</h4>
+      <ol>
+        <li>S&P 500은 미국의 1등부터 500등까지 한 바구니에 담는다. <time>2:48</time></li>
+        <li>길게 보면 올랐다. 근데 가끔 쉬기도 한다. <time>6:23</time></li>
+        <li>500개 중에서 앞에 열 개가 차지하는 비중 vs 나머지 490개 (자막 수치 불명확) <time>7:27</time></li>
+        <li>기본형으로 살 거면 차이가 없다. 고민할 거는 어떻게 튜닝이 되어 있는가다. 고민할 시간에 한 주 더 사요. <time>10:42</time></li>
+        <li>ISA로 3년 목돈 모아서 연금으로 보내자. <time>14:12</time></li>
+        <li>시간이 많은 우리 아이들에게 S&P 500을 선물하자. <time>17:39</time></li>
+        <li>젊을 때는 S&P 500 하지만 은퇴가 다가올수록 채권을 늘리자. <time>20:41</time></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>S&P 500 <em>지수</em></h4>
+      <p>S&P 다우존스 인디시스라는 지수 회사가 미국을 대표하는 대형주 500개를 골라 만든 지수. 500개를 담게 된 게 1957년이라 거의 70년 된 지수다.</p>
+      <p class="aside"><b>비유</b> — 오디션. 미국 회사여야 하고, 시가총액 227억 달러를 넘어야 하고, 돈을 잘 벌어야 하며, 그래도 지수 위원회 심사를 통과해야 들어간다. "슈퍼스타 K에 통과하듯" 들어가는 곳.</p>
+    </div>
+
+    <div class="term">
+      <h4>시가총액 비율대로 담기 <em>market-cap weighting</em></h4>
+      <p>시가총액이 큰 회사는 많이, 작은 회사는 적게 담는 방식.</p>
+      <p class="aside"><b>포인트</b> — 잘 나가는 회사는 비중이 저절로 커지고 밀려나는 회사는 저절로 줄어든다. 그 결과 상위 10개 비중이 5년 전 29%에서 지금 37%로 커졌다.</p>
+    </div>
+
+    <div class="term">
+      <h4>정기 변경 <em>리스트 손보기</em></h4>
+      <p>500개 리스트를 1년에 네 번, 3월·6월·9월·12월 셋째 주 금요일에 손본다. 합병 같은 일은 중간중간 바로 바꾼다.</p>
+      <p class="aside"><b>쉽게 —</b> "내가 아무것도 안 해도 알아서 물갈이가 되는" 미국의 좋은 기업 500개 패키지.</p>
+    </div>
+
+    <div class="term">
+      <h4>환헤지 (H) <em>currency hedge</em></h4>
+      <p>ETF 이름에 H가 붙으면, 어느 정도 비용을 내고 환율의 영향을 없앤 상품이다.</p>
+      <p class="aside"><b>읽는 법 —</b> 환율이 언젠가 계속 오를 거라 보면 H가 안 붙은 것, 환율이 움직이는 것 자체가 스트레스면 H가 붙은 것.</p>
+    </div>
+
+    <div class="term">
+      <h4>커버드콜 <em>covered call</em></h4>
+      <p>ETF가 오르는 폭을 어느 정도 내어주고 분배금을 더 많이 얻도록 세팅된 상품.</p>
+    </div>
+
+    <div class="term">
+      <h4>레버리지 · 액티브 <em>leverage · active</em></h4>
+      <p>레버리지는 파생상품이 가미돼 두 배로 움직이는, 변동성이 훨씬 큰 전혀 다른 상품. 액티브는 기본 지수 외에 운용사 펀드매니저의 판단으로 개입하겠다는 의도가 반영된 상품.</p>
+      <p class="aside"><b>포인트</b> — 기본형은 다 똑같고, 이런 '튜닝'이 큰 차이를 만든다. 비교해야 할 곳은 여기다.</p>
+    </div>
+
+    <div class="term">
+      <h4>과세 이연 <em>tax deferral</em></h4>
+      <p>절세 계좌 안에서는 사고팔아 돈을 벌어도 바로 세금을 떼지 않는다. ISA는 만기 때 정산, 연금저축·IRP·DC는 연금을 받는 순간까지 끝없이 미뤄 준다.</p>
+      <p class="aside"><b>포인트</b> — 미국 주식의 분배금은 미국에서 15%를 떼고 들어오므로 절세 계좌에서도 과세 이연 효과가 없다. 다만 S&P 500은 분배금이 크지 않아 사실상 고려할 필요가 없다는 게 화자의 설명.</p>
+    </div>
+
+    <div class="term">
+      <h4>해외주식 양도세 <em>미국 직구 세금</em></h4>
+      <p>1년 동안 번 차익에서 250만 원을 빼고 나머지에 22%. ETF를 따로 계산하지 않고 미국 주식 전체를 합쳐 계산한다. 배당은 미국에서 15%를 떼고 달러로 들어온다.</p>
+      <p class="aside"><b>쉽게 —</b> "250만 원 이상 벌면 22%예요."</p>
+    </div>
+
+    <div class="term">
+      <h4>ISA <em>개인종합자산관리계좌</em></h4>
+      <p>3년 또는 5년 정도의 목돈 만들기 계좌. 1년 2,000만 원, 5년 총 1억 원까지 넣을 수 있다(매월로 나누면 약 167만 원). 번 돈 200만 원(서민형 400만 원)까지 비과세, 넘치는 부분은 9.9%.</p>
+      <p class="aside"><b>포인트</b> — 만기 때 연금 계좌로 넘기면 넘기는 금액의 10%만큼 추가 세액 공제. 만 19세가 돼야 열 수 있어 아이 명의로는 못 만든다.</p>
+    </div>
+
+    <div class="term">
+      <h4>정기금 증여 <em>periodic gift</em></h4>
+      <p>미성년 자녀에게는 10년 동안 2천만 원을 세금 없이 증여할 수 있는데, 한 번에 주는 대신 10년 동안 잘게 쪼개서 주는 방식.</p>
+      <p class="aside"><b>포인트</b> — 증여 신고를 해 두면 나중에 열 배, 스무 배로 불어나도 전부 아이 돈이고 불어난 만큼의 증여세는 더 나오지 않는다. 세금이 0원이어도 신고는 지금 꼭.</p>
+    </div>
+
+    <div class="term">
+      <h4>시퀀셜 리스크 <em>sequential risk</em></h4>
+      <p>언제 빠지느냐가 결과를 바꾸는 위험. 모으는 중에 빠지면 매달 넣는 돈으로 싸게 사서 메꿀 수 있지만, 은퇴 즈음에 빠지면 반 토막 난 계좌에서 생활비를 빼야 한다.</p>
+      <p class="aside"><b>쉽게 —</b> "순서의 문제입니다." 평균 수익률이 같아도 폭락이 은퇴 첫해에 오느냐 10년 뒤에 오느냐로 인생이 달라진다.</p>
+    </div>
+
+    <div class="term">
+      <h4>TDF</h4>
+      <p>화자는 은퇴가 다가올수록 채권을 늘리고 주식을 줄여 주는 것이 TDF의 가장 중요한 목적이라고 설명한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">"그냥 사면 되나?"에서 "규칙을 세우면 사도 된다"까지 10단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>S&P 500은 미국 80%를 담은 패키지 <time>0:59–2:52</time></h4>
+        <p>500개가 미국 주식시장 전체 시가총액의 80% 정도를 차지한다. 수천·수만 개 기업을 다 살 필요 없이 500개만 사도 미국 전체의 80%를 대표하는 걸 살 수 있다. 다우존스 30개, 나스닥 100(기술주 100개), 코스피 200과 비교하면 가장 넓게 담는 지수.</p>
+        <blockquote>"S&P 500은 미국의 1등부터 500등까지 한 바구니에 담는다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>숫자로 보면 '국룰'이 될 수밖에 <time>2:54–4:05</time></h4>
+        <p>2009~2025년 17년 동안 배당 포함 연평균 15% 정도, 10배 넘게 올랐다(1억 → 10억). 17년 중 15번 플러스, 마이너스는 2018년과 2022년 두 번, 최악은 2022년 -18%. 최근 3년은 더 좋았다(2023년 26%, 2024년 25%, 2025년 18%). 한 나라의 지수가 이렇게 장기간 꾸준한 곳은 없어서, 미국 투자를 할 수만 있다면 기본으로 깔고 갈 수밖에 없다.</p>
+        <blockquote>"다들 미국에 과몰입하는 이유가 여기서 나오는 거죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>그런데 우리에겐 환율이 한 겹 더 있다 <time>4:07–5:03</time></h4>
+        <p>같은 기간 미국 상장 VOO는 두 배 넘게, 국내 상장 TIGER 미국 S&P 500은 170% 올랐다. 같은 지수인데 더 오른 이유는 환율이 1,100원대에서 1,300원대로 올랐기 때문. 반대로 환율이 올해 6월 1,500원 넘게 갔다가 1,300원대로 내려오면서 이 ETF는 최근 6개월 -8%였다. 환율이 오를 때는 지수보다 더 벌고, 내릴 때는 덜 번다.</p>
+        <blockquote>"우리에겐 환율이 그만큼 중요하다는 거죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>17년은 '바닥에서 출발한' 숫자다 <time>5:13–6:27</time></h4>
+        <p>앞의 17년은 금융위기로 시장이 폭삭 주저앉은 뒤 바닥에서 다시 출발해 만든 수익률이다. 더 과거로 가면 1970년 2월 90이던 지수가 1982년 7월 107 — 12년 넘게 제자리였고 중간에 64까지 빠지기도 했다. 2000년대에도 거의 10년 제자리를 걸었다. 그래서 기본 베이스는 되지만 만능이라는 편견은 금물.</p>
+        <blockquote>"길게 보면 올랐다. 근데 가끔 쉬기도 한다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>열어 보면 위쪽 쏠림이 커졌다 <time>6:30–7:31</time></h4>
+        <p>상위 10개(애플 8%, 엔비디아 6%, 마이크로소프트 6%, 아마존 4% 등) 합이 전체의 37% 정도. 화자가 5년 전 같은 영상을 만들 때는 29%였다. 업종으로는 IT가 36%로 가장 크고 금융·헬스케어·경기소비재·커뮤니케이션 등 11개 업종이 들어 있다. 위는 빅테크, 11등부터는 JP모건·비자·엑손모빌·월마트 같은 테크와 상관없는 기업들.</p>
+        <blockquote>"위에 있는 기업들이 주는 영향이 더 커졌다는 의미입니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>사는 법 ① 절세 계좌에서 국내 상장 ETF <time>7:36–10:50</time></h4>
+        <p>ISA·연금저축·IRP·DC에서는 미국 상장 ETF를 직접 못 사므로 국내 상장 S&P 500 ETF를 산다. 펀 ETF에서 검색하면 54개가 나오지만, 브랜드 이름 뒤에 '미국 S&P 500'이 붙은 기본형은 다 똑같다. 총보수(0.0068 · 0.0062 · 0.0047)는 1억을 넣어도 1년에 몇천 원 수준이라 사실상 차이가 없다. 제일 큰 것, 거래 은행 계열사 브랜드, 좋아하는 브랜드 중 아무거나. 차이를 만드는 건 H·월배당·커버드콜·레버리지·액티브 같은 튜닝이다. 장점은 세금 — 과세 이연.</p>
+        <blockquote>"고민할 시간에 한 주 더 사요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>사는 법 ② 위탁 계좌에서 미국 직구 <time>10:52–12:52</time></h4>
+        <p>미국 상장 삼총사 VOO·IVV·SPY는 똑같은 500개를 담고, 보수는 SPY가 조금 더 높다. 1등 VOO는 순자산이 1조 달러(대략 1,350조 원)를 넘는다. 해외주식 거래 신청 → 환전(요즘은 원화로 바로 달러 주문도 가능) → 검색창에 'VOO'. 이름이 길어 티커를 이름처럼 쓰므로 'S&P 500'으로는 찾기 힘들다. 세금은 250만 원 공제 후 22%. 보통은 절세 계좌 한도부터 국내 상장으로 채우고, 더 사고 싶을 때 직구로 간다.</p>
+        <blockquote>"전 세계 사람들이 바라는 그 오리지널을 내가 현지인들과 똑같이 산다는 그런 재미가 있습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">8</div>
+      <div class="body">
+        <h4>계좌마다 S&P 500의 역할이 다르다 <time>12:55–17:43</time></h4>
+        <ul>
+          <li><b>ISA = 적립의 주인공.</b> 연 2,000만 원 한도라 어쩔 수 없이 적립식. 금액이 작을 때는 500개 패키지를 매달 정해진 날 기계적으로 산다. 위탁이었으면 15.4%를 다 냈을 세금이 줄고, 만기 후 연금으로 넘기면 10% 추가 세액 공제.</li>
+          <li><b>연금 = 전부가 아니라 한 칸.</b> 이미 큰 자산이 모여 있을 가능성이 커서 S&P 500 하나만 담기엔 심적 부담이 크다. 채권·금·달러·배당주·리츠·국내주식·해외주식을 섞는 자산배분 포트폴리오에서 해외주식 칸을 채우는 기본이 S&P 500. 최근 1년은 국내가 미국보다 훨씬 많이 올랐고 그 전 2년은 정반대였다 — 맞출 수 없다. IRP는 주식형 70% 한도라 제도가 섞도록 도와준다.</li>
+          <li><b>자녀 계좌 = 주식 비중을 가장 높게.</b> 투자의 가장 큰 무기는 시간이고, 한 가정에서 시간이 제일 많은 사람이 자녀다. 증여 신고 후 S&P 500을 계속 사 준다. 위탁은 개별 채권·주식 대응이 가능하고, 연금저축은 과세 이연을 누리지만 ETF만 된다. -50%가 나도 이겨낼 시간이 있고, 빠졌을 때 더 사 줄 수도 있다.</li>
+        </ul>
+        <blockquote>"시간이라는 자원을 제일 많이 투여할 수 있는 계좌다 보니까 주식 비중을 가장 높게 가지고 갈 수 있는 계좌가 자녀 계좌입니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">9</div>
+      <div class="body">
+        <h4>유의사항 — 미국 만능론에 동의하지 않는 이유 <time>17:45–20:47</time></h4>
+        <p>화자가 "오늘 영상에서 제일 중요한 부분"이라고 짚은 대목.</p>
+        <ul>
+          <li><b>결국 주식이다.</b> 500개로 분산해도 주식을 분산한 것일 뿐 자산배분은 아니다. 개별 기업 리스크는 분산되지만 미국이 휘청하면 다 같이 세게 빠진다.</li>
+          <li><b>빠질 때 크게 빠진다.</b> 고점 대비 닷컴 버블 -49, 서브프라임 금융위기 -57, 코로나 -34, 2022년 금리 급등기 -25%. 이걸 쥐고 버틴 사람만 앞의 수익률을 가져갔다.</li>
+          <li><b>언제 빠지느냐가 중요하다.</b> 시퀀셜 리스크. 은퇴가 다가올수록 채권을 늘리고 주식을 줄여야 한다.</li>
+        </ul>
+        <blockquote>"수익률은 공짜가 아니라는 것을 말씀드리고 싶습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">10</div>
+      <div class="body">
+        <h4>답: 사도 된다, 단 규칙과 함께 <time>20:50–21:36</time></h4>
+        <p>내년에 세게 오를지, 환율이 오를지 내릴지는 맞출 수 없다. 대신 어느 계좌에 담을지, 몇 프로 담을지, 매달 얼마씩 살지는 정할 수 있다. S&P 500이 좋은 건 그런 공식이 있을 때다.</p>
+        <blockquote>"시장에는 규칙이 없기 때문에 나는 규칙이 명확히 있어야 됩니다."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">영상 밖에서도 쓸 수 있는 원칙</p>
+
+    <div class="insight">
+      <h4>① 기간 수익률은 출발점부터 확인한다</h4>
+      <p>"17년 연평균 15%"는 폭락 직후 바닥에서 잰 숫자였다. 같은 자산도 어디서 재기 시작하느냐에 따라 12년 제자리가 되기도 한다. 인상적인 수익률을 보면 숫자보다 먼저 그 구간이 어디서 시작했는지를 묻는다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 수익률은 내 통화로 다시 잰다</h4>
+      <p>같은 500개를 담아도 원화로 사면 환율이 수익의 한 축이 된다. 올라갈 때 더해 준 그 축이 내려갈 때는 깎아 먹는다. 해외 자산은 '자산 수익률 + 환율'이라는 두 개의 숫자로 본다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 고민은 차이가 나는 곳에 쓴다</h4>
+      <p>기본형끼리의 비교(보수 몇천 원)에 쓰는 시간은 낭비고, 결과를 가르는 건 H·커버드콜·레버리지 같은 구조 차이다. 선택지가 많아 보일 때는 '사실상 같은 것'을 먼저 묶어 버리고 남은 진짜 변수만 비교한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 분산과 자산배분은 다른 말이다</h4>
+      <p>한 바구니 안에서 아무리 잘게 나눠도 바구니 자체가 흔들리면 다 같이 흔들린다. 개별 위험을 줄이는 분산과, 서로 다르게 움직이는 자산을 섞는 배분을 구분해야 진짜 위험이 보인다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 같은 상품도 그릇과 시점이 비중을 정한다</h4>
+      <p>적립하는 계좌, 이미 큰돈이 쌓인 계좌, 시간이 가장 긴 계좌에서 같은 S&P 500의 적정 비중은 다르다. 돈을 넣는 시기엔 하락이 기회지만 꺼내 쓰는 시기엔 치명상이다. 예측할 수 없는 시장 대신 내가 정할 수 있는 것(계좌·비율·주기)을 규칙으로 고정한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <p class="sub">영상이 남긴 체크 포인트</p>
+    <ul class="watch">
+      <li><b>3·6·9·12월 셋째 주 금요일</b> — S&P 500 정기 변경일. 리스트가 알아서 물갈이되는 날.</li>
+      <li><b>상위 10개 비중 37%</b> — 5년 전 29%에서 올라왔다. 위쪽 기업들의 영향력이 계속 커지는지.</li>
+      <li><b>원/달러 환율 1,300원대</b> — 6월 1,500원 넘게 갔다가 내려온 상태. 환헤지 없는 국내 상장 ETF 수익률을 좌우한다. 환율 움직임이 스트레스면 H 상품을 고려.</li>
+      <li><b>국내 ETF 순자산 1위 경쟁</b> — S&P 500 ETF가 이달 초 코스피 200 ETF를 제쳤다가 2등으로 내려온 상태(20조 원 이상).</li>
+      <li><b>내 계좌 체크리스트</b> — ① 절세 계좌 한도가 남았으면 국내 상장 기본형부터 ② ISA 만기 때 연금 이전(10% 추가 세액 공제) ③ 연금에선 S&P 500을 해외주식 한 칸으로, IRP는 주식형 70% 한도 ④ 자녀 증여는 금액이 0원이어도 신고 ⑤ 은퇴가 가까워질수록 채권 비중 늘리기.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사·ETF와 그 이유</p>
+    <table class="stocks">
+      <thead><tr><th>회사 / ETF</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>VOO</b></td><td>미국 상장 S&P 500 ETF 삼총사 중 1등. 순자산 1조 달러 이상. 환율 효과 비교의 기준(같은 기간 두 배 넘게 상승)이자 직구 때 검색할 이름으로 제시</td></tr>
+        <tr><td><b>TIGER 미국 S&P 500</b></td><td>국내 상장 S&P 500 ETF 중 가장 큰 것(20조 원 이상). 같은 기간 170% 올라 VOO보다 더 오른 사례 — 환율 상승 덕. 최근 6개월은 -8%</td></tr>
+        <tr><td><b>애플</b></td><td>S&P 500 비중 1위(8%)</td></tr>
+        <tr><td><b>엔비디아</b></td><td>S&P 500 상위 기업(6%)</td></tr>
+        <tr><td><b>마이크로소프트</b></td><td>S&P 500 상위 기업(6%)</td></tr>
+        <tr><td><b>아마존</b></td><td>S&P 500 상위 기업(4%)</td></tr>
+        <tr><td><b>알파벳 · 브로드컴 · 메타 · 일라이 릴리 · 테슬라</b></td><td>상위 10개 구성 기업. 화자는 상위권이 전부 빅테크라는 점을 짚는다</td></tr>
+        <tr><td><b>JP모건 · 비자 · 엑손모빌 · 월마트</b></td><td>11등부터 나오는 테크와 상관없는 기업의 예시 — 위는 테크지만 아래는 다양하다는 근거</td></tr>
+        <tr><td><b>KODEX · ACE · RISE · SOL 미국 S&P 500</b></td><td>브랜드 이름 뒤에 '미국 S&P 500'이 붙은 기본형은 다 똑같다는 예시. 화자는 보수 차이가 사실상 없으니 고민하지 말라고 강조</td></tr>
+        <tr><td><b>IVV · SPY</b></td><td>VOO와 함께 미국 상장 삼총사. 똑같은 500개를 담고, SPY는 보수가 조금 더 높다</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 타임스탬프 (미측정 기본값 2.2초 보정). 수치·세제는 영상 속 발언 기준이며, 발언자의 견해일 뿐 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
