@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>환율은 언제까지 내릴까? 반드시 주목할 4가지 이벤트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step p { margin: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+.stocks { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stocks th, .stocks td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.stocks thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { white-space: nowrap; }
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, .stocks tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 환율</div>
+    <h1>환율은 언제까지 내릴까? 반드시 주목할 4가지 이벤트</h1>
+    <div class="meta">박종훈의 지식한방 · 2026.12.19 · 24분 10초 · <a href="https://www.youtube.com/watch?v=sP33AbRrfU4">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    지금의 환율 하락은 삼성전자·SK하이닉스 두 회사가 달러를 원화로 대량 환전해서 생긴 단기 현상이고, 그 환전 수요는 1~3월 이벤트(이사회·성과급·법인세)로 끝나며 시장은 이를 선반영한다. 길게 보면 해외 투자와 고령화라는 구조적 요인이 환율을 올린다.
+    <br>그래서 화자는 환율 100~200원을 맞히려 하지 말고, 지난 3년 평균(1,400원)보다 낮을 때 분할 환전하라는 원칙을 지키라고 말한다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, 두 회사가 환율을 움직이는 특이점</h2>
+    <p class="sub">영상의 출발점 — 환율을 두고 두 가지 시각이 치열하게 싸우고 있다 <time>0:59–1:35</time></p>
+    <p>화자는 환율은 원래 예측하기 굉장히 어려운 것인데, 지금 한국은 삼성전자와 SK하이닉스가 벌어들인 달러가 워낙 많아 <b>두 회사가 환전하면 환율이 내려가고, 환전하지 않으면 올라가는</b> 특이점에 이르렀다고 본다. 그래서 두 회사의 결정 일정을 모은 '환전 달력'을 만들 수 있게 됐다는 것이다.</p>
+    <blockquote>"딱 두 회사만 환전을 하면 환율이 내려가요. 그리고 두 회사가 더 이상 환전하지 않으면 환율이 올라가는 그런 특이점에 이르렀거든요." <time>1:21–1:30</time></blockquote>
+    <div class="split" style="margin-top:14px">
+      <div class="card"><h4>내리는 힘 — 단기</h4><p>환율 하락은 일종의 사이클이고, 두 기업이 일시적으로 환전을 많이 했기 때문이다. 12월·1월·2월·3월에 아래로 누르는 힘이 작동한다.</p></div>
+      <div class="card"><h4>올리는 힘 — 구조</h4><p>어쩔 수 없이 해야 하는 해외 투자(미국과 약속한 3,500억 달러, 미국·유럽 현지 공장)와 고령화. 화자는 이쪽을 구조적 요인이라 부른다.</p></div>
+    </div>
+    <p>배경: 최근 환율은 단 이틀 만에 1,350원까지 올랐다가 다시 내려왔고, 19일 아침 은행 환전 환율은 1,345원. 화자는 SK하이닉스 자사주 매입 종료도 여기에 중요한 역할을 했다고 짚는다. <time>0:30–0:52</time></p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>환전 달력</h4>
+      <p>화자가 만든 일정표. 달러를 원화로(또는 반대로) 대량 환전할 이벤트를 월별로 배치해 환율을 누르는 힘과 올리는 힘을 본다.</p>
+      <p class="aside"><b>읽는 법</b> — 확정된 건 표시, 절반만 해당하는 건(3분기 배당은 절반이 해외로 나감) 노란색, 결정이 안 된 건(삼성전자 이사회) 텅 빈 마름모로 표시했다.</p>
+    </div>
+
+    <div class="term">
+      <h4>환차손 <em>foreign exchange loss</em></h4>
+      <p>달러로 바꿔 둔 뒤 환율이 떨어져 원화로 환산한 가치가 줄어드는 손해.</p>
+      <p class="aside"><b>쉽게</b> — 영상 도입의 걱정: "달러로 바꿨는데 환율이 갑자기 100~200원 떨어지면 오히려 손해 아닌가?"</p>
+    </div>
+
+    <div class="term">
+      <h4>경상수지 흑자 <em>current account surplus</em></h4>
+      <p>나라 전체가 해외와의 거래에서 벌어들인 돈이 나간 돈보다 많은 상태.</p>
+      <p class="aside"><b>포인트</b> — 흑자가 커도 그 달러가 원화로 바뀌지 않거나 다시 해외로 나가면 환율은 안 내려간다. 2026년 1~9월 흑자 3,407억 달러 중 남은 건 4%였다.</p>
+    </div>
+
+    <div class="term">
+      <h4>자사주 매입·소각 <em>share buyback</em></h4>
+      <p>회사가 자기 주식을 시장에서 사들이고(매입) 없애는 것(소각). 주주 환원의 한 방식.</p>
+      <p class="aside"><b>포인트</b> — 한국 시장에서 사야 하므로 원화가 필요하다. 달러를 번 회사가 자사주를 대규모로 사면 그만큼 달러→원화 환전이 생긴다.</p>
+    </div>
+
+    <div class="term">
+      <h4>ADR <em>American Depositary Receipt</em></h4>
+      <p>미국 시장에서 발행해 자금을 조달하는 수단. SK하이닉스는 이를 통해 265억 달러를 조달했다.</p>
+      <p class="aside"><b>포인트</b> — 화자에 따르면 이 돈은 전액 국내로 들여와 원화로 환전됐다.</p>
+    </div>
+
+    <div class="term">
+      <h4>기타 법인 순매수</h4>
+      <p>투자자 구분 중 '기타 법인'이 순매수한 금액. 화자는 이를 일반적으로 자사주 매수로 볼 수 있다고 설명한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>배당 vs 소각 <em>dividend vs buyback</em></h4>
+      <p>주주 환원을 현금으로 나눠 주느냐(배당), 주식을 사서 없애느냐(소각).</p>
+      <p class="aside"><b>포인트</b> — 환율에는 정반대다. 외국인이 지분 절반 가까이를 가진 회사가 배당을 늘리면, 외국인은 배당금을 거의 다 달러로 환전해 해외로 가져간다.</p>
+    </div>
+
+    <div class="term">
+      <h4>원천징수 대납</h4>
+      <p>직원 성과급에 붙는 세금을 회사가 미리 떼어 국세청에 대신 내는 것.</p>
+      <p class="aside"><b>포인트</b> — 그래서 성과급을 주식으로 줘도 회사는 세금만큼 원화가 필요하고, 환전이 생긴다.</p>
+    </div>
+
+    <div class="term">
+      <h4>선반영 <em>pricing in</em></h4>
+      <p>예정된 사건이 실제로 일어나기 전에 가격에 미리 반영되는 것.</p>
+      <p class="aside"><b>쉽게</b> — "이 달력을 저만 알고 있을까요?" 외국인 투자자도, 전문성 있는 사람도 다 계산할 수 있으니 이벤트가 끝나기 전에 반대 방향 베팅이 시작될 수 있다.</p>
+    </div>
+
+    <div class="term">
+      <h4>일본화 현상</h4>
+      <p>고령화로 그 나라 돈의 가치가 장기적으로 떨어지는 흐름. 화자는 일본을 근거로 든다.</p>
+      <p class="aside"><b>읽는 법</b> — 엔화는 2011년 10월 달러당 75엔에서 지금 161엔. 한국이 똑같이 가면 1,345원이 2,900원이 된다는 계산.</p>
+    </div>
+
+    <div class="term">
+      <h4>3년 평균 분할 환전</h4>
+      <p>화자의 달러 매수 원칙. 지난 3년 평균 환율보다 낮을 때 나눠서 환전한다. 2019년 책부터 7년째 강조해 왔다고 한다.</p>
+      <p class="aside"><b>읽는 법</b> — 지금 3년 평균은 1,400원, 현재 환율은 1,345원 → 여전히 환전할 수 있는 때.</p>
+    </div>
+
+    <div class="term">
+      <h4>복리 자산 · 입장권</h4>
+      <p>화자가 달러 자산을 사는 이유. 환율 차익이 아니라, 더 빠르게 불어나는 미국 자산에 들어가기 위해서다.</p>
+      <p class="aside"><b>비유</b> — 달러 자산에 투자하는 건 "미국 자산에 들어갈 수 있는 입장권, 그 티켓을 사는 것"이다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">왜 내렸나 → 언제까지 내리나 → 그 뒤엔 왜 오르나 → 그래서 어떻게 하나</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>흑자는 최대인데 환율은 고점 <time>2:28–3:28</time></h4>
+        <p>상반기 경상수지 흑자는 1,910억 달러로 상반기 기준 사상 최대였지만, 두 회사가 환전을 적극적으로 하지 않아 환율은 7월 2일 고점(자막 수치 불명확)까지 갔다. 하반기에는 약 240원 떨어져 12월 7일 1,313원. 차이는 달러를 원화로 바꿨느냐다.</p>
+        <blockquote>"우리나라 수출 대기업이 달러를 벌었다 해서 해결되는 문제가 아니라 이 달러를 번 다음에 우리나라 외환 시장에서 원화로 바꿔야만 됩니다. 달러를 팔아야 환율이 내려가는 거예요." <time>3:09–3:23</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>한 분기 환전이 개인 1년치 해외 투자를 넘었다 <time>3:28–5:29</time></h4>
+        <p>비교 기준은 2025년 한 해 개인의 해외 주식 순매수 292억 달러 — 전 한국은행 총재가 환율 1,500원 육박 때 탓했던 그 돈이다. 기업 환전은 1분기 772억 달러에서 2분기(자막 수치 불명확, 1분기보다 300억 달러 이상 증가), 3분기 997억 달러로 늘었다. 화자는 6월 11일 정부가 수출 대기업에 환전을 요청한 것이 기폭제가 아니었을까 추정하고, 이후 환율은 1,555원을 찍고 내려오기 시작했다.</p>
+        <blockquote>"1년 동안 우리나라 사람들이 해외 주식 투자하는 거보다 단 한 분기 동안 기업들의 엄청난 달러 매도가 있었다는 겁니다." <time>4:28–4:39</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>정부 요청만이 아니다 — ADR과 자사주 <time>5:32–6:49</time></h4>
+        <p>SK하이닉스가 미국 ADR로 조달한 265억 달러를 전액 원화로 환전했다. 여기에 두 회사가 평소 안 하던 대규모 자사주 매입을 했는데, 여섯 달 동안 합쳐 75조 원, 달러로 550억 달러 — 개인 해외 순매수의 거의 2년치다.</p>
+        <blockquote>"근데 자사주를 달러로 살 순 없죠. 왜냐? 우리나라 시장에서 사야 되니까 당연히 원화가 필요합니다." <time>6:02–6:10</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>12월, 효과가 상쇄되며 박스권 <time>6:49–7:43</time></h4>
+        <p>10월 29일~12월 15일, 34거래일 동안 기타 법인 순매수(자사주) 20조 원 — 화자는 SK하이닉스가 약속한 20조 원어치로 본다. 그런데 같은 기간 외국인이 거의 같은 규모(자막 수치 불명확)를 팔고 나갔다. 하이닉스가 원화로 바꾼 만큼 외국인이 다시 달러로 바꾸니, 환율은 1,300원대 초반~중반 박스권에 머물렀다.</p>
+        <blockquote>"자사주 순매수한만큼 외국인이 팔고 나갔다." <time>7:20–7:22</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>2027년 1분기 — 원화 수요가 몰리는 이벤트들 <time>7:45–10:51</time></h4>
+        <p>① 1월 말 삼성전자 이사회: 남은 주주 환원 75조 원을 소각하느냐 배당하느냐에 따라 환율이 크게 달라진다. ② 2월 초 SK하이닉스·삼성전자 성과급: 하이닉스는 절반 현금, 삼성은 주식이지만 세금(연봉 8천만 원 직원이 7억 5천만 원을 받으면 세금 최하 3억 5천)을 회사가 원천징수로 대납하니 환전이 필요하다. 받는 인원은 약 11만 명. ③ 3월 31일까지 법인세 납부 — 두 회사 합쳐 100조 원. 바클레이스는 1분기 기업의 달러 순매도를 1,100억 달러로 추정했다.</p>
+        <blockquote>"그래서 성과급을 주식으로 준다 하더라도 환전이 필요해요." <time>10:08–10:13</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>하지만 시장은 달력을 선반영한다 <time>10:51–15:14</time></h4>
+        <p>3월 31일 이후엔 달러를 원화로 바꿀 수요가 거의 없다. 미국·유럽이 현지 공장을 압박하니(유럽은 전기차 보조금 조건) 기업이 굳이 달러를 원화로 바꿀 필요가 없어졌기 때문이다. 큰 기업들은 날짜에 맞추지 않고 미리 환전했을 테니 상당 부분 이미 끝났을 것이고, 5~8월엔 큰 원화 수요가 없다. 4월엔 오히려 외국인 배당금(최소 109억 달러 전망, 과거 60억 달러의 두 배 정도)이 달러로 환전되는 이벤트가 있다. 2021년 4월 특별배당 때는 환율이 1,116원으로 안정돼 안 올랐지만, 이번에도 그럴 거라 기대하긴 어렵다고 본다. 9월 이후는 HBM 전망이 엇갈리고 2027년 현물 디램 가격이 꺾이면 자사주 소각이 쉽지 않으니, 두 회사가 28년에도 돈을 벌지에 달렸다.</p>
+        <blockquote>"가만히 있어 봐라. 2분기부터는 이거 환율이 올릴 가능성이 굉장히 크네. 그러면 올라가는데 슬슬 배팅을 해 볼까? 이게 1월이나 2월부터도 충분히 시작될 수 있기 때문에 여러분이 선반영이라는 거 항상 조심해야 됩니다." <time>12:29–12:41</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>흑자가 커도 남는 건 4% <time>15:14–16:37</time></h4>
+        <p>"경상수지 흑자가 큰데 왜 자꾸 환율이 올라가냐"는 질문에 대한 답. 2026년 1~9월 흑자 3,407억 달러 중 내국인 해외 투자 2,285억 달러(비중 자막 수치 불명확)와 외국인 증권 순매도 992억 달러(29%)가 빠져나가 남은 건 4%. 두 회사가 엄청 버는 지금도 그렇다면, 조금만 덜 벌어도 미국 공장은 멈출 수 없으니 달러를 계속 사는 쪽으로 간다. 외국인이 한국 주식을 다시 좋게 보고 들어오면 바뀔 수는 있다.</p>
+        <blockquote>"지금은 삼성전자랑 SK하이닉스가 돈을 진짜 엄청 벌고 있잖아요. 그럼에도 불구하고 4%만 남았다는 거예요." <time>16:09–16:20</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">8</div>
+      <div class="body">
+        <h4>반론 — 글로벌 IB 전망은 믿을 만한가 <time>16:37–17:33</time></h4>
+        <p>바클레이스·골드만삭스는 27년 말 환율을 1,230원·1,280원으로 예상한다. 화자는 코스피 전망이 다 틀렸던 것을 들며 의심하라고 한다. 다 같이 틀리면 아무도 주목받지 않으니, 오를 땐 계속 오른다고, 내리면 계속 내린다고 전망하는 경우가 많다는 것.</p>
+        <blockquote>"그럼 다 같이 틀리니까 자기만 주목받지 않습니다." <time>17:16–17:20</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">9</div>
+      <div class="body">
+        <h4>단기 하락 vs 구조적 상승 — 고령화와 일본화 <time>17:36–21:32</time></h4>
+        <p>지금의 하락은 사이클과 일시적 환전이라는 단기 요인이고, 상승은 해외 투자 의무와 고령화라는 구조적 요인이다. 일본은 단카이 세대(가장 어린 1949년생)가 2010년대에 은퇴하자 세금 내는 사람은 줄고 복지 지출·국채 발행은 늘었는데, 국채를 사 줄 저축자는 줄어 중앙은행이 돈을 찍어 국채 절반 가까이를 샀다. 2026년 금리 인상 3회에도 엔화는 안 돌아온다. 한국 베이비붐 세대는 1974년생이 가장 어린데, 실제 은퇴 나이로 보면 내년부터 은퇴가 시작된다. 그러면 금리가 오르고, 이를 막으려 돈을 풀면 원화가 무너지는 걸 2022년~25년 말에 이미 목격했다. 환율이 2007년 900원 → 2014년 1,000원대 초반 → 21년 1,080원 → 2026년 1,313원에도 "내려왔다"고 박수 치는 것 자체가 일본화의 증거라고 본다.</p>
+        <blockquote>"고령화가 일어나면 그 나라 돈 가치가 떨어지는 경향이 있습니다. 그 근거가 뭐냐? 바로 일본인데" <time>18:05–18:13</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">10</div>
+      <div class="body">
+        <h4>그래서 — 환율이 아니라 원칙으로 달러를 산다 <time>21:32–23:08</time></h4>
+        <p>화자는 2019년부터 달러 자산 확보를 주장했는데, 이유는 환율 차익이 아니라 복리다. 2006년 말 코스피에 1억 원을 넣었다면 지금 3억 6천만 원(연 6.6%), 나스닥이면 14억 9천만 원(연 14.5%). 단 나스닥은 가끔 크게 꺾이므로(자막 표기 불명확) 그 가능성을 늘 탐색하며 투자해야 한다. 원칙은 3년 평균보다 낮을 때 분할 환전 — 3년 평균 1,400원, 지금 1,345원.</p>
+        <blockquote>"더 빠르게 복리 자산으로 불어나는 그런 미국 자산에 들어갈 수 있는 입장권 그 티켓을 사는게 바로 달러 자산에 투자하는 거지. 이거 환율 100원 200원 보고 우리가 달러 자산 사는게 아니다." <time>22:52–23:06</time></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+
+    <div class="insight">
+      <h4>① 가격을 움직이는 건 '번 돈'이 아니라 '바꾼 돈'이다</h4>
+      <p>흑자의 크기는 잠재력일 뿐, 가격은 실제로 시장에서 사고판 양으로 정해진다. 그리고 한쪽의 매수만큼 다른 쪽이 반대로 팔면 큰 거래가 있어도 가격은 제자리다. 흐름을 볼 때는 규모와 함께 '실제로 교환됐는가'와 '상쇄하는 반대 흐름이 있는가'를 같이 본다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 모두가 볼 수 있는 달력은 이미 가격에 들어 있다</h4>
+      <p>공개된 일정으로 계산되는 수요는 그 날짜가 아니라 미리 반영된다. 더 중요한 건 이벤트가 끝난 뒤의 공백이다 — 수요가 끊기는 시점이 보이면 사람들은 그 전부터 반대 방향에 베팅한다. 일정표를 볼 때는 "언제 일어나나"보다 "언제 끝나나"를 먼저 본다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 일시적 대량 거래와 구조적 추세를 분리하라</h4>
+      <p>특정 주체의 일회성 대규모 거래는 가격을 한동안 반대로 끌 수 있지만 구조를 바꾸지는 않는다. 그 거래가 끝나면 가격은 구조가 가리키는 방향으로 돌아간다. 단기 움직임을 해석할 때는 "이 힘은 반복되는가, 한 번뿐인가"를 묻는다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 다 같이 내는 전망은 정보가 아니라 현재 방향의 연장선이다</h4>
+      <p>틀려도 함께 틀리면 책임이 없는 구조에서는 전망이 지금 추세를 늘려 그린 것이 되기 쉽다. 오를 땐 더 오른다, 내리면 더 내린다는 컨센서스는 미래에 대한 근거가 아니라 현재에 대한 묘사로 읽는다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 맞힐 수 없는 가격은 규칙으로 대응한다</h4>
+      <p>단기 방향을 맞히는 대신 "장기 평균보다 낮을 때 나눠서"처럼 미리 정한 기준으로 움직이면 예측의 부담이 사라진다. 그리고 목적이 차익이 아니라 더 빨리 불어나는 자산에 들어가는 '입장권'이라면, 진입 가격 100~200원의 차이는 부차적이 된다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>1월 말 삼성전자 이사회</b> — 남은 주주 환원 75조 원이 자사주 소각이냐 배당이냐. 배당이면 외국인 몫 절반 가까이가 달러로 나간다.</li>
+      <li><b>2월 초 SK하이닉스·삼성전자 성과급</b> — 하이닉스 현금분과 삼성 원천징수 대납분만큼 원화 환전 수요.</li>
+      <li><b>3월 31일 법인세 납부 기한</b> — 두 회사 100조 원. 이후로는 달러→원화 대량 환전 수요가 거의 없다는 것이 화자의 판단.</li>
+      <li><b>1~2월 선반영 베팅</b> — 2분기 환율 상승을 내다본 베팅이 1월이나 2월부터 시작되는지.</li>
+      <li><b>4월 외국인 배당금</b> — 최소 109억 달러 전망. 배당 확대 시 달러 환전 수요 증가.</li>
+      <li><b>5~8월</b> — 큰 원화 지급이 없는 구간.</li>
+      <li><b>2027년 현물 디램 가격·HBM 전망</b> — 이상 징후가 나타나면 두 회사가 자사주 소각을 올해처럼 하기 어렵고, 9월 이후 환율은 28년 이익 전망에 달린다.</li>
+      <li><b>외국인의 국내 주식 재유입</b> — 화자가 구조적 상승 흐름을 바꿀 수 있는 변수로 든 조건.</li>
+      <li><b>기준선: 3년 평균 1,400원</b> — 현재 1,345원. 이보다 낮으면 분할 환전 구간이라는 화자의 원칙.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사와 그 이유</p>
+    <table class="stocks">
+      <thead><tr><th>회사</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>SK하이닉스</b></td><td>환율을 움직이는 두 회사 중 하나 — ADR로 조달한 265억 달러 원화 환전, 20조 원 자사주 매입(종료가 최근 환율 반등에 영향), 2월 초 성과급(절반 현금)이 환전 달력의 주요 이벤트</td></tr>
+        <tr><td><b>삼성전자</b></td><td>환율을 움직이는 또 하나의 회사 — 대규모 자사주 매입, 1월 말 이사회의 75조 원 주주 환원 방식(소각 vs 배당), 성과급 원천징수 대납이 환율 변수. 화자는 외국인이 주식의 절반 가까이를 가져 배당 확대 시 달러 유출이 크다고 본다</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 타임스탬프는 자동자막 표시 지연을 감안해 앞당긴 값(미측정 기본값 2.2초 보정). 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
