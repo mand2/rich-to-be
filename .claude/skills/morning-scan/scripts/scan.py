@@ -18,6 +18,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import urllib.error
@@ -132,15 +133,58 @@ def default_folder(skill, title):
     return "invest"
 
 
+def _git(args, repo, timeout=30):
+    """git 한 번. (returncode, stdout). 실행 실패·시간 초과는 (1, "")."""
+    try:
+        r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
+                           timeout=timeout, stdin=subprocess.DEVNULL)
+        return r.returncode, r.stdout
+    except (OSError, subprocess.SubprocessError):
+        return 1, ""
+
+
+def sync_main(repo=None):
+    """origin/main 을 받아 오고, 워킹트리가 깨끗하면 main 으로 체크아웃해 fast-forward 한다. 한 줄 요약을 돌려준다.
+
+    러너는 PR 을 GitHub 에서 머지하므로 로컬 체크아웃은 저절로 최신이 되지 않는다 — 그러면 이미 머지된 노트가
+    notes/ 에 없어 (정리됨) 이 빠진다. 수정 중이거나 main 이 다른 워크트리에 물려 있으면 건드리지 않는다
+    (noted_ids 가 origin/main 을 직접 읽어 판정은 맞는다).
+    """
+    repo = repo or ROOT
+    if _git(["fetch", "-q", "origin", "main"], repo)[0] != 0:
+        return "fetch 실패 · 로컬 notes/ 만으로 판정"
+    if _git(["status", "--porcelain", "--untracked-files=no"], repo)[1].strip():
+        return "origin/main fetch · 수정 중이라 체크아웃은 그대로"
+    _, branch = _git(["rev-parse", "--abbrev-ref", "HEAD"], repo)
+    if branch.strip() != "main" and _git(["checkout", "-q", "main"], repo)[0] != 0:
+        return "origin/main fetch · main 체크아웃 불가라 그대로"
+    if _git(["merge", "-q", "--ff-only", "origin/main"], repo)[0] != 0:
+        return "origin/main fetch · main fast-forward 불가라 그대로"
+    return "main 최신화"
+
+
+def git_noted_ids(repo=None, ref="origin/main"):
+    """ref 의 notes/ 에 링크된 videoId 집합. ref 가 없거나 git 이 실패하면 빈 집합."""
+    rc, out = _git(["grep", "-h", "-o", "-E", r"(watch\?v=|youtu\.be/)[A-Za-z0-9_-]{11}", ref, "--", "notes"],
+                   repo or ROOT)
+    return set(VIDEO_URL_RE.findall(out)) if rc == 0 else set()
+
+
 def noted_ids(notes_dir=None):
-    """notes/*/*.html 에 이미 링크된 유튜브 videoId 집합 — 메뉴의 (정리됨) 표시용."""
-    notes_dir = Path(notes_dir) if notes_dir else ROOT / "notes"
+    """이미 노트가 있는 유튜브 videoId 집합 — 메뉴의 (정리됨) 표시용.
+
+    로컬 notes/*/*.html (gitignore 된 self-study 포함) 과 origin/main 의 notes/ 의 합집합이다.
+    notes_dir 를 직접 주면(셀프테스트) git 은 보지 않는다.
+    """
+    root = Path(notes_dir) if notes_dir else ROOT / "notes"
     found = set()
-    for f in notes_dir.glob("*/*.html"):
+    for f in root.glob("*/*.html"):
         try:
             found.update(VIDEO_URL_RE.findall(f.read_text(encoding="utf-8", errors="replace")))
         except OSError:
             continue
+    if not notes_dir:
+        found |= git_noted_ids()
     return found
 
 
@@ -593,6 +637,36 @@ def run(key, out_path, now=None, notes_dir=None):
 
 # ------------------------------------------------------------------- selftest
 
+def _selftest_git():
+    """임시 저장소로 sync_main · git_noted_ids 를 확인한다. [(라벨, 통과)]"""
+    with tempfile.TemporaryDirectory() as d:
+        origin, clone = Path(d) / "origin", Path(d) / "clone"
+        g = lambda repo, *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                                            capture_output=True, text=True, check=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", str(origin)], check=True)
+        (origin / "notes" / "invest").mkdir(parents=True)
+        (origin / "notes/invest/a.html").write_text("https://www.youtube.com/watch?v=AAAAAAAAAAA", encoding="utf-8")
+        g(origin, "add", "."); g(origin, "commit", "-qm", "a")
+        subprocess.run(["git", "clone", "-q", str(origin), str(clone)], check=True)
+        g(clone, "checkout", "-qb", "feature")
+        (origin / "notes/invest/b.html").write_text("https://youtu.be/BBBBBBBBBBB", encoding="utf-8")
+        g(origin, "add", "."); g(origin, "commit", "-qm", "b")
+        (clone / "dirty.txt").write_text("x", encoding="utf-8")  # untracked 는 수정으로 안 본다
+        r1 = sync_main(clone)
+        on_main = g(clone, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+        found = git_noted_ids(clone)
+        g(clone, "checkout", "-q", "-b", "feature2")
+        (clone / "notes/invest/a.html").write_text("changed", encoding="utf-8")  # tracked 수정
+        r2 = sync_main(clone)
+        still = g(clone, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+        return [
+            ("git: 깨끗하면 main 으로 최신화", r1 == "main 최신화" and on_main == "main"),
+            ("git: origin/main notes 의 videoId", found == {"AAAAAAAAAAA", "BBBBBBBBBBB"}),
+            ("git: 수정 중이면 브랜치 그대로", "수정 중" in r2 and still == "feature2"),
+            ("git: 없는 ref 는 빈 집합", git_noted_ids(clone, "origin/nope") == set()),
+        ]
+
+
 def selftest():
     """네트워크 대신 실제로 받아둔 응답을 주입한다. now 도 고정해 날짜가 지나도 결과가 같다."""
     global api_get
@@ -710,6 +784,7 @@ def selftest():
         ("외부 이미지 없음", "i.ytimg.com" not in html),
         ("search 는 라이브 판별 채널 4곳만", calls.count("search") == 4),
         ("videos 는 한 번에", calls.count("videos") == 1),
+        *_selftest_git(),
         ("parse_duration", parse_duration("PT1H18M39S") == 4719 and parse_duration("PT15S") == 15),
         ("fmt_duration", fmt_duration(4719) == "1:18:39" and fmt_duration(15) == "0:15"),
     ]
@@ -731,6 +806,7 @@ def main(argv):
     out = DEFAULT_OUT
     if "--out" in argv:
         out = Path(argv[argv.index("--out") + 1])
+    print(f"git  {sync_main()}", file=sys.stderr)
     run(api_key(), out)
 
 
