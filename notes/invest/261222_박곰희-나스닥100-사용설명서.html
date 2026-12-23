@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나스닥 100 사용설명서 — 많이 오른 만큼, 꺾이면 세고 아프다 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+.card ol { margin: 0; padding-left: 18px; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step p { margin: 0; }
+.step ul { margin: 6px 0 0; padding-left: 18px; }
+.step li { margin-bottom: 3px; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+.stocks, .cmp { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+.cmp { font-size: 13.5px; margin-top: 10px; }
+.stocks th, .stocks td, .cmp th, .cmp td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.cmp th, .cmp td { padding: 6px 8px; }
+.stocks thead th, .cmp thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { width: 32%; }
+.cmp td:first-child { white-space: nowrap; color: var(--muted); }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, .stocks tr, .cmp tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+  .meta a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 미국 지수 ETF</div>
+    <h1>나스닥 100 사용설명서 — 많이 오른 만큼, 꺾이면 세고 아프다</h1>
+    <div class="meta">박곰희TV · 2026.12.22 · 16분 13초 · <a href="https://www.youtube.com/watch?v=wtGNiTQm_BM">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    나스닥 100은 '미국 대표 100개'가 아니라 <b>나스닥에 상장된 비금융 회사를 큰 순서대로 100개</b> 담은 지수이고, 그 결과 기술주가 60%인 집중 투자에 가깝다. 연평균 16%라는 수익률은 -83%와 16년의 기다림 같은 하락까지 버틴 사람의 몫이었다. 내가 산 게 무엇이고 어떤 성격인지 알아야 오래 들고 갈 수 있다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 도입 — 같은 미국 투자인데 뭐가 다른가</h2>
+    <p class="sub">영상의 출발점 — 미국 투자 하면 누구는 S&P 500, 누구는 나스닥을 떠올린다. 먼저 이름부터 정리한다 <time>0:07–1:46</time></p>
+    <div class="split">
+      <div class="card">
+        <h4>뉴스에 나오는 "나스닥이 올랐다"</h4>
+        <p>나스닥 <b>종합 지수</b>를 말한다. 나스닥 시장에 상장된 모든 종목을 담은 지수.</p>
+      </div>
+      <div class="card">
+        <h4>우리가 ETF로 사는 것</h4>
+        <p>나스닥 <b>100 지수</b>다. 그중에서 금융 주식을 빼고 큰 회사 100개만 추렸다.</p>
+      </div>
+    </div>
+    <p>'나스닥'은 원래 거래소 이름이다. 우리로 치면 유가증권시장, 코스닥 시장 할 때의 그 시장. 화자는 이 구분에서 시작해 <b>뽑는 규칙 → 뽑힌 결과 → 수익률 → 하락의 역사 → 사는 법 → 유의 사항</b> 순으로 지수를 뜯어본다.</p>
+    <div class="card" style="margin-top:14px">
+      <h4>화자가 남긴 암기 문장</h4>
+      <ol>
+        <li>나스닥 100은 나스닥에 상장되어 있는 금융 회사가 아닌 거 100개. <time>3:00</time></li>
+        <li>규칙대로 뽑고 해마다 물갈이한다. <time>7:09</time></li>
+        <li>많이 오른 만큼 꺾이면 세고 아프다. <time>12:01</time></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>나스닥 <em>National Association of Securities Dealers Automated Quotations</em></h4>
+      <p>우리말로 전미 증권업 협회 자동 호가 시스템. 1971년 2월 8일에 문을 연, 객장 없이 컴퓨터만으로 돌아가는 세계 최초의 전자 주식 시장이다.</p>
+      <p class="aside"><b>쉽게</b> — 옛날엔 거래소에 상장되지 않은 주식의 가격을 한눈에 볼 방법이 없었다. 그래서 컴퓨터 화면에 호가를 보여 주는 시스템을 만든 것이고, 만든 이유가 이름에 그대로 들어 있다.</p>
+    </div>
+
+    <div class="term">
+      <h4>나스닥 100 지수 <em>Nasdaq-100</em></h4>
+      <p>나스닥 거래소를 운영하는 주식회사 나스닥이 1985년 1월에 직접 만든 지수. 지금으로 환산해 125에서 출발했고, 올해 10월에는 3만 1천을 넘기도 했다.</p>
+      <p class="aside"><b>포인트</b> — 뉴욕 증권거래소의 그늘에 가려져 있던 나스닥이 자기 대표 기업 100개를 묶어 보여 주려고 만들었다. 같은 날 금융 회사만 모은 '나스닥 금융 100'도 함께 나왔고, 금융을 떼어낸 게 이때부터다.</p>
+    </div>
+
+    <div class="term">
+      <h4>회사 100개, 종목은 100개 조금 넘게</h4>
+      <p>알파벳처럼 한 회사의 주식 종류가 A, C로 나뉘는 경우가 있어 종목 수가 회사 수보다 많다.</p>
+    </div>
+
+    <div class="term">
+      <h4>비중 눌러 주기 <em>쏠림 방지 규칙</em></h4>
+      <p>시가총액이 큰 회사를 더 많이 담되, 너무 쏠리면 일정하게 눌러 주는 규칙이 있다.</p>
+      <p class="aside"><b>포인트</b> — 2010년대엔 애플 한 회사가 지수의 20%를 차지할 정도였고, 2011년에는 지수가 자체적으로 애플 비중을 따로 낮추기도 했다.</p>
+    </div>
+
+    <div class="term">
+      <h4>봐주는 구간 <em>101~125등</em></h4>
+      <p>이미 들어 있던 회사는 101~125등으로 밀려도 작년에 100등 안이었으면 한 번은 남겨 준다.</p>
+      <p class="aside"><b>쉽게</b> — 심사를 하는 게 아니라 줄을 세우는 방식이라, 명단이 너무 자주 바뀌지 않게 하려고 둔 장치다.</p>
+    </div>
+
+    <div class="term">
+      <h4>패스트 엔트리 <em>fast entry · 빠른 편입</em></h4>
+      <p>올해 5월에 새로 생긴 규칙. 원래는 상장 후 3개월이 넘어야 후보가 되지만, 새로 상장한 회사라도 40등 안에 들 만큼 크면 빈자리가 없어도 바로 넣는다.</p>
+      <p class="aside"><b>포인트</b> — 초대형 신규 상장사가 ETF에 자동으로 담긴다. 반대로 말하면 상장 직후 가격이 비싸든 싸든 그냥 담아야 한다. 장점이자 단점.</p>
+    </div>
+
+    <div class="term">
+      <h4>QQQ와 QQQM</h4>
+      <p>둘 다 나스닥 100을 그대로 따라가는 미국 상장 ETF. QQQ는 1999년에 나온 원조, QQQM은 2020년에 나온 동생이다.</p>
+      <p class="aside"><b>비유</b> — M은 미니 버전이라는 뜻의 M. "동생이죠."</p>
+    </div>
+
+    <div class="term">
+      <h4>레버리지 · 인버스 <em>leverage · inverse</em></h4>
+      <p>TQQQ는 위로 세 배, SQQQ는 아래로 세 배 움직이는 상품.</p>
+      <p class="aside"><b>포인트</b> — 화자는 세 배짜리 레버리지를 "진짜 오래 들고 가면 안 돼요"라고 못 박는다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">"나스닥 100이 뭐예요?"에 길게 답하기까지 9단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>입장 조건 — '좋은 회사'가 아니라 '자격이 되는 회사' <time>3:09–4:18</time></h4>
+        <p>조건은 네 가지다. ① 나스닥 상장 ② 금융 회사가 아닐 것(은행·보험·증권사, 리츠까지 제외) ③ 최근 3개월 하루 평균 거래대금 약 67억 원 이상 ④ 상장 후 3개월 경과. 시가총액 하한도, 흑자 조건도 없다. 나스닥에 상장만 돼 있으면 미국 밖 기업도 된다. 그래서 버크셔 해서웨이나 일라이 릴리는 없고, 나스닥으로 옮겨 온 월마트는 들어왔다.</p>
+        <blockquote>"그냥 줄 세워서 1등부터 100등까지 딱 자르는 겁니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>그래서 S&P 500과 성격이 갈린다 <time>4:20–4:48</time></h4>
+        <p>조건이 다르니 나란히 놓으면 차이가 분명해진다.</p>
+        <table class="cmp">
+          <thead><tr><th></th><th>S&P 500</th><th>나스닥 100</th></tr></thead>
+          <tbody>
+            <tr><td>개수</td><td>500개</td><td>100개</td></tr>
+            <tr><td>거래소</td><td>가리지 않음</td><td>나스닥만</td></tr>
+            <tr><td>금융 회사</td><td>포함</td><td>제외</td></tr>
+            <tr><td>뽑는 방식</td><td>지수 위원회가 심사</td><td>줄 세우기(위원회 없음)</td></tr>
+            <tr><td>돈을 잘 벌어야 한다는 조건</td><td>있음</td><td>없음</td></tr>
+            <tr><td>상위 10개 비중</td><td>37%</td><td>46%</td></tr>
+          </tbody>
+        </table>
+        <blockquote>"같은 미국 지수인데 성격이 꽤 다르죠?"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>명단은 규칙이 알아서 바꾼다 <time>4:51–7:09</time></h4>
+        <p>1년에 한 번, 12월에 전체를 다시 뽑는다.</p>
+        <ul>
+          <li>11월 말 기준으로 조건에 맞는 회사를 시가총액 순으로 줄 세운다.</li>
+          <li>1~75등은 새 회사든 원래 있던 회사든 무조건 넣는다.</li>
+          <li>원래 있던 회사는 100등 안이면 남기고, 101~125등은 한 번 봐준다.</li>
+          <li>자리가 남으면 100등 안의 새 회사를 순서대로 채우고, 100개가 차면 멈춘다.</li>
+          <li>12월 셋째 주 금요일 다음 거래일부터 새 명단을 적용한다.</li>
+        </ul>
+        <p style="margin-top:6px">3·6·9월 중간 점검에서는 125등 밖으로 밀려난 회사가 빠진다. 정기 교체로 보통 6개 정도가 들고 나고, 인수합병 등으로 1년에 3개 정도가 더 바뀌어 해마다 10개 가까이 교체된다.</p>
+        <blockquote>"규칙대로 뽑고 해마다 물갈이한다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>뽑힌 결과 — 100개지만 앞의 10개가 거의 절반 <time>7:13–8:01</time></h4>
+        <p>애플 9%, 마이크로소프트 6%, 엔비디아 6%, 아마존 5%, 그 뒤로 테슬라·마이크론·AMD·메타·월마트·알파벳. S&P 500 상위 10개와 7개가 겹치고, 나스닥 100 쪽에만 있는 건 마이크론·AMD·월마트다. 업종은 기술주 59%, 통신 서비스 12%, 경기 소비재 10%. 월마트, 코스트코, 제약회사처럼 기술주가 아닌 것도 있지만 기술주 비중이 높다.</p>
+        <blockquote>"100개지만 앞에 열 개가 거의 절반 정도 차지하고 있는 게 나스닥 100입니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>그 상위권도 시대마다 갈렸다 <time>8:04–9:35</time></h4>
+        <p>1985년 출범 때 1등은 인텔, 2등은 통신 회사 MCI, 3등이 애플이었다. 이후 PC 시대(마이크로소프트·인텔), 인터넷(시스코·오라클), 닷컴 버블(퀄컴·썬 마이크로시스템즈 가세), 애플 독주, 빅테크 5개, AI와 엔비디아로 이어졌다. 첫 명단에서 지금까지 지수에 남은 회사는 애플·인텔·마이크론·KLA·코스트코·페카 6개뿐이고 MCI는 없다. 앞에서 본 물갈이 규칙이 있기에 투자자는 다음 1등을 맞힐 필요가 없었다.</p>
+        <blockquote>"1등은 계속 바뀌었습니다. 근데 우리는 그걸 맞출 필요가 없었죠. 지수가 알아서 바꿔 타 주었으니까요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>성적표 — 오를 때 더, 빠질 때도 더 <time>9:39–11:03</time></h4>
+        <p>2008~2025년 18년 동안 배당 포함 누적 1,342%, 연평균 16%. 같은 기간 S&P 500은 연평균 11%였고, 18년 중 14번을 나스닥 100이 이겼다. 최근 3년은 +54%, +26%, +21%. 대신 2008년 -42%, 2022년 -33%로 빠질 때는 S&P 500보다 훨씬 많이 빠졌다.</p>
+        <p style="margin-top:6px">원화로 사면 환율이 한 겹 더 붙는다. 국내 상장 타이거 미국 나스닥 100은 3년 +75%지만 최근 1년 -3%, 최근 6개월 -22%다. 지수가 조정을 받은 데다 환율이 6월 말 1,500원을 넘었다가 1,400원대까지 내려왔기 때문이다.</p>
+        <blockquote>"오를 때 더 오르고 빠질 때 더 많이 빠집니다. 참 투자는 정직하죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>출발점을 당기면 — 본전까지 16년 <time>11:05–12:01</time></h4>
+        <p>앞의 18년은 금융위기 이후부터 시작한 숫자다. 출발점을 2000년 3월 닷컴 버블 꼭대기로 옮기면 2002년 10월까지 -83%, 1억이 1,700만 원이 된다. 꼭대기 가격을 되찾은 건 2016년이다. 고점 대비 하락은 그 밖에도 -36%(연도는 자막 수치 불명확), 코로나 -29%, 2018년 -23%, 작년 초 -23%. 2018년부터만 세어도 20% 넘는 하락이 네 번, 거의 2년에 한 번꼴이다.</p>
+        <blockquote>"2000년에 40살이었던 분은 쉰여섯이 되어서야 본전이 된 겁니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">8</div>
+      <div class="body">
+        <h4>사는 법 — 계좌가 상품을 정한다 <time>12:05–14:16</time></h4>
+        <ul>
+          <li><b>절세 계좌(ISA·연금저축·IRP) → 국내 상장 ETF.</b> QQQ 같은 미국 상장 ETF는 직접 살 수 없다. 1등 타이거 미국 나스닥 100(11조 원 이상), 2등 코덱스(9조 원 이상), 그 뒤로 에이스·라이즈까지 네 개가 지수를 그대로 따라가는 큰 ETF다. 기본형은 다 똑같다.</li>
+          <li><b>이름 뒤를 확인.</b> 커버드콜·액티브·채권혼합·레버리지·환헤지가 붙으면 기본형과 완전히 구분해서 사야 한다.</li>
+          <li><b>위탁 계좌 → 미국 직구.</b> 지수를 그대로 따라가는 건 QQQ와 QQQM 둘이다. QQQ는 598조 원, 총보수 0.18%, 한 주 87만 원. QQQM은 142조 원, 0.15%, 35만 원.</li>
+        </ul>
+        <blockquote>"차이 없으니까 우리 개인 투자자들에게는요. QQQM이 훨씬 낫습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">9</div>
+      <div class="body">
+        <h4>유의 사항 — 화자가 꼽은 제일 중요한 부분 <time>14:18–15:43</time></h4>
+        <ul>
+          <li><b>결국 기술주다.</b> 기술주 60%, 앞의 10개가 46%. 분산된 지수라기보다 기술주에 집중된 지수에 가깝다. S&P 500을 이미 갖고 있다면 상위 종목이 많이 겹쳐, 둘을 한 계좌에 넣어도 단기적으로는 거의 비슷하게 움직이는 것처럼 느껴진다.</li>
+          <li><b>하락이 길고 깊다.</b> -83%, 본전까지 16년, 최근 8년 동안 20% 넘는 하락 네 번. 이걸 다 버티고 이겨 낸 사람이 연 16%를 얻었다.</li>
+          <li><b>규칙이 바뀐다.</b> 올해만 해도 편입 규칙과 비중 규칙이 바뀌어, 상장한 지 한 달도 안 된 회사가 큰 비중으로 들어올 수 있게 됐다.</li>
+        </ul>
+        <blockquote>"내가 산 게 뭐고 어떤 성격인지를 알고 있으면 오래 들고 갈 수 있는 힘이 될 겁니다." <time>15:58</time></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">영상 밖에서도 쓸 수 있는 원칙</p>
+
+    <div class="insight">
+      <h4>① 이름이 아니라 '뽑는 규칙'이 상품의 정체다</h4>
+      <p>기술주를 모으겠다는 규칙은 어디에도 없는데, 거래소를 한정하고 금융을 빼니 결과가 기술주 60%가 됐다. 무엇을 담았는지보다 무엇을 어떤 순서로 걸러 냈는지를 보면, 이름이 말해 주지 않는 성격과 쏠림이 드러난다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 승자를 맞히는 대신 승자가 교체되는 구조를 산다</h4>
+      <p>1등은 늘 바뀌었고 첫 명단의 생존자는 여섯뿐이지만, 갈아타는 일은 규칙이 대신했다. 미래를 예측하기 어려운 영역일수록 정답 하나를 고르는 것보다, 틀린 것을 정기적으로 내보내는 장치가 있는 쪽이 오래간다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 평균 수익률은 '끝까지 버틴 사람'의 숫자다</h4>
+      <p>연 16%는 매년 받는 이자가 아니라 반 토막보다 깊은 하락까지 통과해야 받는 결과다. 기대 수익을 볼 때는 "얼마 벌었나"와 함께 "가장 나쁜 출발점에서 몇 년을 기다려야 했나"를 내 나이에 대입해 본다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 상품 수를 늘린다고 분산이 되는 건 아니다</h4>
+      <p>이름이 다른 두 개를 담아도 속의 큰 덩어리가 같으면 함께 움직인다. 하나를 더 담기 전에 상위 구성부터 겹쳐 보면, 분산을 늘리는 것인지 같은 베팅을 키우는 것인지 구분된다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 자동으로 따라간다는 건 규칙 만드는 쪽에 결정을 맡긴다는 뜻이다</h4>
+      <p>손댈 필요가 없다는 편리함의 대가는, 규칙이 바뀌면 내 의사와 상관없이 담는 내용도 바뀐다는 것이다. 위임한 것일수록 매일 볼 필요는 없어도 '룰이 바뀌었는지'는 가끔 확인해야 한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <p class="sub">영상이 남긴 체크 포인트</p>
+    <ul class="watch">
+      <li><b>12월 셋째 주 금요일 다음 거래일</b> — 정기 교체 명단이 적용되는 날. 보통 6개 정도가 들어오고 6개 정도가 나간다.</li>
+      <li><b>3·6·9월 중간 점검</b> — 125등 밖으로 밀려난 회사가 빠지고 빈자리는 그다음 큰 회사가 채운다.</li>
+      <li><b>초대형 신규 상장</b> — 상장하자마자 시가총액 40등 안이면 바로 편입된다. 상장 직후 가격 그대로 ETF에 담긴다는 점까지 함께 본다.</li>
+      <li><b>편입·비중 규칙 변경</b> — 올해 둘 다 바뀌었다. 화자는 가끔 규칙이 어떻게 바뀌었는지 관심을 가지라고 권한다.</li>
+      <li><b>원/달러 환율</b> — 6월 말 1,500원을 넘었다가 1,400원대로 내려온 상태. 국내 상장 ETF의 원화 수익률을 지수보다 더 키우거나 더 깎는다.</li>
+      <li><b>내 계좌 체크리스트</b> — ① 갖고 있는 ETF 이름 뒤에 커버드콜·액티브·채권혼합·레버리지·환헤지가 붙어 있는지 ② S&P 500과 함께 들고 있다면 상위 종목이 얼마나 겹치는지 ③ 20% 넘는 하락이 2년에 한 번꼴로 와도 들고 갈 수 있는 금액인지.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사·ETF와 그 이유</p>
+    <table class="stocks">
+      <thead><tr><th>회사 / ETF</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>알파벳</b></td><td>주식이 A, C로 나뉘어 회사 수보다 종목 수가 많아지는 예시. 현재 상위 10개 기업이기도 하다. 구글은 2004년 상장 뒤 금방 상위권에 오른 사례로 나온다</td></tr>
+        <tr><td><b>버크셔 해서웨이 · 일라이 릴리</b></td><td>아무리 커도 뉴욕 증권거래소 상장이라 나스닥 100에 없는 회사의 예시</td></tr>
+        <tr><td><b>월마트</b></td><td>나스닥으로 옮겨 오면서 편입된 사례. 상위 10개에 들며, 기술주가 아닌 구성 종목의 예시</td></tr>
+        <tr><td><b>스페이스 X · 엔트로픽</b></td><td>올해 5월 생긴 패스트 엔트리 규칙의 첫 번째, 두 번째 사례</td></tr>
+        <tr><td><b>웨스턴 디지털 · 씨게이트</b></td><td>작년 12월 정기 교체 때 새로 들어온 회사</td></tr>
+        <tr><td><b>바이오젠</b></td><td>작년 12월 정기 교체 때 나간 회사</td></tr>
+        <tr><td><b>애플</b></td><td>비중 1위(9%). 1985년 첫 명단 3등이자 지금까지 남은 6개 중 하나. 2010년대엔 지수의 20%를 차지해 2011년에 비중을 따로 낮추기도 했다</td></tr>
+        <tr><td><b>마이크로소프트</b></td><td>비중 6%. PC 시대부터 닷컴 버블, 빅테크 시대까지 계속 상위권으로 언급</td></tr>
+        <tr><td><b>엔비디아</b></td><td>비중 6%. 2020년대 AI 때문에 제일 앞으로 치고 나온 회사</td></tr>
+        <tr><td><b>아마존 · 테슬라 · 메타</b></td><td>상위 10개 기업. S&P 500 상위 10개와도 겹치는 7개에 속한다(아마존 비중 5%)</td></tr>
+        <tr><td><b>마이크론 · AMD</b></td><td>월마트와 함께, S&P 500 상위 10개에는 없고 나스닥 100 상위 10개에만 있는 회사. 마이크론은 첫 명단 생존자이기도 하다</td></tr>
+        <tr><td><b>인텔</b></td><td>1985년 출범 당시 1등. 지금도 지수에 남아 있다</td></tr>
+        <tr><td><b>MCI</b></td><td>출범 당시 2등이었지만 지금은 없는 통신 회사 — 상위권이 영원하지 않다는 근거</td></tr>
+        <tr><td><b>코스트코 · KLA · 페카</b></td><td>첫 명단에서 지금까지 남은 회사. 코스트코는 기술주가 아닌 구성 종목의 예시로도 나온다</td></tr>
+        <tr><td><b>시스코 · 오라클 · 퀄컴 · 썬 마이크로시스템즈</b></td><td>인터넷 확산기와 2000년 닷컴 버블 때 상위권을 차지했던 회사</td></tr>
+        <tr><td><b>타이거 미국 나스닥 100</b></td><td>국내 상장 1등(11조 원 이상). 3년 +75%, 최근 6개월 -22%로 환율 효과를 보여 주는 사례</td></tr>
+        <tr><td><b>코덱스 · 에이스 · 라이즈 미국 나스닥 100</b></td><td>타이거와 함께 지수를 그대로 따라가는 국내 상장 대형 ETF. 화자는 기본형은 다 똑같다고 설명</td></tr>
+        <tr><td><b>QQQM</b></td><td>화자가 개인 투자자에게 QQQ보다 훨씬 낫다고 권한 ETF — 보수와 한 주 가격이 더 낮다</td></tr>
+        <tr><td><b>QQQ</b></td><td>1999년에 나온 원조이자 미국 상장 1등(598조 원). 한 주 87만 원이 부담</td></tr>
+        <tr><td><b>TQQQ · SQQQ</b></td><td>위로 세 배, 아래로 세 배 상품. 화자는 오래 들고 가면 안 된다고 경계</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 타임스탬프 (미측정 기본값 2.2초 보정). 수치·규칙은 영상 속 발언 기준이며, 발언자의 견해일 뿐 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
