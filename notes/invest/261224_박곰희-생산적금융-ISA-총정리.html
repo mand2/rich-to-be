@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생산적 금융 ISA 총정리 — 국내 배당은 한도 없이 비과세 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+h3 { font-size: 15px; margin: 22px 0 8px; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.step p { margin: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+.compare { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 6px; }
+.compare th, .compare td { border-top: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+.compare thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.compare td:first-child { white-space: nowrap; font-weight: 600; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, .compare tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 절세 계좌</div>
+    <h1>생산적 금융 ISA 총정리 — 국내 배당은 한도 없이 비과세</h1>
+    <div class="meta">박곰희TV · 2026.12.24 · 20분 22초 · <a href="https://www.youtube.com/watch?v=KFxnt7w-LWQ">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    2027년 1월 1일부터 열리는 생산적 ISA는 국내 주식의 배당에 한도 없이 세금을 매기지 않는 계좌다. 증권사 중개형으로 만들어 국내 고배당주를 담고, 나머지 자산은 일반 ISA에 두면서 둘 다 쓴다. 최종 목적지는 연금 계좌다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, ISA의 '동생'이 생겼다</h2>
+    <p class="sub">영상의 출발점 — 만능 통장과, 좁지만 센 통장 <time>0:07–2:34</time></p>
+    <div class="split">
+      <div class="card">
+        <h4>일반 ISA — 만능 통장</h4>
+        <p>원래 쓰던 ISA. 예적금부터 해외에 투자하는 ETF까지 뭐든 담을 수 있다. 대신 비과세에 한도가 있다.</p>
+      </div>
+      <div class="card">
+        <h4>생산적 ISA — 좁고 센 통장</h4>
+        <p>새로 생기는 '동생'. 담을 수 있는 건 국내 주식 쪽으로 훨씬 좁아졌지만 혜택은 훨씬 세졌다.</p>
+      </div>
+    </div>
+    <p>정식 이름은 '생산적 금융 개인종합자산관리계좌'. 화자는 이 계좌가 담긴 법이 12월 2일 국회를 통과한 것을 보고 영상을 만들었다고 한다. '생산적'이라는 말은 우리나라 기업들에게 돈이 흘러 들어가게 하자는 취지에서 붙었다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념과 규칙을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>가입 자격 <time>2:36–3:04</time></h4>
+      <p>만 19세 이상이면 누구나, 만 15세를 넘었고 근로소득이 있어도 개설할 수 있다. 일반 ISA가 있어도 따로 만들 수 있고, 전 금융기관을 통틀어 한 사람당 한 계좌다.</p>
+      <p class="aside"><b>포인트</b> — 직전 3년 중 한 번이라도 금융소득종합과세자였으면 제외된다.</p>
+    </div>
+
+    <div class="term">
+      <h4>납입 한도와 이월 <time>3:05–4:07</time></h4>
+      <p>1년에 2,000만 원, 최대 10년 동안 총 2억 원. 최소 금액은 없고, 못 채운 한도는 다음 해로 넘어간다.</p>
+      <p class="aside"><b>쉽게</b> — 첫해에 1,000만 원만 넣었다면 다음 해에는 3,000만 원까지 넣을 수 있다.</p>
+    </div>
+
+    <div class="term">
+      <h4>의무 보유 기간 <time>4:09–4:52</time></h4>
+      <p>최소 3년. 그 뒤로는 기한이 없다. 3년 전에 해지하면 그동안 받은 비과세 혜택을 다 뱉어낸다.</p>
+      <p class="aside"><b>포인트</b> — 소득공제를 받은 청년은 3년이 아니라 본인이 정한 계약 기간(만기)이 의무 기간이 된다.</p>
+    </div>
+
+    <div class="term">
+      <h4>중개형 · 신탁형 · 일임형 <time>4:55–6:06</time></h4>
+      <p>중개형은 증권사에서 만들어 내가 직접 사고판다. 신탁형은 내가 고르고 금융회사가 주문을 대신 내며 신탁 보수가 붙는다. 일임형은 투자 성향만 고르면 금융회사가 알아서 굴리고 그 비용을 낸다.</p>
+      <p class="aside"><b>포인트</b> — 화자의 선택은 중개형. 담을 것이 국내 주식과 국내 주식형 ETF이고, 계좌 자체의 비용 없이 거래 수수료만 내기 때문이다.</p>
+    </div>
+
+    <div class="term">
+      <h4>담을 수 있는 상품 <time>7:38–8:35</time></h4>
+      <p>국내 상장 주식, 국내 상장 주식에 60% 이상 투자하는 주식형 펀드, 국민성장펀드, 기업형 BDC, 예탁금. 해외 주식, 해외 주식에 투자하는 펀드, S&P 500이나 나스닥 100을 추종하는 ETF, 예적금은 안 된다.</p>
+      <p class="aside"><b>읽는 법</b> — 혼합형 펀드, 리츠, 커버드콜처럼 헷갈리는 상품은 심플하게 '주식 60% 이상'에 해당하는지로 본다. 화자는 채권혼합형은 빠지고 주식혼합형은 포함될 수도 있다고 추측한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>중도 인출 <time>7:05–7:36</time></h4>
+      <p>3년이 되기 전이라도 넣은 원금 범위 안에서는 자유롭게 뺄 수 있고, 해지로 보지 않는다.</p>
+      <p class="aside"><b>포인트</b> — 원금보다 많이 빼면 그날 해지한 것으로 보고 비과세 받은 것을 다 뱉어낸다. 급할 때는 원금만큼만.</p>
+    </div>
+
+    <div class="term">
+      <h4>청년 소득공제 <time>8:37–10:03</time></h4>
+      <p>15~34세(군 복무 기간은 최대 6년까지 인정)이고 직전 해 총급여가 7,500만 원 이하면, 넣은 돈의 10%를 1년 200만 원 한도로 소득공제해 준다.</p>
+      <p class="aside"><b>쉽게</b> — 2,000만 원을 꽉 채우면 세율 16.5% 구간은 약 33만 원, 26.4% 구간은 약 52만 8,000원을 아낀다. 대신 계약 기간 안에 돈을 빼면 뺀 금액의 2.4%를 추징당한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>만기 자금 이전 <time>10:05–11:19</time></h4>
+      <p>들어오는 길: 일반 ISA·청년도약계좌·청년미래적금의 만기 자금을 연 2,000만 원 한도와 관계없이 넣을 수 있다. 나가는 길: 3년이 지나면 계좌 잔액을 통째로 연금 계좌로 옮길 수 있다.</p>
+      <p class="aside"><b>포인트</b> — 옮겨 넣는 돈도 전체 2억 원을 넘지는 못한다. 연금 계좌로 보내면 넘긴 돈의 10%만큼, 두 ISA를 합쳐 300만 원까지 세액공제 한도가 늘어난다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">'배당 비과세'에서 '연금 자산'까지 가는 6단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>이 계좌는 하나의 거래다 <time>1:46–2:34</time></h4>
+        <p>국가는 국내 기업으로 돈이 흘러가길 원하고, 투자자는 세금을 줄이고 싶다. 그래서 투자 대상을 국내로 좁히는 대신 혜택을 세게 준다. 이후에 나오는 장점과 단점은 모두 이 교환에서 갈라진다.</p>
+        <blockquote>"대신 거기서 나오는 이자와 배당에는 세금을 안 매길게요라는 거래입니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>대가로 받는 것은 한도 없는 배당 비과세 <time>6:08–7:01</time></h4>
+        <p>1억 원으로 5%짜리 배당주를 사서 10년 들고 있으면 배당만 5,000만 원이 넘는다. 이때 세금이 계좌에 따라 770만 원, 475만 원, 0원으로 갈린다(아래 표). 비과세 소득이라 금융소득종합과세 기준 2,000만 원을 따질 때도 들어가지 않는다.</p>
+        <blockquote>"이 계좌의 진짜 혜택은 배당에서 나옵니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>한도가 없으니 해지할 이유도 없다 <time>4:15–4:43</time> <time>11:51–12:10</time></h4>
+        <p>일반 ISA는 비과세 한도가 해지할 때 한 번만 주어져서 보통 3년마다 해지하고 새로 만든다. 생산적 ISA는 채울 한도가 없으니 다시 만들 필요가 없다. 그래서 일반 ISA는 생겼다 없어지기를 반복하고, 생산적 ISA는 길게 두고 배당을 받는 계좌가 된다.</p>
+        <blockquote>"해지하고 새로 만들 이유가 없죠. 하나 만들어 놓고 그냥 쭉 한도 쓸 때까지 가지고 가면 됩니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>그런데 배당이 없으면 혜택도 없다 <time>14:33–15:21</time></h4>
+        <p>혜택이 배당에만 붙으므로 매매 차익을 노리는 성장주는 이 계좌와 맞지 않는다. 미국 주식은 아예 배제돼 있어, 국내 투자에 생각이 없는 사람에게는 매력이 별로 없다. 가장 궁합이 좋은 것은 배당에 초점을 맞춘 국내 주식이다.</p>
+        <blockquote>"배당이 없으면 혜택도 없다는 겁니다. 반드시 배당이 있어야 됩니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>그러면 둘 중 하나가 아니라 역할 분담이다 <time>16:37–17:50</time></h4>
+        <p>국내 고배당주·펀드·ETF는 생산적 ISA에, 미국 투자 ETF·채권 ETF·금 ETF·예적금은 일반 ISA에 담는다. 화자는 여기에 맞춰 국내 고배당주 비중을 예전보다 높이는 쪽이 조금 더 유리하고, 지금 같은 금리 상황에서도 좋은 선택이라고 본다.</p>
+        <blockquote>"배당이 많이 나오는 국내 주식을 담을 때는요. 생산적 ISA가 정말 좋습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>두 계좌를 이어 연금으로 보낸다 <time>17:52–19:06</time></h4>
+        <p>두 계좌에 한 달 167만 원씩 붓는다. 일반 ISA는 3년마다 만기 자금을 빼서 생산적 ISA에 합치고, 생산적 ISA가 만기 되면 전체를 연금 계좌로 보낸다. 추가 세액공제는 300만 원까지지만, 화자는 노후 자금 자체를 키우는 것이 나중에 훨씬 좋다고 본다. 단, 앞서 설명한 대로 합친 돈까지 총 2억 원이 상한이다.</p>
+        <blockquote>"일반 ISA는 3년마다 만기 될 때 만기 자금을 덩어리를 빼 가지고요. 이 생산적 ISA에다가 같이 엎어 버립니다."</blockquote>
+      </div>
+    </div>
+
+    <h3>배당 5,000만 원에 붙는 세금 <time>6:14–6:41</time></h3>
+    <table class="compare">
+      <thead><tr><th>계좌</th><th>계산</th><th>세금</th></tr></thead>
+      <tbody>
+        <tr><td>일반 계좌</td><td>15.4%</td><td>770만 원</td></tr>
+        <tr><td>일반 ISA</td><td>200만 원을 빼고 나머지에 9.9%</td><td>475만 원</td></tr>
+        <tr><td>생산적 ISA</td><td>비과세</td><td>0원</td></tr>
+      </tbody>
+    </table>
+
+    <h3>일반 ISA와 생산적 ISA 나란히 놓기 <time>15:54–16:35</time></h3>
+    <table class="compare">
+      <thead><tr><th>항목</th><th>일반 ISA</th><th>생산적 ISA</th></tr></thead>
+      <tbody>
+        <tr><td>비과세 한도</td><td>일반형 200만 원, 서민형·농어민형 400만 원. 넘으면 9.9% 분리과세</td><td>이자·배당 비과세, 금액 한도 없음</td></tr>
+        <tr><td>연 납입</td><td>2,000만 원</td><td>2,000만 원</td></tr>
+        <tr><td>총 한도</td><td>1억 원</td><td>2억 원</td></tr>
+        <tr><td>담을 것</td><td>예금, 적금, 펀드, ETF, 해외 투자 ETF</td><td>국내 주식, 국내 주식형 ETF</td></tr>
+        <tr><td>운용 방식</td><td>3년마다 해지하고 새로 만들기</td><td>만들어 두고 길게 가져가기</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">이 계좌가 아니어도 통하는 원칙</p>
+    <div class="insight">
+      <h4>① 센 혜택은 좁은 조건과 한 쌍이다</h4>
+      <p>혜택을 주는 쪽에는 원하는 행동이 있다. 그러니 "얼마나 주나"보다 "대신 무엇을 하라는 건가"를 먼저 읽는다. 그 행동이 원래 내 계획과 겹치면 공짜 혜택이고, 겹치지 않으면 혜택 때문에 계획을 바꾸는 셈이 된다.</p>
+    </div>
+    <div class="insight">
+      <h4>② 자산의 자리는 수익률이 아니라 수익의 종류가 정한다</h4>
+      <p>같은 돈을 벌어도 배당으로 버는지 차익으로 버는지에 따라 세금이 다르다. 절세 공간은 세금이 많이 새는 자산에 먼저 내준다. 원래 세금이 없는 수익을 그 안에 넣으면 자리만 차지한다.</p>
+    </div>
+    <div class="insight">
+      <h4>③ 한도가 있는 혜택은 회전시키고, 한도가 없는 혜택은 묵힌다</h4>
+      <p>한 번 쓰면 끝나는 혜택은 자주 새로 시작할수록 이득이고, 상한이 없는 혜택은 끊지 않고 오래 둘수록 커진다. 비슷해 보이는 두 제도라도 한도 구조가 다르면 운용법은 정반대가 될 수 있다.</p>
+    </div>
+    <div class="insight">
+      <h4>④ 이월되는 권리는 쓸 돈이 없어도 먼저 열어 둔다</h4>
+      <p>시간이 지나며 쌓이는 한도는 시작한 날부터 늘어난다. 지금 채울 돈이 없다는 것은 미룰 이유가 아니다. 여는 비용이 거의 없다면 늦게 여는 것이 유일한 손해다.</p>
+    </div>
+    <div class="insight">
+      <h4>⑤ 추가 혜택에는 추가 족쇄가 따라온다</h4>
+      <p>덤을 하나 더 받으면 지켜야 할 약속도 하나 더 생긴다. 그래서 같은 상품이라도 덤을 받은 사람과 안 받은 사람의 최적 기간이 달라진다. 남의 전략을 따라 하기 전에, 내가 묶이는 조건이 그 사람과 같은지부터 확인한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 지켜볼 것 · 해볼 것</h2>
+    <p class="sub">개설 전에 확인할 날짜와 조건</p>
+    <ul class="watch">
+      <li><b>2027년 1월 1일 시행</b> — 화자는 내용이 조금 달라질 수 있다고 밝혔다. 작은 변경은 영상 더보기와 고정 댓글로, 큰 변경은 새 영상으로 알리겠다고 했다.</li>
+      <li><b>내 자격</b> — 직전 3년 안에 금융소득종합과세자였던 해가 있는지.</li>
+      <li><b>금융사 경쟁</b> — 한 사람이 한 계좌만 만들 수 있어 화자는 경쟁이 터질 것으로 보고, 거래 수수료도 무료가 될 것으로 예상한다.</li>
+      <li><b>만기 자금의 마감일</b> — 일반 ISA·청년도약계좌·청년미래적금은 해지한 달의 다음 달 마지막 날까지 옮겨야 한다.</li>
+      <li><b>담으려는 ETF·펀드</b> — 국내 상장 주식 비중이 60% 이상인지.</li>
+      <li><b>청년이라면 만기 설정</b> — 소득공제를 받으면 계약 기간 전 인출에 2.4% 추징이 붙는다. 화자는 만기를 짧게 잡으라고 권한다.</li>
+      <li><b>연금 계좌로 옮길 때</b> — 2년 안에 ISA 만기 자금으로 추가 세액공제를 받았다면 그만큼 300만 원에서 빠진다.</li>
+    </ul>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 타임스탬프는 자막 표시 지연을 보정한 값(미측정 기본값 2.2초 보정). 발언자의 견해이며 투자·세무 판단의 근거가 아닌 학습 자료입니다. 제도의 세부 내용은 시행 전후로 달라질 수 있다고 화자가 밝혔습니다.</footer>
+</div>
+</body>
+</html>
