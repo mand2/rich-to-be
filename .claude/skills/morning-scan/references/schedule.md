@@ -69,7 +69,7 @@ cmux 기본값 `cmuxOnly` 는 cmux 안에서 띄운 프로세스만 받는다. l
 "automation": { "socketControlMode": "password", "socketPassword": "<openssl rand -hex 24>" },
 ```
 
-cmux CLI 는 저장된 비밀번호를 알아서 쓰므로 `daily.sh` 는 고칠 게 없다. 확인은 cmux 밖에서 해야 한다 — `launchctl submit -l t -- /bin/sh -c 'cmux ping > ~/t.out 2>&1'` 뒤 `cat ~/t.out` · `launchctl remove t`.
+cmux CLI 는 저장된 비밀번호를 알아서 쓰므로 `daily.sh` 는 고칠 게 없다. cmux 0.65.2 는 비밀번호를 `~/.local/state/cmux/socket-control-password`(600) 에서 읽고, 앱을 새로 켜면서 `cmux.json` 의 `socketPassword` 를 지울 수 있다 (2026-12-24 재부팅 뒤 파일 없이 지워져 12-25·26 이 `auth_required` 로 실패). 그러면 이 파일을 다시 만들거나 cmux 설정의 Automation 에서 비밀번호를 다시 넣는다. 확인은 cmux 밖에서 해야 한다 — `launchctl submit -l t -- /bin/sh -c 'cmux ping > ~/t.out 2>&1'` 뒤 `cat ~/t.out` · `launchctl remove t`.
 
 ### 3. 맥 깨우기
 
@@ -95,7 +95,7 @@ pmset -g sched   # 확인
 
 먼저 `.work/morning-scan/daily.log` (daily.sh 의 기록), 그다음 "모닝스캔" 워크스페이스 화면.
 
-**`FAIL  cmux 응답 없음`** — 괄호 안이 `액세스 거부됨` 이면 준비 2 (소켓 모드). 아니면 9시에 cmux 앱이 꺼져 있었다. cmux 를 켜고 `launchctl start com.morningscan.daily`.
+**`FAIL  cmux 응답 없음`** — 괄호 안이 `액세스 거부됨` 이면 준비 2 (소켓 모드). `auth_required` · `no socket password is configured` 면 비밀번호가 사라진 것이다 (준비 2). 9시에 cmux 앱이 꺼져 있으면 `daily.sh` 가 켠다. 고친 뒤 `launchctl start com.morningscan.daily`.
 
 **맥 알림 "Claude 로그인이 풀려 있어…"** — 터미널에서 `claude` 를 열어 `/login`, 그다음 `launchctl start com.morningscan.daily`. 로그인이 없으면 휴대폰 알림은 못 보내므로 맥 화면에만 뜬다.
 

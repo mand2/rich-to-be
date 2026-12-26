@@ -184,6 +184,20 @@ stop_panel() {
   fi
 }
 
+# 재부팅 뒤 cmux 를 안 켜 두었으면 켠다. 켜져 있으면 ping 이 통과해 아무것도 안 한다.
+# 여전히 안 되면 그대로 두고 close_old 가 이유를 로그에 남긴다.
+ensure_cmux() {
+  cmux ping >/dev/null 2>&1 && return 0
+  echo "cmux 응답 없음 — 앱을 켠다"
+  open -g -a cmux || return 0
+  local waited=0
+  while [ "$waited" -lt "${CMUX_WAIT_SEC:-60}" ]; do
+    sleep 2 & wait $!
+    waited=$((waited + 2))
+    cmux ping >/dev/null 2>&1 && { echo "cmux 켬"; return 0; }
+  done
+}
+
 # 백그라운드 sleep + wait 라야 기다리는 중에 TERM 을 받아도 바로 뒷정리한다.
 pause() { sleep "$1" & wait $!; }
 
@@ -209,7 +223,11 @@ main() {
     ts_up || true
   fi
 
-  close_old || exit 1
+  [ "$DRY" = --dry-run ] || ensure_cmux
+  if ! close_old; then
+    alert "cmux 에 접속하지 못해 모닝스캔을 못 띄웠다. .work/morning-scan/daily.log 를 확인"
+    exit 1
+  fi
 
   if ! logged_in; then
     alert "Claude 로그인이 풀려 있어 세션을 띄우지 않았다. 터미널에서 claude 를 열어 /login 뒤 launchctl start com.morningscan.daily"
