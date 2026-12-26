@@ -22,7 +22,7 @@ run() { printf '%s' "$1" | sh "$SUT"; }
 # 1. Skill 툴 호출(PreToolUse) — main 이면 deny
 out=$(run '{"hook_event_name":"PreToolUse","tool_input":{"skill":"news-briefing-digest"}}')
 case "$out" in *'"permissionDecision":"deny"'*) ;; *) fail "PreToolUse deny 안 나옴: $out" ;; esac
-case "$out" in *'EnterWorktree(name: \"news-briefing-digest\")'*) ;; *) fail "이름 이스케이프 깨짐: $out" ;; esac
+case "$out" in *'EnterWorktree(path: \".claude/worktrees/'*'\")'*) ;; *) fail "경로 이스케이프 깨짐: $out" ;; esac
 
 # 2. 슬래시 커맨드(UserPromptSubmit) — 같은 스킬이 프롬프트 앞머리로 와도 잡힌다
 out=$(run '{"hook_event_name":"UserPromptSubmit","prompt":"/news-briefing-digest https://youtu.be/x 모닝루틴"}')
