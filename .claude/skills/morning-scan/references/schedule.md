@@ -19,7 +19,7 @@
   → 워커가 병렬로 노트 → PR 1개 → PR 확인(OPEN·충돌 없음) → 머지 → pages.yml 배포 확인 (실패하면 한 번 재시도)
   → 세션이 runner.py wait 로 기다렸다가 PushNotification → 휴대폰 알림 (이상이면 "이상 · …" 로 시작)
   (사용자가 앱에서 번호를 보내면 그 번호만 접수하는 수동 경로도 그대로 있다)
-10:00 daily.sh (1시간 뒤)
+09:20 daily.sh (20분 뒤)
   → runner.py wait 로 걸린 작업이 끝나기를 기다리고 5분 더 둔다
   → "모닝스캔" 워크스페이스를 닫는다(Remote Control 종료). tailscale 은 이 실행이 켠 경우에만 끈다
   → 오늘 PR 이 전부 머지되고 Pages 배포까지 끝났으면(PR 이 없었어도) 패널 서버(bridge)를 끈다 — 아니면 남겨 둔다

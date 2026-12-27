@@ -13,7 +13,7 @@
 - 후보 목록(candidates.json)은 scan_id 로부터 24시간 안에서만 유효하다.
 - `worker_argv` · `worker_prompt` · `stage_from_event` · `failure_reason` 은 워커 실행 계층의 순수 함수다.
 - `serve` (데몬, `start` 가 띄운다): pending/ 을 state.json 으로 옮기고, 작업마다 `.claude/worktrees/<브랜치>` 에서
-  워커를 최대 3개 돌린다. 20분 넘으면 죽이고, 실행·대기가 0 이 되면 묶음을 batch.finish 에 넘기고, 30분 유휴면 끝난다.
+  워커를 최대 3개 돌린다. 10분 넘으면 죽이고, 실행·대기가 0 이 되면 묶음을 batch.finish 에 넘기고, 30분 유휴면 끝난다.
   runner.pid 에 flock 을 걸어 한 개만 돈다. 살아 있는지도 PID 값이 아니라 그 flock 으로 본다(jobs.runner_alive).
 - runner 가 SIGTERM 으로 끝나도 워커(`claude -p`, start_new_session 으로 띄운 별도 세션)는 죽지 않고 계속 돈다.
   감시를 잃은 그 작업은 다음 `start` 의 recover 가 `실패 · runner 재시작` 으로 표시한다 — 워커가 그 사이 커밋을
@@ -282,8 +282,8 @@ def failure_reason(events: list[dict], exit_code: int) -> str:
 
 # ponytail: 3 은 설계 3.2 의 사용자 결정이다. 구독 사용량 한도에 자주 걸리거나 로컬이 버거우면 줄인다.
 MAX_PARALLEL = 3
-# ponytail: 20분은 설계 3.2 의 제한이다. 실측은 sonnet 한 줄 작업 약 19초뿐 — opus 스터디 노트가 정상인데도 자주 넘으면 늘린다.
-TIMEOUT_SEC = 1200
+# ponytail: 10분은 2026-12-27 사용자 결정. 그날까지 32건 중 성공한 작업은 최장 6.8분 — 정상 작업이 넘으면 늘린다.
+TIMEOUT_SEC = 600
 # ponytail: 30분은 설계 7¼ 사용자 결정. 터미널 접수는 runner 를 다시 띄우지만 패널 접수는 runner 가 꺼지면 막히므로, 패널을 오래 보고 고르면 늘린다.
 IDLE_EXIT_SEC = 1800
 # ponytail: 1초는 설계 3.2 권장(1~2초) 안에서 고른 값이다. 진행 페이지가 굼뜨면 줄이고 CPU 가 보이면 늘린다.
@@ -465,7 +465,7 @@ class Runner:
                     pass
                 del self.running[branch]
                 self.reaping.append({"proc": proc, "t_kill": self.clock(), "hard": False})
-                self._fail(branch, "시간 초과 (20분)", last_stage=stage)
+                self._fail(branch, f"시간 초과 ({TIMEOUT_SEC // 60}분)", last_stage=stage)
             return
         del self.running[branch]
         wt = self.root / WORKTREES / branch
@@ -679,7 +679,7 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
     fourth_cwd = spawn_calls[3].cwd if len(spawn_calls) > 3 else ""
     spawned_after = len(spawn_calls)
 
-    now[0] = 1000 + 1201  # 3 은 1000 에 시작 → 초과, 4 는 1003 에 시작 → 아직
+    now[0] = 1000 + TIMEOUT_SEC + 1  # 3 은 1000 에 시작 → 초과, 4 는 1003 에 시작 → 아직
     r.tick()
     three, four_stage, killed_then = dict(jobs_["ms-261215-3"]), jobs_["ms-261215-4"]["stage"], list(killed)
     finish_before = len(finish_calls)
@@ -737,7 +737,7 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
     now[0] = 10000.0
     r3.tick()
     p30 = procs["ms-261215-30"]
-    now[0] += 1201
+    now[0] += TIMEOUT_SEC + 1
     r3.tick()  # SIGTERM
     killed.clear()
     now[0] += 29
@@ -792,7 +792,7 @@ def _serve_checks(base: Path, ev_tr: dict, ev_write: dict) -> list:
         ("커밋 없음 → 실패", two["stage"] == "실패" and two["reason"] == "exit 0"),
         ("worktree 실패 → 그 건만 실패, runner 계속", five["stage"] == "실패" and five["reason"] == "worktree 생성 실패"
          and t_wt is True),
-        ("1201초 → 시간 초과", three["stage"] == "실패" and three["reason"] == "시간 초과 (20분)"
+        ("601초 → 시간 초과", three["stage"] == "실패" and three["reason"] == "시간 초과 (10분)"
          and three.get("last_stage") == "자막 받는 중" and killed_then == [(102, signal.SIGTERM)]),
         ("시간 안 된 건은 계속", four_stage == "자막 받는 중" and finish_before == 0),
         ("모두 끝나면 finish 1회", finish_one == 1 and finish_still_one == 1 and all_batched),
@@ -989,7 +989,7 @@ def selftest():
                    {"jobs": {"x": {"video_id": "c", "stage": "커밋됨"}, "y": {"video_id": "d", "stage": "실패"}}}) == "1, 4"
          and auto_text({"items": [{"n": 1, "video_id": "a", "done": True}]}) == ""),
         ("wait: 대상 없으면 바로", wait(poll=lambda: {}, pending_dir=tmp / "no-pending") == "OK  기다릴 작업 없음"),
-        ("wait: 시간 초과 FAIL", w_timeout.startswith("FAIL  60분 안에 안 끝남")),
+        ("wait: 시간 초과 FAIL", w_timeout.startswith("FAIL  20분 안에 안 끝남")),
         ("enqueue 제목 lone surrogate → 그 번호만 실패, 나머지 접수",
          any(ln.startswith("  실패: 2 — ") for ln in sur_out) and any(ln.startswith("접수") for ln in sur_out)
          and len(list((tmp / "sur/pending").glob("ms-*.json"))) == 1),
@@ -1081,8 +1081,8 @@ def selftest():
 
 
 WAIT_POLL_SEC = 10
-# ponytail: 워커 제한 20분 + 묶음(PR) 시간에 여유를 둔 값이다. 실측 4건은 2분 안에 끝났다. 큐가 길어 넘기면 늘린다.
-WAIT_LIMIT_SEC = 3600
+# ponytail: 워커 제한 10분 + 배포 확인 최대 10분. 4건 이상이라 큐가 밀리거나 배포를 재시도해 넘기면 늘린다.
+WAIT_LIMIT_SEC = 1200
 
 
 def wait_targets(state: dict, pending_dir: Path = PENDING_DIR) -> list:
