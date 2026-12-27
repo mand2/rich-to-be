@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반도체 -35% 폭락은 트럼프가 만든 기회일까? — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step p { margin: 0; }
+.step p + p { margin-top: 6px; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+.stocks { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stocks th, .stocks td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.stocks thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { white-space: nowrap; }
+
+.data { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0 4px; }
+.data th, .data td { border-top: 1px solid var(--line); padding: 8px 8px; text-align: left; vertical-align: top; }
+.data thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, .stocks tr, .data tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 미국 증시 주간 정리</div>
+    <h1>반도체 -35% 폭락은 트럼프가 만든 기회일까?</h1>
+    <div class="meta">수페TV · 2026.12.26 · 15분 27초 · <a href="https://www.youtube.com/watch?v=OAFNnLOOzX4">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    폭락한 기업에는 기회가 있지만 많이 빠졌다는 것만으로는 부족하다. 이익(EPS)이나 기업 가치(PER)가 오를 기업을 골라야 하고, 한 종목이 아니라 나눠 담아야 치명적인 손실을 피한다. 지난 10년간 매년 최대 하락 종목 하나에 1억 원을 건 투자는 원금이 줄었고, 하락률 상위 10개에 나눈 투자는 2억 2천만 원이 됐다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 출발점 — 기회일까, 함정일까</h2>
+    <p class="sub">트럼프의 서명 예고와 두 개의 하락률 <time>00:00:00–00:00:19</time></p>
+    <p>트럼프가 AI 수출 통제법에 서명하겠다고 밝히자 반도체주가 곧바로 밀렸다. 반도체는 고점 대비 35% 하락했고, S&P 500 하락률 상위 10개 기업은 평균 55.6% 폭락했다. 화자는 "지금 사면 기회일까요? 함정일까요?"라고 묻고, 한 주의 이슈를 훑은 뒤 지난 10년 데이터로 답을 찾는다.</p>
+    <p>배경이 되는 이번 주 시장은 산타 랠리다. 그런데 반도체만 빠졌다.</p>
+    <div class="split" style="margin-top:14px">
+      <div class="card">
+        <h4>오른 쪽</h4>
+        <p>S&P 500 1.8%, 다우존스 2%. 에너지는 2.8%로 11개 섹터 중 1위. 중형 가치주 2%, SCHD 1.6%. 사이버 보안은 신고가, 메타는 4.7% 상승.</p>
+      </div>
+      <div class="card">
+        <h4>힘이 없던 쪽</h4>
+        <p>나스닥 100은 0.6%에 그쳤다. 장기 채권은 0.8% 하락. 반도체는 "유일하게 하락한 섹터"로, 마이크론·AMD·마벨이 모두 조정받았다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>주가 = EPS × PER <em>주당순이익 × 주가수익비율</em></h4>
+      <p>주가를 이익과 그 이익에 매기는 배수로 쪼갠 공식. 화자가 급락주의 반등 조건을 따질 때 쓴 핵심 도구다.</p>
+      <p class="aside"><b>읽는 법</b> — EPS가 5달러에서 7.5달러가 되면 주가는 50% 상승, PER이 20배에서 30배가 돼도 역시 50% 상승. 둘 중 하나는 올라야 한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>고점 대비 하락률 <em>drawdown</em></h4>
+      <p>가장 높았던 주가에서 지금까지 얼마나 내려왔는지를 나타낸 비율.</p>
+      <p class="aside"><b>읽는 법</b> — 영상에서는 반도체 -35%, 램 리서치 -58.7%, 어플라이드 -59.8%, 인튜이트 -57.7%, 엔비디아 -41.7%로 나온다.</p>
+    </div>
+
+    <div class="term">
+      <h4>AI 수출 통제법 <em>export control</em></h4>
+      <p>중국의 반도체 기술 발전을 견제하는 법안. 통제 대상은 고성능 AI 반도체 구매, 생산 장비 구매, 이미 산 장비의 유지·보수 세 가지다.</p>
+      <p class="aside"><b>포인트</b> — 화자가 주목하라고 한 것은 2번과 3번이다. 칩을 못 사서 직접 만들려 해도 생산 과정에서부터 막힌다.</p>
+    </div>
+
+    <div class="term">
+      <h4>락인 효과 <em>lock-in</em></h4>
+      <p>한 번 쓰기 시작하면 다른 서비스로 옮기기 어려워지는 현상.</p>
+      <p class="aside"><b>쉽게</b> — 인튜이트는 "기존에 쌓인 금융 데이터 때문에" 이동이 어렵다. 화자는 AI 서비스도 생각보다 락인 효과가 커서 이탈이 쉽지 않다고 본다.</p>
+    </div>
+
+    <div class="term">
+      <h4>락업 물량 <em>lock-up</em></h4>
+      <p>상장 후 일정 기간 팔 수 없게 묶였다가 풀려 나오는 주식.</p>
+      <p class="aside"><b>포인트</b> — 스페이스엑스는 락업 물량이 꽤 나왔는데도 120달러 부근에서 지지하며 155달러까지 다시 올라왔다.</p>
+    </div>
+
+    <div class="term">
+      <h4>근원 PCE <em>core PCE, 자막 표기 "근원 PC"</em></h4>
+      <p>개인 소비 지출 물가에서 변동이 큰 항목을 뺀 지표. 화자는 연준이 중요하게 보는 지표라고 설명한다.</p>
+      <p class="aside"><b>읽는 법</b> — 11월 PCE는 살짝 내려와 3.8%가 됐지만 근원 PCE는 이번에도 올랐다.</p>
+    </div>
+
+    <div class="term">
+      <h4>GPU 금융 리스 <em>finance lease</em></h4>
+      <p>GPU를 확보하는 데 필요한 돈을 리스 계약으로 조달하는 방식.</p>
+      <p class="aside"><b>포인트</b> — 스페이스엑스는 12월 1일 계약으로 513억 달러를 연 8.28% 이자로 빌릴 수 있게 됐다.</p>
+    </div>
+
+    <div class="term">
+      <h4>수익 통산 <em>양도세 정리</em></h4>
+      <p>한 해의 이익과 손실을 합쳐 양도세를 계산하는 것.</p>
+      <p class="aside"><b>포인트</b> — 화자는 연말 SOXL 매도 5,817억 원을 반도체 변동성에 지친 투자자의 탈출로 보면서, 양도세 정리 거래도 많았다고 설명한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">왜 빠졌나 → 누가 버티나 → 큰손은 무엇을 샀나 → 폭락주는 반등하나 → 무엇을 골라야 하나</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>금리 부담은 그대로다 <time>00:04:12–00:05:18</time></h4>
+        <p>근원 PCE가 또 올랐고, 소득보다 지출이 더 크게 늘었다. 실질 소비는 0.3% 늘었는데 늘어난 소비의 79%가 서비스에 집중됐다. 서비스 가격이 오르는데도 소비가 이어지니 연준에는 부담이다.</p>
+        <p>1월 금리 인상 가능성은 88%, 3월 추가 인상은 63.7%까지 올라갔다. 4월부터는 동결이 우세하지만 아직 먼 이야기라 주가에 반영되지 않고 있다고 화자는 본다.</p>
+        <blockquote>"두 번은 더 올릴 거란 이야기죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>칩을 막는 법인데 장비주가 더 빠졌다 <time>00:05:18–00:07:23</time></h4>
+        <p>이런 환경에서 반도체에 규제가 겹쳤다. 법안은 찬성 331표, 반대 0표로 통과했고 24일 트럼프가 서명하겠다고 밝혔다. 그런데 하락률은 반도체 기업보다 장비 기업이 더 컸다.</p>
+        <p>이유는 매출 구조다. 장비 기업의 중국 매출 의존도는 23~35%까지 올라왔고, 장비는 판 뒤에도 점검·부품 교체·성능 개선으로 계속 매출이 난다. 램 리서치는 매출의 3분의 1 이상이 중국, 30%가 고객 지원 사업이다. 법안은 판매와 유지보수를 모두 건드린다. 400달러 넘던 주가는 179달러까지 내려왔다.</p>
+        <blockquote>"판매와 유지보수 양쪽으로 두들겨 맞은 램 리서치의 주가는 처참한데요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>수출이 막혀도 팔 데가 있는 기업 <time>00:07:23–00:09:42</time></h4>
+        <p>같은 규제 앞에서 엔비디아는 사정이 다르다. 스페이스엑스가 엔비디아 칩을 2,500억 달러어치 사겠다고 했다. 2027년 예상 매출 7,000억 달러의 35.7%다. 화자는 든든한 고객이면서, 3분의 1 이상이 한 기업에 쏠리는 리스크라고 짚는다.</p>
+        <p>스페이스엑스의 AI 매출은 8억 달러에서 75.6억 달러로 830% 늘었다(스타링크는 69%). 데이터 센터는 현재 1.7기가와트에서 1년 뒤 10.5기가와트로 여섯 배 늘릴 계획이다. 다만 3분기 AI 영업이익은 4.3억 달러, 이익률은 5.7%에 불과하다.</p>
+        <blockquote>"독보적인 기술력은 이럴 때 빛이 납니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>버크셔는 델타항공을 샀다 <time>00:09:42–00:11:53</time></h4>
+        <p>다음은 큰손의 매수다. 버크셔는 12월 16일부터 사흘간 델타항공 4,164억 원어치를 사서 지분 10%를 넘겼다. 팬데믹 때 모두 팔았던 항공주를 올해 1분기부터 다시 사 모은 결과다.</p>
+        <p>화자가 실적에서 찾은 변화는 둘이다. 프리미엄 좌석 매출이 18% 늘어난 68.2억 달러로 일반석(12% 증가, 68억 달러)을 넘어섰다. 또 아멕스가 제휴 카드 마일리지를 사 가며 내는 대가가 올해 12.2조 원을 넘어설 전망이다. 약점은 기름값이다. 3분기 기준 항공유가 갤런당 0.5달러 오르면 영업이익이 34.5% 줄고, 내리면 3분의 1 이상 늘어난다.</p>
+        <blockquote>"항공사가 사람들의 일상적인 소비에도 돈을 벌고 있다는 거죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>폭락주는 다음 해에 반등했나 <time>00:11:53–00:13:01</time></h4>
+        <p>이제 처음 질문으로 돌아간다. 엔비디아는 2022년 50% 하락한 뒤 239% 올랐고, 메타·카니발·테슬라도 50% 이상 하락 후 두 배 이상 올랐다. 그러나 10년을 이어 붙이면 결과가 갈린다.</p>
+        <table class="data">
+          <thead><tr><th>1억 원을 투자한 대상 (지난 10년, 매년 선정)</th><th>한 해 최고 수익률</th><th>최종 자산</th></tr></thead>
+          <tbody>
+            <tr><td>가장 많이 하락한 기업 1개</td><td>131%</td><td>원금보다 감소</td></tr>
+            <tr><td>하락률 상위 10개 분산</td><td>48%</td><td>2억 2천만 원</td></tr>
+          </tbody>
+        </table>
+        <blockquote>"최악 이후에 최고의 수익률이 찾아올 수 있다는 것과 분산 투자하면 치명적인 손실을 피할 수 있다는 겁니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>그럼 무엇을 고르나 — EPS 아니면 PER <time>00:13:01–00:14:43</time></h4>
+        <p>폭락이 기회일 수 있다면 남는 문제는 선별이다. 화자의 필요 조건은 EPS나 PER이 오르는 기업이다. 올해 하락률 상위 10개 중 페어 아이작은 매출이, 인튜이트는 영업이익이 크게 올랐다. 룰루레몬은 둘 다 마이너스라 조건에 들지 못한다.</p>
+        <p>인튜이트는 AI가 업무를 대체할 수 있다는 우려로 고점 대비 57.7% 빠졌다. 회사의 2027년 전망은 영업이익 26%, EPS 24% 증가다. 화자는 PER이 그대로여도 주가가 23% 오를 수 있다고 계산한다(자막상 EPS 증가율과 1%포인트 차이). 단, 전망만큼 실적이 나와야 한다.</p>
+        <blockquote>"급락한 기업에서 EPS 혹은 PER이 오르는 기업을 선택하면 됩니다."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">이 영상 밖에서도 쓸 수 있는 원칙</p>
+
+    <div class="insight">
+      <h4>① 하락률은 후보 목록이지 매수 근거가 아니다</h4>
+      <p>많이 빠졌다는 사실은 어디를 들여다볼지만 알려 준다. 살 이유는 앞으로 무엇이 오를지에서 나와야 한다. 이익이 늘 것인지, 평가가 회복될 것인지 한 문장으로 답할 수 없다면 그 종목은 싼 게 아니라 그냥 내려간 것이다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 최고 수익률이 높은 전략이 가장 많이 버는 전략은 아니다</h4>
+      <p>한 해의 대박은 눈에 띄지만, 긴 기간의 결과는 큰 손실을 피했는지가 좌우한다. 어떤 방법을 평가할 때는 가장 좋았던 해가 아니라 끝까지 이어 붙인 최종 금액을 본다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 규제의 충격은 이름이 아니라 매출 구조를 따라간다</h4>
+      <p>제목에 적힌 업종보다 그 뒤에서 장비를 대고 유지보수하는 쪽이 더 크게 다칠 수 있다. 정책 뉴스를 보면 "누구를 겨냥했나"에서 멈추지 말고 "어느 회사의 매출 몇 퍼센트가 여기에 걸려 있나"를 묻는다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 큰 고객은 힘이면서 약점이다</h4>
+      <p>한 곳이 물량을 대거 사 주면 다른 판로가 막혀도 버틴다. 대신 그 고객의 자금 사정과 수익성이 곧 내 실적이 된다. 매출이 커질 때는 규모와 함께 몇 곳에 기대고 있는지를 같이 확인한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 본업 옆에서 나는 돈이 기업을 다시 보게 한다</h4>
+      <p>겉으로는 같은 업종이라도 고가 상품 비중이나 제휴 수입이 커지면 돈 버는 방식이 달라진다. 다만 새 수입원이 생겨도 원가 하나에 이익이 크게 흔들리는 약점은 남을 수 있으니, 달라진 것과 그대로인 것을 나눠 본다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <p class="sub">영상이 남긴 날짜·임계값·전환 신호</p>
+    <ul class="watch">
+      <li><b>트럼프의 법안 서명</b> — 서명되면 AI 반도체 수출은 바로 제한된다. 핵심 장비 목록은 90일 이내, 유지보수 규정은 150일 이내에 나온다. 화자는 주가에 이미 선반영돼 크게 조정받은 상태로 본다.</li>
+      <li><b>2028년 반도체 실적에 대한 믿음</b> — 화자는 시장이 지금의 호실적이 2028년에도 이어진다고 생각하지 않는다고 본다. 이 문제를 풀어야 두 번째 슈퍼 사이클이 온다.</li>
+      <li><b>1월·3월 금리 결정</b> — 인상 가능성 각각 88%, 63.7%. 4월 이후 동결 우세가 유지되는지.</li>
+      <li><b>다음 주 일정</b> — 화요일 연준 대차대조표, 수요일 FOMC 의사록, 금요일(1월 1일) 휴장. 2026년 마지막 거래 주간이다.</li>
+      <li><b>스페이스엑스 AI 이익률 5.7%</b> — 투자 규모만큼 수익성도 개선되는지. 주가는 120달러 지지 여부.</li>
+      <li><b>항공유와 국제유가 80달러</b> — 유가가 내리고 여행 수요가 견조하면 델타항공의 수익성이 빠르게 개선될 수 있다고 화자는 본다.</li>
+      <li><b>인튜이트의 2027년 실적</b> — 영업이익 26%, EPS 24% 증가 전망이 실제 숫자로 나오는지.</li>
+      <li><b>환율 1,340원 안팎</b> — 이번 주 S&P 500이 1.8% 올랐지만 환율이 0.8% 내려 원화 계좌는 1% 상승에 그쳤다. 한미 금리차가 틀어지지 않으면 당분간 유지될 수 있다는 것이 화자의 견해다.</li>
+      <li><b>메타 전고점 780달러</b> — 한 달 전 560달러에서 730달러까지 올라와 8%가 남았다.</li>
+      <li><b>12/28~1/1 배당 기업</b> — 아메리칸 타워, 리얼티 인컴, US 뱅코프, BMI(자막 확인 필요), 뉴코.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사와 그 이유 (언급 순)</p>
+    <table class="stocks">
+      <thead><tr><th>회사</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>메타</b></td><td>AI 비서끼리 소통하는 뮤즈 네트워크 공개로 4.7% 상승, 빅테크 중 상승폭 1위. 화자는 상승세가 당분간 계속될 것으로 본다. 50% 이상 하락 후 두 배 이상 오른 과거 사례로도 등장</td></tr>
+        <tr><td><b>스페이스엑스</b></td><td>미국 통신 3사가 합작 법인으로 맞서는 상대. 엔비디아 칩 2,500억 달러 구매 계획과 AI 매출 830% 증가를 소개하되, 화자는 이익률 5.7%를 확인해야 할 리스크로 꼽는다</td></tr>
+        <tr><td><b>마이크론</b></td><td>수출 통제 강화 법안 통과로 조정받은 반도체주</td></tr>
+        <tr><td><b>AMD</b></td><td>수출 통제 강화 법안 통과로 조정받은 반도체주</td></tr>
+        <tr><td><b>마벨</b></td><td>수출 통제 강화 법안 통과로 조정받은 반도체주</td></tr>
+        <tr><td><b>록히드마틴</b></td><td>고배당 종목 중 반등이 컸다(3.4%). 6월 저점 뒤 상승 채널. 수주가 많이 쌓여 있어 화자는 국방비 예산을 민감하게 보라고 한다</td></tr>
+        <tr><td><b>엔비디아</b></td><td>수출이 통제돼도 팔 데가 많은 기업의 사례. 2022년 50% 하락 후 239% 상승한 반등 사례이자, 지금도 고점 대비 41.7% 하락한 기업으로 언급</td></tr>
+        <tr><td><b>구글</b></td><td>과거 검색 시장을 장악한 사례 — 지금의 AI 서비스 독식에 빗댄 비교 대상</td></tr>
+        <tr><td><b>램 리서치</b></td><td>규제 충격의 대표 사례. 매출의 3분의 1 이상이 중국, 30%가 고객 지원 사업이라 판매와 유지보수가 함께 걸린다. 고점 대비 58.7% 하락</td></tr>
+        <tr><td><b>버크셔</b></td><td>델타항공을 대량 매수해 대주주가 된 투자 주체. 아멕스에도 투자하고 있다</td></tr>
+        <tr><td><b>델타항공</b></td><td>버크셔의 매수 종목. 프리미엄 좌석 매출이 일반석을 넘어섰고 카드 제휴 수입이 크다. 화자는 기름값을 주의점으로 든다</td></tr>
+        <tr><td><b>아멕스</b></td><td>제휴 카드 고객에게 줄 마일리지를 델타항공에서 사는 회사이자 버크셔의 투자 기업</td></tr>
+        <tr><td><b>인튜이트</b></td><td>올해 하락률 상위 10개 중 화자가 EPS 측면에서 매력적이라고 본 기업. 락인 효과가 있지만 AI 대체 우려로 고점 대비 57.7% 하락</td></tr>
+        <tr><td><b>코인베이스</b></td><td>올해 50% 이상 빠진 하락률 상위 10개 기업 중 하나</td></tr>
+        <tr><td><b>룰루레몬</b></td><td>하락률 상위 10개 중 하나. 매출·이익이 둘 다 마이너스라 화자의 반등 필요 조건에 들지 못한 반례</td></tr>
+        <tr><td><b>나이키</b></td><td>올해 50% 이상 빠진 하락률 상위 10개 기업 중 하나</td></tr>
+        <tr><td><b>카니발</b></td><td>50% 이상 하락한 뒤 두 배 이상 오른 과거 사례</td></tr>
+        <tr><td><b>테슬라</b></td><td>50% 이상 하락한 뒤 두 배 이상 오른 과거 사례</td></tr>
+        <tr><td><b>페어 아이작</b></td><td>하락률 상위 10개 중 매출이 크게 오른 기업의 예시</td></tr>
+        <tr><td><b>어플라이드</b></td><td>고점 대비 59.8% 하락한 반도체 장비 기업. 관심 있었다면 이참에 공부해 볼 만한 급락 기업의 예로 언급</td></tr>
+        <tr><td><b>아메리칸 타워</b></td><td>다음 주(12/28~1/1) 배당 기업</td></tr>
+        <tr><td><b>리얼티 인컴</b></td><td>다음 주 배당 기업</td></tr>
+        <tr><td><b>US 뱅코프</b></td><td>다음 주 배당 기업</td></tr>
+        <tr><td><b>BMI</b> (자막 확인 필요)</td><td>다음 주 배당 기업</td></tr>
+        <tr><td><b>뉴코</b></td><td>다음 주 배당 기업</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리 (타임스탬프는 미측정 기본값 2.2초 보정). 자막 오인식으로 주어가 불분명한 대목(국내 투자자 순매수 1위 종목의 상장 직후 주가 흐름)은 제외했다. 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
