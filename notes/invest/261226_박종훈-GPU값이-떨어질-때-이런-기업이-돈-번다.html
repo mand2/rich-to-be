@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU값이 떨어질 때 이런 기업이 돈 번다 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step p { margin: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+table.data th, table.data td { border-top: 1px solid var(--line); padding: 8px 8px; text-align: left; vertical-align: top; }
+table.data thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+table.data td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.stocks { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stocks th, .stocks td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.stocks thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { white-space: nowrap; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, table.data tr, .stocks tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+  a { color: inherit; text-decoration: underline; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · AI 인프라와 응용 기업</div>
+    <h1>GPU값이 떨어질 때 이런 기업이 돈 번다</h1>
+    <div class="meta">박종훈의 지식한방 · 2026.12.26 · 15분 1초 · <a href="https://www.youtube.com/watch?v=hsRNJ6sLfPg">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    GPU와 데이터센터가 비싼 지금은 AI 혁명의 극초반일 뿐이다. 인프라 가격이 내려가야 혁명이 완성되고, 그때 30년, 40년 갈 승자는 네트워크 효과로 독점을 만드는 서비스 기업이다. 화자는 그 변곡점을 2027년 말~2028년으로 보고, 그때까지 총알을 아끼며 새싹을 알아볼 눈을 기르라고 말한다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, "쏘지 마"를 외치는 전쟁 영화</h2>
+    <p class="sub">영상의 출발점 — 위기가 기회라면, 그 기회는 구체적으로 어떻게 오는가 <time>0:28–1:10</time></p>
+    <p>위기가 오히려 기회가 될 수 있다고 한 지난 영상에 이은 2부다. 화자는 전쟁 영화를 꺼낸다. 적군이 몰려와도 주인공 편은 "쏘지 마, 쏘지 마" 하다가 바짝 다가온 다음에 일제 사격을 한다. 우리 돈이 바로 그 총알이다. 아무 때나 낭비하지 말고 기회가 왔을 때 한꺼번에 써야 효과가 극대화된다.</p>
+    <p>그러면 언제, 누구에게 쏴야 하는가. 화자는 철도 버블과 닷컴 버블에서 돈을 번 쪽이 어떻게 바뀌었는지를 본다.</p>
+    <div class="split">
+      <div class="card">
+        <h4>버블 초기 — 까는 쪽이 번다</h4>
+        <p>인프라 가격이 크게 오른다. 철도 회사가 아니라 철도를 부설하는 회사가, 인터넷 서비스가 아니라 망을 깔고 라우터를 만드는 회사가 돈을 벌었다.</p>
+      </div>
+      <div class="card">
+        <h4>버블 붕괴 후 — 쓰는 쪽이 이긴다</h4>
+        <p>인프라 사용료가 폭락해 더 이상 부담스러운 비용이 아니게 된다. 그때부터 그 위에서 서비스를 만드는 혁신 기업이 완전한 승리를 거뒀다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>인프라 <em>infrastructure</em></h4>
+      <p>서비스가 올라타는 바탕 설비. 철도 시대의 철도 부설, 닷컴 시대의 인터넷 망과 라우터, 지금의 AI 데이터센터와 GPU가 여기에 해당한다.</p>
+      <p class="aside"><b>포인트</b> — 화자는 데이터센터 자체가 투자 대상인 상태를 혁명의 완성이 아니라 "아주 극초반"의 신호로 읽는다.</p>
+    </div>
+
+    <div class="term">
+      <h4>오픈 웨이트 <em>open weight</em></h4>
+      <p>중국이 만든 AI 모델 대부분이 띠고 있는 형식. 워낙 싸게 제공돼 미국, 한국, 동남아시아, 유럽 기업까지 쓰고 있다고 화자는 설명한다.</p>
+      <p class="aside"><b>포인트</b> — 토큰값이 비쌀수록 이쪽으로 옮겨 가는 기업이 늘어난다.</p>
+    </div>
+
+    <div class="term">
+      <h4>토큰 한도 <em>token</em></h4>
+      <p>기업이 직원 1인당 쓸 수 있는 AI 사용량을 정해 두는 것. 화자가 만난 기업들은 그동안 헤프게 쓰게 하다가 내년부터 한도를 두기로 했다.</p>
+      <p class="aside"><b>쉽게</b> — 한도가 생기면 직원은 같은 가격으로 토큰을 열 배 쓸 수 있는 중국산 모델을 고를 수 있다.</p>
+    </div>
+
+    <div class="term">
+      <h4>증류 <em>distillation</em></h4>
+      <p>미국의 AI를 학습하는 방식으로 모델을 만드는 것. 첨단을 새로 만들어야 하는 미국보다 비용이 훨씬 적게 든다.</p>
+      <p class="aside"><b>포인트</b> — 화자는 이를 두고 "이렇게 치사하게 비용을 낮추니까"라고 표현한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>제번스의 법칙 <em>Jevons</em></h4>
+      <p>값이 싸지면 사용량이 폭발적으로 늘어난다는 법칙.</p>
+      <p class="aside"><b>비유</b> — 증기관이 처음 나와 엄청 비쌌을 때는 쓰지 않다가, 싸지니까 너도나도 쓰게 됐다. 화자는 AI가 아직 이 법칙이 작동할 만큼 싸지 않다고 본다.</p>
+    </div>
+
+    <div class="term">
+      <h4>P와 Q <em>price · quantity</em></h4>
+      <p>P는 가격, Q는 물량. 지금까지는 가격(P)이 이끈 시기였고 물량(Q)은 아직 늘지 않았다는 것이 화자의 진단이다.</p>
+      <p class="aside"><b>읽는 법</b> — P에서 Q로 넘어갈 때 잘나가는 기업과 못 나가는 기업이 한 번 더 교차한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>해자 <em>moat</em></h4>
+      <p>경쟁자가 넘어오지 못하게 막아 주는 방어력. 해자가 없으면 가격 경쟁을 벌일 수밖에 없고 독점이 될 수 없다.</p>
+      <p class="aside"><b>포인트</b> — 지금의 AI 모델 회사들도, 닷컴 버블 당시의 아마존도 해자가 없었다.</p>
+    </div>
+
+    <div class="term">
+      <h4>네트워크 효과 <em>network effect</em></h4>
+      <p>가입자가 더 많은 가입자를 불러들이고, 한 번 가입하면 탈퇴하지 못하게 되는 힘. 화자가 독점에서 가장 중요하다고 꼽은 요소다.</p>
+      <p class="aside"><b>비유</b> — "야, 종훈아, 너 빼놓고는 전부 다 카카오톡에 가입했는데 네가 가입 안 해서 불편해." 카카오톡이 마케팅한 것이 아니라 친구가 불러들인 것이다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">"버블 때 누가 벌었나"에서 "새싹을 언제 알아볼 것인가"까지 7단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>닷컴 때, 승자는 망값이 무너진 뒤에 나왔다 <time>1:18–2:20</time></h4>
+        <p>처음 돈을 번 곳은 시스코, 루슨트처럼 망과 라우터를 맡은 기업이었다. 망 사용료가 너무 비싸 그 위에서 사업하는 기업은 이윤을 내지 못했다. 버블이 붕괴하고 망 사용료가 10분의 1 토막이 나자 구글이 갑자기 컸고, 2003년에 야후를 능가하기 시작했다.</p>
+        <blockquote>"그때부터 혁신 기업이 완전한 승리를 거둔 겁니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>지금 AI는 그 '비싼 망' 단계에 있다 <time>2:21–3:59</time></h4>
+        <p>관심이 데이터센터에 쏠린 모습이 닷컴 초기와 똑같다. 앤트로픽은 돈의 대부분이 인프라로 들어가 마진을 남기지 못한다. 비싸니 쓰는 사람만 엄청 쓰고 안 쓰는 사람은 아예 안 쓴다. 화자는 앤트로픽 매출이 3분기부터 정체된 모습을 보이는 이유도 인프라 가격이 싸지지 않은 데서 찾는다.</p>
+        <blockquote>"데이터 센터 자체가 투자 대상인 이런 상태 이건 혁명이 완성된 게 아닙니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>비싼 GPU는 미국을 불리한 싸움으로 끌고 간다 <time>4:22–7:43</time></h4>
+        <p>젠슨 황이 복귀해 GPU 가격을 계속 높게 유지하면 모델 싸움이 인프라 싸움, 가격 싸움으로 바뀐다. 이 싸움은 하드웨어를 잘 만드는 중국에 유리하다.</p>
+        <table class="data">
+          <thead><tr><th>항목</th><th>미국</th><th>중국</th></tr></thead>
+          <tbody>
+            <tr><td>모델 개발</td><td>항상 첨단을 새로 만들어야 해 비용이 많이 든다</td><td>증류로 비용을 크게 낮춘다</td></tr>
+            <tr><td>GPU</td><td>비싼 가격을 그대로 부담한다</td><td>자국산을 섞어 단가를 낮춘다</td></tr>
+            <tr><td>전력</td><td>요금이 오르고, 민주당 압승 이후 빅테크에 부담을 지우려 한다</td><td>AI 모델 회사에 거의 공짜로 준다</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:10px">그 결과 처음에 3년이던 미중 격차가 지금은 6개월밖에 안 된다는 것이 화자의 설명이다.</p>
+        <blockquote>"야, 어떤 게 제일 싸니? 야야 비싼 거 쓰지 마. 토큰 가격 지금 엄청 비싼데 싼 거 무조건 써."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>그래서 GPU값 하락은 혁명의 끝이 아니다 <time>7:43–8:46</time></h4>
+        <p>GPU가 싸지면 제번스의 법칙이 작동해 사용량이 늘고, 한국 메모리도 더 많이 쓰인다. HBM을 무조건 비싸게 파는 것이 유리한 게 아니라는 뜻이다. 화자는 젠슨 황의 존재가 한국에 무조건 유리한 것은 아니며, 미중 패권 전쟁에서의 유불리도 "반반"이라고 본다. 남는 질문은 혁명의 과실을 인프라가 계속 가져가느냐, 새로운 응용 모델을 만드는 기업이 가져가느냐다.</p>
+        <blockquote>"한 개 쓸 걸 열 개 쓰게 되거든요. 그러면 우리나라 메모리는 더 많이 쓰겠죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>전환 시점은 공장이 문을 여는 때다 <time>8:49–10:24</time></h4>
+        <p>메모리와 GPU 공급은 모두 생산 현장에서 막혀 있다. 엔비디아는 설계 회사라 TSMC가 생산해 주고 한국이 HBM을 공급해 줘야 한다. 새 물량은 2027년에 조금씩 늘다가 2028년부터 본격화된다. 화자는 젠슨 황이 복귀하지 않았다면 고비가 2027년 초에 왔겠지만, 복귀로 하드웨어 중심의 시기가 조금 더 이어진다고 본다.</p>
+        <blockquote>"진짜 혁명은 P에서 Q로 넘어가면서 물량이 무한 확장돼야 그래야 진짜 우리 삶 속으로 이 AI가 들어오는 거거든요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>그렇다고 지금의 모델 회사가 답은 아니다 <time>10:24–11:23</time></h4>
+        <p>인프라는 싸져야 하고, 모델 회사는 해자가 없어 가격 경쟁 중이다. 그럼 어디에 투자해야 하나? 닷컴 때도 똑같았다. 아마존도 해자가 없었고, 검색 엔진도 라이코스, 알타비스타, 구글, 야후가 다 같이 경쟁해 누가 이길지 몰랐다. 그러다 구글이 독점을 하기 시작했고, 그 독점에서 가장 중요한 것이 네트워크 효과다.</p>
+        <blockquote>"독점이 될 수 없으면 아직까진 주가가 천문학적으로 올라가는 거 이게 아직은 어렵다는 뜻이죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>첫날 못 알아봐도 기회는 두 번 더 있었다 <time>11:26–13:31</time></h4>
+        <p>네트워크 효과가 생기면 가격과 품질로 경쟁하지 않아도 된다. 그런 기업을 상장하자마자 알아보는 것은 "절대 불가능"하지만, 아마존은 이름이 알려진 뒤에도 폭락이 두 번 있었다.</p>
+        <table class="data">
+          <thead><tr><th>아마존을 산 시점</th><th>지금까지 상승 (화자 설명)</th><th>화자의 평가</th></tr></thead>
+          <tbody>
+            <tr><td>1997년 상장 직후</td><td class="n">3,000배</td><td>"말도 안 됩니다" — 알아볼 수 없었다</td></tr>
+            <tr><td>닷컴 버블 붕괴 때</td><td class="n">900배</td><td>이미 이름이 널리 알려지던 때라 이때만 사도 됐다</td></tr>
+            <tr><td>금융위기 뒤 2009년</td><td class="n">300배</td><td>이때도 못 알아보면 평생 기회가 없다</td></tr>
+          </tbody>
+        </table>
+        <blockquote>"3,000배는 어려울 줄 몰라도 900배나 또는 300배를 벌 수 있는 기회가 언젠간 올 수 있다는 거죠."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+
+    <div class="insight">
+      <h4>① 누군가의 매출은 다른 누군가의 비용이다</h4>
+      <p>한 층이 돈을 쓸어 담고 있다면 그 위층은 그만큼 눌려 있다. 병목의 가격이 꺾이는 순간은 그 층에는 악재지만 위층에는 출발 신호다. 산업을 볼 때 "누가 버는가"와 함께 "그 돈을 누가 내고 있는가"를 물으면 다음 승자의 후보가 보인다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 기술의 완성은 성능이 아니라 '안 쓰던 사람이 쓰는 순간'으로 잰다</h4>
+      <p>비싸도 쓰는 사람은 원래 쓴다. 그들의 사용량이 폭발해도 시장은 곧 정체된다. 쓰지 않던 사람이 부담 없이 쓰게 될 만큼 값이 내려왔는지가 초기 열풍과 진짜 보급을 가르는 기준이다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 가격을 지키는 전략은 싸움의 종목을 바꿔 버린다</h4>
+      <p>높은 가격은 당장의 이익을 지켜 주지만, 고객이 묻는 질문을 "무엇이 제일 좋은가"에서 "무엇이 제일 싼가"로 바꾼다. 품질로 이기던 쪽이 비용으로 싸우게 되면 강점이 사라진다. 내 강점이 통하는 종목에서 싸우고 있는지가 먼저다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 큰 시장과 좋은 투자처 사이에는 '독점력'이라는 다리가 있다</h4>
+      <p>세상을 바꾸는 기술이라도 만드는 회사가 서로 대체 가능하면 이익은 가격 경쟁으로 사라진다. 성장성만 보지 말고, 사용자가 다른 사용자를 데려오는지, 떠나기 어려운지를 따로 확인해야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 맨 처음 사는 것보다 '알아본 뒤 떨어졌을 때' 사는 것이 현실적이다</h4>
+      <p>싹이 트자마자 승자를 맞히는 것은 실력으로 되는 일이 아니다. 이름이 알려지고 강점이 드러난 뒤에 오는 폭락은 확신과 싼 가격이 겹치는 드문 구간이다. 그 구간을 쓰려면 미리 공부해 둔 목록과 남겨 둔 현금이 둘 다 있어야 한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <p class="sub">화자가 말한 전환의 시점과 신호</p>
+    <ul class="watch">
+      <li><b>2027년 말~2028년</b> — 화자가 꼽은 변곡점. 영상 안에서 "27년 말부터 28년 초 사이"라고도, "2027년 말부터 28년 말까지"라고도 말해 끝 시점은 폭이 있다.</li>
+      <li><b>새 공장이 문을 여는 시점</b> — 메모리와 GPU 생산 물량이 2027년에 조금씩, 2028년부터 본격적으로 늘어나는지. P에서 Q로 넘어가는 직접적인 신호다.</li>
+      <li><b>GPU 가격</b> — 젠슨 황 복귀 이후에도 높은 가격이 유지되는지, 내려가기 시작하는지. 화자는 언젠가는 인프라 가격이 내려가는 날이 온다고 본다.</li>
+      <li><b>모델 회사의 매출과 마진</b> — 3분기부터 정체된 모습이라는 앤트로픽 매출이 다시 늘어나는지, 인프라 비용 부담이 줄어드는지.</li>
+      <li><b>기업의 토큰 한도</b> — 내년부터 1인당 한도를 두는 기업이 늘면서 중국산 오픈 웨이트로 옮겨 가는 흐름이 이어지는지.</li>
+      <li><b>미국 데이터센터의 전력 요금</b> — 빅테크가 전력 요금을 더 부담하게 되는지. 인프라 싸움에서 가장 중요한 비용이다.</li>
+      <li><b>네트워크 효과를 가진 AI 서비스의 등장</b> — 가입자가 가입자를 부르고, 한 번 가입하면 탈퇴하지 못하는 서비스인지로 판별한다. 화자는 판별 원칙이 다섯 가지라고 했지만 이 영상에서 공개한 것은 이 하나뿐이다.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사와 그 이유 — 대부분 추천이 아니라 과거 사례와 구조 설명이다</p>
+    <table class="stocks">
+      <thead><tr><th>회사</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>시스코 · 루슨트</b></td><td>닷컴 버블 초기에 먼저 돈을 번 인프라 기업 사례. 인터넷 망을 깔거나 라우터를 만들었다.</td></tr>
+        <tr><td><b>구글</b></td><td>망 사용료가 폭락한 뒤 급성장한 혁신 기업의 대표 사례. 여러 검색 엔진과 경쟁하다 독점을 하기 시작했다.</td></tr>
+        <tr><td><b>야후</b></td><td>2003년부터 구글에 추월당하기 시작한 비교 대상. 누가 이길지 모르던 검색 경쟁의 한 축이었다.</td></tr>
+        <tr><td><b>앤트로픽</b></td><td>인프라 비용 때문에 마진을 남기지 못하는 AI 모델 회사의 예. 화자는 매출이 3분기부터 정체된 모습이라고 본다.</td></tr>
+        <tr><td><b>엔비디아</b></td><td>GPU 가격을 쥔 회사. 화자는 젠슨 황 복귀로 하드웨어 중심 시기가 더 이어진다고 보면서도, 높은 GPU 가격이 혁명의 본격화를 막는다고 본다.</td></tr>
+        <tr><td><b>TSMC</b></td><td>엔비디아가 설계한 GPU를 실제로 생산하는 곳. 공급이 생산 현장에서 막혀 있다는 설명의 근거로 나왔다.</td></tr>
+        <tr><td><b>오픈AI</b></td><td>해자가 없어 가격 경쟁 중이고 아직 독점이 될 수 없는 모델 회사의 예.</td></tr>
+        <tr><td><b>아마존</b></td><td>당시엔 해자가 없었지만 네트워크 효과로 거대 기업이 된 사례. 닷컴 붕괴와 금융위기 때가 다시 살 수 있었던 두 번의 기회로 제시됐다.</td></tr>
+        <tr><td><b>라이코스 · 알타비스타</b></td><td>구글, 야후와 함께 경쟁하던 검색 엔진. 초기에는 승자를 알 수 없었다는 예다.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 타임스탬프는 자동자막 표시 지연을 감안해 앞당긴 값(미측정 기본값 2.2초 보정). 영상 끝의 다음 편 예고(집값 전망)는 제외했습니다. 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
