@@ -100,7 +100,7 @@ def osascript_notify(title: str, msg: str) -> None:
 
 
 def _reason_summary(drops: list[str]) -> str:
-    """["시간 초과 (20분)", "자막 없음", "시간 초과 (20분)"] → " (시간 초과 2, 자막 없음 1)". 괄호 꼬리는 뗀다."""
+    """["시간 초과 (10분)", "자막 없음", "시간 초과 (10분)"] → " (시간 초과 2, 자막 없음 1)". 괄호 꼬리는 뗀다."""
     counts: dict[str, int] = {}
     for r in drops:
         key = re.sub(r"\s*\(.*\)$", "", " ".join(str(r or "사유 없음").split()))[:30] or "사유 없음"
@@ -532,14 +532,14 @@ def selftest():
     origin, clone = _fixture(tmp / "allfail", {2: {old: "x\n"}}, seed)
     gh_calls.clear()
     notify = _Recorder()
-    res = finish(_state(_job(1, "실패", reason="시간 초과 (20분)"), _job(2)), "261215",
+    res = finish(_state(_job(1, "실패", reason="시간 초과 (10분)"), _job(2)), "261215",
                  git=git, gh=fake_gh, notify=notify, root=clone)
     all_fail = [
         ("전부 실패 → PR 없이 알림", res.get("url") is None and res.get("pr_branch") is None and gh_calls == []
          and len(notify.calls) == 1),
         ("전부 실패 알림 문구", bool(notify.calls)
          and notify.calls[-1][1] == "성공 0 · 실패 2 (시간 초과 1, 기존 노트를 덮어씀 1)"),
-        ("실패 건은 failed 에", res.get("failed") == [["ms-261215-1", "시간 초과 (20분)"]]),
+        ("실패 건은 failed 에", res.get("failed") == [["ms-261215-1", "시간 초과 (10분)"]]),
         ("PR 브랜치 안 만듦", git(["branch", "--list", "ms-261215-pr*"], clone).stdout.strip() == ""),
     ]
 

@@ -5,9 +5,9 @@
 # - 대화형이어야 Artifact 툴이 있다. print 모드(claude -p)에는 없다 (2026-09-04 실측, 2026-12-15 claude 2.1.347 재확인).
 # - --remote-control 이라 Claude 앱에서 이 세션에 이어 붙어 번호를 고르고, 끝나면 휴대폰 알림을 받는다.
 # - 어제 만든 "모닝스캔" 워크스페이스는 닫고 새로 만든다 (description 으로 찾는다 — 제목은 사람이 바꿀 수 있다).
-# - 띄우기 전에 caffeinate 를 켜고, tailscale 이 꺼져 있었으면 켠다. 1시간 뒤(걸린 작업이 있으면 끝난 뒤) 워크스페이스를
+# - 띄우기 전에 caffeinate 를 켜고, tailscale 이 꺼져 있었으면 켠다. 20분 뒤(걸린 작업이 있으면 끝난 뒤) 워크스페이스를
 #   닫고, 이 실행이 켠 tailscale 만 끈다. 오늘 PR 이 전부 머지·배포됐으면(PR 이 없었어도) 패널 서버(bridge)도 끈다.
-#   그래서 이 스크립트는 1시간 넘게 떠 있다.
+#   그래서 이 스크립트는 20분 넘게 떠 있다.
 # - Claude 로그인이 풀려 있으면 조용히 멈춘 세션만 남는다. 그래서 띄우기 전에 `claude auth status` 를 보고,
 #   띄운 뒤엔 세션이 스캔 결과 파일을 새로 썼는지 본다 (모델이 실제로 돌았다는 증거). 어느 쪽이든 안 되면 로그에 FAIL 을 남기고 맥 화면에 알린다
 #   (로그인이 없으면 휴대폰으로는 못 보낸다).
@@ -23,7 +23,8 @@ cd "$ROOT"
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.local/bin:/Applications/cmux.app/Contents/Resources/bin:$PATH"
 export CMUX_QUIET=1
 
-HOLD_SEC=${HOLD_SEC:-3600}   # 켜 두는 시간
+# ponytail: 20분은 2026-12-27 사용자 결정 (보통 5분 안에 끝난다). 앱에서 이어 붙을 시간이 모자라면 늘린다.
+HOLD_SEC=${HOLD_SEC:-1200}   # 켜 두는 시간
 GRACE_SEC=${GRACE_SEC:-300}  # 작업이 끝난 뒤 세션이 휴대폰 알림을 보낼 여유
 # ponytail: 2026-12-15 실측으로 띄운 뒤 결과 파일까지 1분 안팎. 스캔이 느려져 오경보가 나면 늘린다.
 SCAN_WAIT_SEC=${SCAN_WAIT_SEC:-300}  # 띄운 뒤 결과 파일이 새로 써지길 기다리는 시간
@@ -201,7 +202,7 @@ ensure_cmux() {
 # 백그라운드 sleep + wait 라야 기다리는 중에 TERM 을 받아도 바로 뒷정리한다.
 pause() { sleep "$1" & wait $!; }
 
-# 본문을 함수로 감싸 끝까지 읽은 뒤 실행한다 — bash 는 스크립트를 조금씩 읽으므로, 1시간 넘게 도는 중에
+# 본문을 함수로 감싸 끝까지 읽은 뒤 실행한다 — bash 는 스크립트를 조금씩 읽으므로, 20분 넘게 도는 중에
 # 이 파일을 고치면 엉뚱한 줄을 실행한다 (2026-12-15 실제로 대기 끝에 문법 오류로 죽었다 — 고친 뒤 git checkout 으로
 # 되돌려도 bash 는 이미 열어 둔 옛 파일을 계속 읽는다).
 main() {
