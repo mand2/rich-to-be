@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>손정의 670조 승부수, 삼전·하이닉스에 독 될까? — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step p { margin: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+table.data th, table.data td { border-top: 1px solid var(--line); padding: 8px 8px; text-align: left; vertical-align: top; }
+table.data thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+table.data td:first-child { white-space: nowrap; }
+
+.stocks { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stocks th, .stocks td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.stocks thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { white-space: nowrap; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, table.data tr, .stocks tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+  a { color: inherit; text-decoration: underline; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 메모리 반도체 사이클</div>
+    <h1>손정의 670조 승부수, 삼전·하이닉스에 독 될까?</h1>
+    <div class="meta">박종훈의 지식한방 · 2026.12.27 · 23분 24초 · <a href="https://www.youtube.com/watch?v=eTShAnId3Tg">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    메모리 반도체 주가를 움직이는 것은 오늘의 완판이 아니라 내일 사겠다고 선 줄의 길이다. 손정의의 670조원 데이터센터가 돈줄이 막혀도 메모리 값이 바로 싸지지는 않지만, 남의 돈으로 짓던 손님들이 빠지면서 줄이 짧아지고 있어 2028년은 여전히 불안하다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, 만석에도 두 종류가 있다</h2>
+    <p class="sub">영상의 출발점 — 막힌 돈줄 <time>0:00–1:05</time> 과 메모리 반도체 맛집 비유 <time>10:15–12:07</time></p>
+    <p>손정의 회장은 미국 오하이오에 670조원을 들여 17개 동짜리 세계 최대 규모 데이터센터를 짓겠다고 했다. 한국의 2026년 한 해 예산(720조원)에 맞먹는 규모다. 그런데 크리스마스이브에 장이 끝나자마자, 공사비를 마련하려던 자회사의 상장이 보류됐다는 소식이 나왔다.</p>
+    <p>이 일이 왜 한국 반도체의 문제인가. 화자는 한국 메모리 반도체를 음식점에 빗댄다. 자리 열 개가 다 찼으니 당장 파는 데는 문제가 없다. 하지만 같은 만석이라도 문밖 풍경에 따라 뜻이 달라진다.</p>
+    <div class="split">
+      <div class="card">
+        <h4>밖에 줄이 긴 만석</h4>
+        <p>"줄을 서시오" 한 다음 더 낼 사람부터 들어오라고 할 수 있다. 내일 가격을 더 올릴 수 있는 협상력이 생긴다. 지금까지 HBM 가격을 손쉽게 올려 온 방식이다.</p>
+      </div>
+      <div class="card">
+        <h4>밖에 줄이 없는 만석</h4>
+        <p>자리는 똑같이 다 찼지만 가격을 올릴 수가 없다. 안에 있던 손님도 조금만 더 미루면 빈자리가 생긴다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>SB 에너지 <em>SB Energy</em></h4>
+      <p>17개 동 데이터센터 단지를 실제로 짓는 소프트뱅크의 자회사. 다 지으면 오픈AI에 빌려주고 임대료를 받는다.</p>
+      <p class="aside"><b>포인트</b> — 구글 같은 빅테크는 데이터센터를 직접 짓는 경우가 많지만, 당장 돈이 많지 않은 오픈AI는 임대하는 경우가 많다.</p>
+    </div>
+
+    <div class="term">
+      <h4>상장 보류 <em>IPO</em></h4>
+      <p>회사 주식을 시장에 내다 팔아 돈을 마련하려던 계획이 미뤄진 것. SB 에너지는 이 돈으로 첫 삽을 뜨려 했다.</p>
+      <p class="aside"><b>포인트</b> — 공사가 멈춘 것이 아니라 공사비를 마련하기가 어려워진 것이다.</p>
+    </div>
+
+    <div class="term">
+      <h4>엔비디아의 보증 <em>guarantee</em></h4>
+      <p>규모는 140조원. 데이터센터가 완공된 뒤 오픈AI에 문제가 생기면 그 부분을 엔비디아가 보증하겠다는 약속이다.</p>
+      <p class="aside"><b>포인트</b> — 공사비 보증이 아니다. 짓는 동안에는 아무런 도움이 안 된다.</p>
+    </div>
+
+    <div class="term">
+      <h4>네오클라우드 <em>neocloud</em></h4>
+      <p>빅테크와 함께 메모리 반도체를 받아 가려고 줄을 서 있는 업체들. 영상에서는 데이터센터를 지어 임대하는 업체와 나란히, 돈을 빌려 짓는 쪽으로 묶인다.</p>
+      <p class="aside"><b>포인트</b> — 자기가 번 돈으로 사는 빅테크와 달리, 시장이 의심하면 줄에서 먼저 빠진다.</p>
+    </div>
+
+    <div class="term">
+      <h4>하이퍼스케일러 <em>hyperscaler</em></h4>
+      <p>데이터센터를 대규모로 짓는 미국의 빅테크를 가리키는 말.</p>
+      <p class="aside"><b>포인트</b> — 2018년에는 이들의 창고가 가득 차면서 주문이 갑자기 줄었다.</p>
+    </div>
+
+    <div class="term">
+      <h4>HBM</h4>
+      <p>AI 데이터센터가 사 가는 메모리 반도체. 완판 행렬이 이어지고 있다.</p>
+      <p class="aside"><b>포인트</b> — 아직 전체 메모리 수요의 과반을 차지할 만큼은 아니다. D램과 낸드가 여전히 굉장히 많다.</p>
+    </div>
+
+    <div class="term">
+      <h4>가격 협상력 <em>pricing power</em></h4>
+      <p>값을 올릴 수 있는 힘. 이미 받아 가는 업체가 아니라 문밖에서 기다리는 업체의 수에서 나온다.</p>
+      <p class="aside"><b>비유</b> — 식당 안에 열 명, 밖에 열 명. 밖의 열 명이 있어야 "엄청 비싸게 더 낼 사람 들어와"가 통한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>메모리 사이클 <em>cycle</em></h4>
+      <p>통상 3~5년 주기로 메모리 반도체가 올랐다 떨어졌다를 반복해 온 흐름. 보통 4년짜리라고 부른다.</p>
+      <p class="aside"><b>읽는 법</b> — 사이클의 꼭짓점에는 항상 "이번엔 다르다"라고 하는 사람들이 나타났다.</p>
+    </div>
+
+    <div class="term">
+      <h4>장기 계약 가격과 현물 가격 <em>contract · spot</em></h4>
+      <p>메모리 값을 보여 주는 두 가지 가격. 지금은 장기 계약 가격이 올라가는데 중국의 현물 가격은 폭락해 서로 반대로 움직인다.</p>
+      <p class="aside"><b>포인트</b> — 화자는 이 차이를 정확히 이해하지 못하면 앞으로의 주가에 대비할 수 없다고 말한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">오하이오의 공사비에서 한국의 나라 살림까지 8단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>막힌 것은 '내 돈 10%'다 <time>2:34–4:07</time></h4>
+        <p>공사비의 90%는 빌릴 계획이었다. 그러려면 적어도 10%는 자기 돈이어야 하는데, 소프트뱅크는 그동안의 과한 투자로 여유가 없어 SB 에너지 주식을 팔아 채우려 했다. 상장이 보류되니 종잣돈이 비고, 종잣돈이 없으니 빌리기도 어렵다. 시장은 공사가 늦어지거나 17개 동이 축소될 수 있다고 우려한다.</p>
+        <blockquote>"100% 돈을 빌려서 짓겠다. 그러면 누구도 돈을 빌려 줄 리가 없죠."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>쓸 돈은 지금, 들어올 돈은 8년 뒤다 <time>4:12–5:43</time></h4>
+        <p>믿는 구석은 오픈AI가 낼 월세 570조원이다. 하지만 짓는 2년 동안은 월세가 없고, 3~4년 뒤 한두 동이 들어서면서 조금씩 늘어난다. 전체의 80%는 17개 동을 다 짓는 8년 뒤에 들어온다. 화자는 그 사이의 공사비를 "카드값으로 마련한 셈"이라고 표현한다.</p>
+        <blockquote>"야, 일단 주식을 팔아야 네 돈이 되는 건데 주식도 못 팔았으면 도대체 공사비를 어떻게 마련하겠다는 거냐?"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>엔비디아 보증도 이 공백을 못 메운다 <time>6:30–7:20</time></h4>
+        <p>140조원 보증이 있으니 괜찮지 않으냐는 반문에 화자는 아니라고 답한다. 보증 대상은 SB 에너지의 공사비가 아니라 완공 후 오픈AI 쪽에 생길 문제다. 정작 돈이 필요한 건설 기간에는 효력이 없다.</p>
+        <blockquote>"데이터 센터가 완공이 돼야 엔비디아의 보증이 효력을 발휘한다는 겁니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>세입자도 건물주도 소프트뱅크 돈이다 <time>7:23–9:40</time></h4>
+        <p>소프트뱅크에 돈이 없는 이유는 오픈AI에 86조원을 몰빵 투자했기 때문이다. 그래서 상장으로 7조~9조원을 마련해 공사를 진행하려 했다. 세입자에 투자한 것도, 건물을 짓는 것도 소프트뱅크라 공사가 삐끗하면 오픈AI가 쓸 데이터센터까지 흔들린다. 소프트뱅크는 한 동씩 차례로 짓겠다고 발표했지만, 2028년 초 개장이라는 시한이 있다. 돈과 허가를 갖추지 못하면 양쪽 다 계약을 끝낼 수 있다.</p>
+        <blockquote>"야, 소프트뱅크 너 이제 돈 없잖아. 이거 데이터 센터 못 짓겠네."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>그래서 한국 메모리의 줄이 짧아진다 <time>9:40–14:25</time></h4>
+        <p>이 데이터센터에는 엔비디아 칩이 들어가고, 거기에 한국 메모리가 들어간다. SK하이닉스 발표로는 주문량이 두 배라 손정의가 빠져도 뒷사람이 한 칸씩 당겨질 뿐, 값이 바로 싸지지는 않는다. 문제는 돈을 빌려 짓던 다른 업체들도 자금 마련에 막히고 있다는 점이다. 경쟁자가 사라지면 돈 잘 버는 빅테크도 2028년까지 비싸게 선주문할 이유를 다시 따지게 된다. 화자는 이렇게 줄이 줄다가 빈자리가 생기는 과정이 4년 사이클을 만든 가장 큰 이유라고 설명한다.</p>
+        <blockquote>"줄이 앞뒤에도 아무도 없는데 그럼 어떻게 되느냐? 이제 내가 줄을 설 필요가 있을까?"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>2018년에 이미 본 장면이다 <time>14:25–16:28</time></h4>
+        <p>2018년 10월 SK하이닉스는 사상 최대 이익을 기록했고 신용등급도 올랐으며 전망도 좋았다. 그런데 주가는 14개월 내 최저치였다. 빅테크가 경쟁적으로 사 모으다 재고가 너무 많다는 걸 깨닫고 갑자기 주문을 줄였기 때문이다. 이익은 2018년 20조 8천억원에서 2019년 2조 7천억원으로 87% 줄었고, 한국 수출도 10% 줄었다.</p>
+        <blockquote>"주가는 항상 식당 밖을 보고 있다. 여러분 메모리 반도체 투자할 때 이걸 꼭 잊지 마셔야 됩니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>이번에는 한국 경제가 훨씬 깊이 물려 있다 <time>16:30–19:08</time></h4>
+        <p>같은 충격이 와도 번지는 범위가 다르다. 수출, 연금, 가계, 재정이 모두 두 회사에 걸려 있다.</p>
+        <table class="data">
+          <thead><tr><th>영역</th><th>화자가 든 근거</th></tr></thead>
+          <tbody>
+            <tr><td>수출</td><td>반도체 비중이 2018년 20%에서 지금은 둘 중 하나로 커졌다</td></tr>
+            <tr><td>연금</td><td>국민연금의 주식 비중이 커졌고, 코스피의 절반 가까이를 삼성전자와 SK하이닉스가 차지한다</td></tr>
+            <tr><td>가계</td><td>두 회사 주주는 2025년에 500만 명이었고 지금은 (자막 수치 불명확). 올해 10월 소비는 4% 넘게 줄어 2020년 팬데믹 수준으로 최악이다. 화자는 주식에 물려 소비를 못 하는 것으로 본다</td></tr>
+            <tr><td>재정</td><td>늘어난 세수로 빚을 갚는 대신 내년 예산을 820조원으로 늘렸다. 한번 늘린 예산은 줄이기가 굉장히 어렵다</td></tr>
+          </tbody>
+        </table>
+        <blockquote>"대한민국 거시 경제 전체가 지금 반도체 산업에 목을 매고 있다라고 볼 수 있습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">8</div>
+      <div class="body">
+        <h4>2018년보다 나은 점도 있지만, 2028년은 불안하다 <time>19:11–22:21</time></h4>
+        <p>다행인 점은 둘이다. 하이퍼스케일러가 아직 계속 사겠다고 하고, 이번에는 말이 아니라 계약서를 썼다. 알려진 계약처는 삼성전자 10곳, SK하이닉스 14곳이고, 마이크론은 석 달치 대금 18조원을 선불로 받았다. 반면 중국이 메모리 주문을 줄이려 한다는 보도가 나왔다. HBM과는 무관해도 D램과 낸드에는 영향을 줄 수 있다. 결론은 미국 빅테크 투자와 달리 메모리는 기본적으로 사이클 산업이라는 것이다.</p>
+        <blockquote>"내일의 줄을 보셔야 우리의 부를 늘릴 수 있는 거지 오늘의 완판이 중요한 게 아니라는 겁니다."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+
+    <div class="insight">
+      <h4>① 가격을 정하는 것은 산 사람이 아니라 못 산 사람이다</h4>
+      <p>매진과 만실은 이미 끝난 거래를 보여 줄 뿐이다. 다음 가격은 사지 못하고 기다리는 사람의 수가 정한다. 부동산이든 공연 티켓이든 채용 시장이든, 가동률이 똑같이 100%라면 대기자가 늘고 있는지 줄고 있는지를 봐야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 수요는 크기보다 '누구 돈으로 사는가'로 등급을 매긴다</h4>
+      <p>번 돈으로 사는 주문과 빌린 돈으로 사는 주문은 장부에서 같아 보여도 끈기가 다르다. 빌린 돈의 수요는 필요가 사라져서가 아니라 자금줄이 막혀서 하루아침에 빠진다. 그리고 약한 손님이 빠지면 강한 손님도 서두를 이유를 잃는다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 보증과 약속은 액수보다 '언제부터 효력이 있는가'를 먼저 읽는다</h4>
+      <p>아무리 큰 안전장치도 위험한 구간을 덮지 못하면 없는 것과 같다. 돈이 나가는 시점과 들어오는 시점을 한 줄에 늘어놓고, 그 사이의 빈 구간을 누가 책임지는지 확인하면 계획의 약한 고리가 드러난다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 최고 실적은 안심의 근거가 아니라 질문의 출발점이다</h4>
+      <p>실적은 과거의 주문을, 주가는 앞으로의 주문을 비춘다. 부침이 반복되는 산업에서는 이익이 가장 좋을 때 주가가 먼저 꺾일 수 있다. 좋은 숫자와 나쁜 주가가 함께 나타나면 시장이 틀렸다고 단정하기 전에 무엇을 앞서 보고 있는지 따져 볼 일이다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 호황기의 수입으로 고정 지출을 늘리면 하락장이 두 번 온다</h4>
+      <p>오르내리는 수입 위에 줄이기 어려운 지출을 얹으면, 수입이 꺾일 때 소득 감소와 지출 부담이 한꺼번에 닥친다. 나라 살림만이 아니라 가계와 회사도 같다. 월급, 투자, 연금이 모두 같은 산업에 걸려 있지 않은지도 함께 점검해야 한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <p class="sub">화자가 짚은 줄의 길이, 창고, 값</p>
+    <ul class="watch">
+      <li><b>SB 에너지의 새 자금 계획</b> — 상장 보류 이후 공사비를 어떻게 마련할지 새로 발표해야 한다. 17개 동 규모가 유지되는지도 함께 본다.</li>
+      <li><b>2028년 초 개장 시한</b> — 돈과 허가를 갖춰 제때 착공하는지. 못 갖추면 양쪽 다 계약을 끝낼 수 있다.</li>
+      <li><b>문밖의 줄 길이</b> — 화자가 1월 말까지 꼭 보라고 한 항목. 돈을 빌려 데이터센터를 짓는 업체 가운데 자금 조달을 중단하거나 미루는 곳이 더 나오는지가 신호다.</li>
+      <li><b>빅테크의 2028년 주문</b> — 구글, 아마존, 마이크로소프트가 경쟁자가 줄어든 뒤에도 비싼 값의 선주문을 이어 가는지.</li>
+      <li><b>창고의 재고</b> — 구글의 TPU 재고가 넉 달치라는 이야기가 나온다. 화자는 정확한 해석이 필요하다며 다음 기회로 설명을 미뤘다.</li>
+      <li><b>장기 계약 가격과 현물 가격의 엇갈림</b> — 장기 계약은 오르는데 중국 현물은 폭락했다. 어느 쪽으로 좁혀지는지.</li>
+      <li><b>중국의 메모리 주문 축소</b> — 보도가 실제 주문 감소로 이어지는지. D램과 낸드가 영향을 받는 경로다.</li>
+      <li><b>2027~2028년</b> — 화자는 이 2년 동안 AI 산업 자체가 근본적으로 바뀔 것으로 본다.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사와 그 이유 — 매수·매도 추천이 아니라 구조 설명과 사례로 나왔다</p>
+    <table class="stocks">
+      <thead><tr><th>회사</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>삼성전자</b></td><td>'메모리 맛집'의 주인. 10곳과 공급 계약을 맺은 것으로 알려졌다. SK하이닉스와 함께 코스피의 절반 가까이를 차지해 주가가 빠지면 연금과 소비까지 흔들린다고 화자는 본다.</td></tr>
+        <tr><td><b>SK하이닉스</b></td><td>주문량이 두 배이고 14곳과 계약한 현재의 강세 사례이자, 2018년 사상 최대 이익 속에 주가가 14개월 최저였던 경계 사례.</td></tr>
+        <tr><td><b>소프트뱅크</b></td><td>670조원 데이터센터의 주체. 오픈AI에 86조원을 투자해 새 공사비를 댈 여유가 없다는 설명의 중심이다.</td></tr>
+        <tr><td><b>SB 에너지</b></td><td>데이터센터를 짓는 소프트뱅크 자회사. 상장 보류로 공사비 마련이 어려워졌다.</td></tr>
+        <tr><td><b>오픈AI</b></td><td>완공 후 570조원의 월세를 낼 세입자이자 소프트뱅크의 투자 대상.</td></tr>
+        <tr><td><b>엔비디아</b></td><td>140조원을 보증했지만 완공 후에야 효력이 있다. 화자는 엔비디아가 투자하거나 보증한 업체들도 자금 마련에 어려움을 겪는다고 본다.</td></tr>
+        <tr><td><b>구글</b></td><td>데이터센터를 직접 짓고, 번 돈으로 메모리를 계속 사는 손님의 예. TPU 재고가 넉 달치라는 이야기도 언급됐다.</td></tr>
+        <tr><td><b>아마존 · 마이크로소프트</b></td><td>돈을 잘 벌어 계속 줄을 서 있는 빅테크의 예. 빌린 돈으로 짓는 업체와 대비된다.</td></tr>
+        <tr><td><b>N스케일</b></td><td>남의 돈으로 데이터센터를 짓는 업체 가운데 아예 중단한 사례.</td></tr>
+        <tr><td><b>퍼머스</b> (자막 확인 필요)</td><td>N스케일과 나란히 자금 마련이 어려워진 업체로 언급됐다. 구체적인 상황은 자막이 불분명하다.</td></tr>
+        <tr><td><b>마이크론</b></td><td>석 달치 메모리 대금 18조원을 선불로 받았다고 알려진 곳. 이번 호황이 2018년보다 단단하다는 근거로 나왔다.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 타임스탬프는 자동자막 표시 지연을 감안해 앞당긴 값(미측정 기본값 2.2초 보정). 앞뒤가 맞지 않거나 잘린 자막 수치는 옮기지 않거나 '자막 수치 불명확'으로 표시했고, 유료 강의·칼럼 안내는 제외했습니다. 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
