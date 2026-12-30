@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 인프라가 쉬는 동안, 2027년은 광고·게임·미디어 차례 — 소수몽키</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.step p { margin: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+.stocks { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stocks th, .stocks td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.stocks thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { width: 170px; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, .stocks tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media (max-width: 560px) {
+  .split { grid-template-columns: 1fr; }
+  .stocks td:first-child { width: 120px; }
+}
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 2027년 미국 주식 주도주 (재업로드)</div>
+    <h1>AI 인프라가 쉬는 동안, 2027년은 광고·게임·미디어 차례</h1>
+    <div class="meta">소수몽키 · 2026.12.29 · 33분 37초 · <a href="https://www.youtube.com/watch?v=H3Zj1NG8mho">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    2027년에는 AI에 돈을 쓰는 인프라주보다 AI로 돈을 버는 주식이 주목받는다. 보안이 먼저 움직였고, AI 비용이 싸질수록 귀해지는 광고·게임·미디어가 그다음이다. 다만 연말의 평온은 위험이 사라진 결과가 아니며, 테마로 오른 주식은 1월 말 실적 시즌에 급락하는 경우가 많다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, 돈을 쓰는 쪽과 버는 쪽</h2>
+    <p class="sub">영상의 출발점 — 같은 AI 주식도 둘로 나뉜다 <time>10:29–11:07</time></p>
+    <div class="split">
+      <div class="card">
+        <h4>AI에 돈을 쓰는 주식</h4>
+        <p>메모리, 반도체 같은 AI 인프라. 2026년 상반기를 이끌었다. 화자는 이들이 박스권에서 다음 랠리를 준비하는 동안 쉬어 갈 것으로 본다.</p>
+      </div>
+      <div class="card">
+        <h4>AI로 돈을 버는 주식</h4>
+        <p>보안, 그리고 게임·광고를 아우르는 콘텐츠·미디어. 화자는 2027년, 특히 상반기에 관심을 가져야 할 쪽으로 꼽는다.</p>
+      </div>
+    </div>
+    <p>이 구도는 2026년의 흐름에서 나왔다. 화자의 정리로 올해는 상반기 AI 인프라, 하반기 보안, 그리고 연중 에너지가 돌아가며 주목받은 해다 <time>9:59–10:06</time>.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>산타 랠리</h4>
+      <p>사전적으로는 12월 24일부터 1월 5일까지의 기간을 가리킨다.</p>
+      <p class="aside"><b>쉽게</b> — 큰 악재가 부각되기보다 "웬만하면 그냥 이때는 조용히 넘어갑시다" 하고 지나가는 구간.</p>
+    </div>
+
+    <div class="term">
+      <h4>AI 효율성의 해</h4>
+      <p>시트리니 리서치가 2027년에 붙인 이름. 마구잡이로 돈을 뿌리는 대신 돈을 어떻게 회수하고 벌지에 초점을 맞춘다는 뜻이다.</p>
+      <p class="aside"><b>포인트</b> — 비관론이 아니다. 보고서는 AI 강세론을 유지하면서 사이클 안의 주도주가 바뀐다고 본다.</p>
+    </div>
+
+    <div class="term">
+      <h4>애드테크</h4>
+      <p>광고 기술을 영어로 어렵게 표현한 말.</p>
+      <p class="aside"><b>쉽게</b> — 화자는 그냥 광고 회사라고 보면 된다고 한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>커뮤니케이션 섹터</h4>
+      <p>광고, 게임, 미디어, 콘텐츠를 묶는 큰 범위의 이름. 이 회사들을 모은 ETF가 커뮤니케이션 ETF다.</p>
+      <p class="aside"><b>포인트</b> — 이름이 와닿지 않아 화자는 "미디어, 게임"으로 풀어 쓴다.</p>
+    </div>
+
+    <div class="term">
+      <h4>보안 기업의 역할</h4>
+      <p>입구 방어, 신원 확인, 감지·차단, 유출 차단, 복구로 나뉜다. 이걸 다 하는 회사도 있다.</p>
+      <p class="aside"><b>비유</b> — 도둑이 집을 털 때와 같다. 입구에서 막고, "너 누구야?" 하고 확인하고, 들어온 도둑을 감지해 차단하고, 챙겨 나가는 것을 막고, 털린 뒤에는 빨리 복구한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>칩 규제 3법</h4>
+      <p>칩 보안법, AI 감시법, 배치법(자막 표기). 국가 안보를 명분으로 한 법안들이다.</p>
+      <p class="aside"><b>포인트</b> — 화자에 따르면 선거 직후부터 통과가 유력했고, 실제로는 예상보다 약하게 통과됐다.</p>
+    </div>
+
+    <div class="term">
+      <h4>변동성 지수</h4>
+      <p>시장이 단기 위험을 얼마나 크게 보는지 나타내는 지수. 영상 시점에는 쭉 내려가 있다.</p>
+      <p class="aside"><b>읽는 법</b> — 그래프가 내려갈수록 시장이 단기적으로 위험성을 낮게 평가한다는 뜻이다.</p>
+    </div>
+
+    <div class="term">
+      <h4>장단기 금리차 역전</h4>
+      <p>경기 침체나 쇼크가 올 수 있음을 미리 알리는 침체 선행 지표.</p>
+      <p class="aside"><b>읽는 법</b> — 화자는 내년 상반기쯤 신호가 나올 것으로 본다. 연준이 금리를 두 번 올리면 우려가 커지고, 연준이 "항복"하면 없던 일이 된다는 설명이다.</p>
+    </div>
+
+    <div class="term">
+      <h4>1월 효과</h4>
+      <p>1월에 중소형주가 들썩이는 계절적 현상을 두고 나온 말.</p>
+      <p class="aside"><b>비유</b> — "가자" 하고 올라타면 그때부터 "번지 점프"를 시킨다. 실적 시즌이 오면 급락하는 경우가 많다는 뜻이다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">결론까지 가는 8단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>반도체만 빼고 다 오른 한 주 <time>0:47–2:22</time></h4>
+        <p>산타 랠리 구간에 들어서며 증시가 전반적으로 올랐지만 반도체는 혼자 빠졌다. 화자는 이 모습을 올해의 축약으로 본다. 6월 말~7월 초에 고점을 찍은 메모리와 AI 인프라가 하반기에 보안과 소프트웨어로 바통을 넘겼다는 것이다.</p>
+        <blockquote>"반도체만 쏙 빼놓고 나머지는 다 오르는 그런 느낌의 한 주긴 했어요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>바통을 받은 보안, 이제는 과열 신호 <time>3:22–8:13</time></h4>
+        <p>캔자스의 비상사태 선포, 캐나다 은행 지점의 소액권 부족, 호주 정부의 예방적 사이트 차단 같은 뉴스가 보안주를 밀어 올렸다. 보안 ETF는 주간 8.3% 올라 올해 수익률 100%를 넘길 가능성이 커졌다. 화자는 추격 매수는 하지 않고 기존 보유분만 가져간다.</p>
+        <blockquote>"실적 시즌이 되면 보통 테마로 움직였던 주식들은 다시 제자리로 돌아오는 경우가 많습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>보안 다음을 가리키는 보고서 <time>11:08–14:41</time></h4>
+        <p>그러면 다음은 어디인가. 화자는 자기 생각과 겹치는 시트리니 리서치 보고서를 가져온다. 2028년 AI발 경제 대붕괴 시나리오로 주목받았던 곳이다. 이번에는 AI 인프라 기대가 정점을 통과 중이며, 관심이 "얼마나 쓰는가"에서 "얼마나 버는가"로 옮겨 간다고 전망했다.</p>
+        <blockquote>"본인은 AI 강세론자지만 AI 사이클 내에서 이제 주도주가 변화할 것이다"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>AI가 싸지면 광고와 플랫폼이 귀해진다 <time>15:26–18:05</time></h4>
+        <p>이동의 근거는 비용이다. 화자는 같은 요금으로 더 좋은 콘텐츠를 더 많이 만들게 됐다고 체감한다. 누구나 게임과 영상을 만들 수 있으면, 만든 것을 쓰게 할 사람을 모으는 일이 남는다. 그래서 유니티, 앱러빈, 로블록스 같은 광고·게임 플랫폼이 수혜를 본다는 논리다.</p>
+        <blockquote>"누구나 AI로 게임과 콘텐츠 생산물을 만들면 사람을 모아주는 광고와 플랫폼이 귀해진다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>마침 그쪽이 꼴찌주였다 <time>18:13–19:55</time></h4>
+        <p>커뮤니케이션 ETF는 광고도 게임도 플랫폼도 AI 때문에 망한다는 인식 속에 2025~2026년 부진했다가 2026년 끝에 반등을 시도하고 있다. 화자는 2027년이 통계적으로도 꼴찌주의 반격이 나올 수 있는 해라고 본다. 일시적 반등일 수도 있어 실적은 확인해야 한다.</p>
+        <blockquote>"AI 사이클이 끝나는 게 아니고 AI 사이클은 계속 이어질 텐데 계속 주도주가 변합니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>반도체는 붕괴가 아니라 박스권 <time>20:27–23:51</time></h4>
+        <p>칩 규제는 이미 알려진 "조정 재료"일 뿐이고, 인프라주를 누르는 본질적 악재는 민주당 주도 새 의회의 불확실성이라는 것이 화자의 생각이다. 2018년과 비슷하다면 엔비디아는 2019년처럼 상반기에 지루한 박스권을 거친 뒤 랠리할 수 있다. 화자는 장기 계좌의 적립식 금액을 늘리고 있다.</p>
+        <blockquote>"더 폭락하면서 망한다. 요렇게까지 보는 건 저는 좀 과도하다고 보고"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>반도체가 쉬는 사이 오르는 것들 <time>24:04–27:02</time></h4>
+        <p>엔트로픽, 비자, 마스터카드, 디즈니가 신고가를 뚫었다. 비자와 마스터카드는 경기 둔화 우려가 크면 오르기 어려운 주식이라, 화자는 부자들의 소비가 여전하다고 짐작하면서도 이것만으로 단정하기는 어렵다고 한다. 디즈니는 소비, 미디어, 광고, 게임 라이선스에 모두 걸치는 "겹 호재" 사례다.</p>
+        <blockquote>"미디어, 콘텐츠, 광고, 소비 다 이렇게 엮이는 부분이고"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">8</div>
+      <div class="body">
+        <h4>연말은 조용하지만 위험은 남아 있다 <time>27:05–32:28</time></h4>
+        <p>변동성 지수는 내려갔지만 이란과 러시아의 전쟁은 끝나지 않았고, 쿠바가 다음 차례로 거론되며, 내년 금리 인상 전망은 올라가고 있다. 도이치뱅크는 침체 선행 지표를 다룬 보고서를 냈다. 게다가 1월에는 중소형 테마주가 들썩이다 실적 시즌에 급락하곤 한다. 화자는 올라타더라도 실적 시즌 전에 나오는 것도 방법이라고 말한다.</p>
+        <blockquote>"가자 했는데 그때부터 막 번지 점프 시키거든요."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">영상 밖에서도 통하는 원칙</p>
+
+    <div class="insight">
+      <h4>① 무엇이 흔해지는지 봤다면, 그래서 무엇이 귀해지는지 묻는다</h4>
+      <p>비용이 무너진 단계에서는 경쟁자가 늘고 이익이 얇아지기 쉽다. 가치는 그 옆의 병목으로 옮겨 간다. 만드는 일이 쉬워지면 알리는 일이, 정보가 넘치면 고르는 일이 귀해진다. 새 기술의 수혜자를 찾을 때는 기술 자체보다 기술이 풀어 주지 못한 문제를 보는 편이 낫다.</p>
+    </div>
+    <div class="insight">
+      <h4>② 큰 흐름이 살아 있다는 것이 내 종목의 근거는 아니다</h4>
+      <p>한 산업의 성장이 이어져도 돈을 버는 자리는 단계마다 달라진다. "이 테마가 끝났나"와 "이 테마에서 지금 누가 버나"는 따로 물어야 한다. 앞 질문에 낙관적이라고 뒤 질문까지 답한 것은 아니다.</p>
+    </div>
+    <div class="insight">
+      <h4>③ 뉴스가 새로운지, 결과가 정해졌는지로 악재의 무게를 잰다</h4>
+      <p>오래전에 예고됐고 내용도 확정된 악재는 가격을 흔들어도 수명이 짧을 수 있다. 결과를 모르는 일정은 별일이 없어도 가격을 누른다. 하락을 설명하는 기사보다 아직 답이 나오지 않은 질문을 찾는 것이 먼저다.</p>
+    </div>
+    <div class="insight">
+      <h4>④ 조용한 시장은 위험이 없는 시장이 아니라 걱정을 미룬 시장일 수 있다</h4>
+      <p>낮은 변동성은 지금 겁내는 사람이 적다는 뜻이지 문제가 풀렸다는 뜻이 아니다. 해결된 위험과 잠시 잊힌 위험을 나눠 적어 두면, 분위기가 바뀌었을 때 무엇을 다시 봐야 하는지 알 수 있다.</p>
+    </div>
+    <div class="insight">
+      <h4>⑤ 이야기로 오른 가격에는 검증일이 있다</h4>
+      <p>기대는 숫자가 없는 동안 가장 자유롭게 커진다. 그래서 들어갈 이유만큼 그 이야기가 숫자로 확인되는 날짜를 알아야 한다. 검증일 전에 나올지, 결과를 보고 버틸지를 사기 전에 정해 두지 않으면 그날의 분위기가 대신 결정한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>수요일 연준 의사록</b> — 너무 세게 말하면 긴축 우려로 출렁일 수 있고, 별것 없으면 오를 수도 있다. 화자는 중요도를 낮게 본다.</li>
+      <li><b>1월 1일 반도체 수출 규제 서명 시한</b> — 미중 갈등 우려가 불거질 수 있다. 화자는 시장이 어느 정도 소화한 재료로 본다. 이날 미국 증시는 휴장이다.</li>
+      <li><b>1월 3일 새 의회 출범</b> — 단기적으로 민주당 테마주가 들썩이고 트럼프 관련주가 조정받는지. 빅테크를 겨냥한 청문회와 소환장이 실제로 나오는지.</li>
+      <li><b>1월 CES와 다보스포럼</b> — 화자는 주가가 행사를 선반영해 먼저 오른다고 말한다. 로봇, 양자, 우주, 원전 같은 테마주가 행사 전후로 어떻게 움직이는지.</li>
+      <li><b>1월 물가 지표와 FOMC</b> — 물가가 잡히거나 휴전·종전으로 지정학 우려가 안정돼야 1월, 3월 금리 결정에서 긴축 우려가 줄어든다는 것이 화자의 조건이다.</li>
+      <li><b>1월 말 시작되는 실적 시즌</b> — 먼저 오른 보안주와 중소형 테마주를 실적이 받쳐 주는지, 커뮤니케이션 ETF의 반등이 추세로 이어지는지.</li>
+      <li><b>내년 상반기 장단기 금리차</b> — 역전 신호가 실제로 나오는지, 연준이 금리를 두 번 올리는지.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사와 그 이유 (언급 순서)</p>
+    <table class="stocks">
+      <thead><tr><th>회사</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>보안 ETF</b></td><td>주간 8.3% 상승. 화자는 개별 보안주는 대응이 어려워 ETF만으로 충분하다고 보되 단기 과열은 유의하라고 한다</td></tr>
+        <tr><td><b>팔로알토</b></td><td>도둑 비유의 모든 단계를 다 할 수 있는 회사이자 보안 대장주. S&P 500 올해 수익률 상위 5위 안에 든 보안주로 소개</td></tr>
+        <tr><td><b>크라우드 스트라이크</b></td><td>감지·차단 역할의 보안 리더. 해킹 대응 요청이 급증했다는 보고서를 낸 사례</td></tr>
+        <tr><td><b>시스코</b></td><td>보안 장비를 업그레이드할 때 수혜를 받는 회사. 비유에서는 입구 방어</td></tr>
+        <tr><td><b>네스콥프</b> (자막 확인 필요)</td><td>유출 차단 역할. 인수합병 대상이 될 수 있는 중소형 유망주로 꼽음</td></tr>
+        <tr><td><b>센티넬 원</b></td><td>감지·차단 역할. 마찬가지로 인수합병 대상이 될 수 있는 중소형 유망주</td></tr>
+        <tr><td><b>포티넷 · 클라우드 플레어</b></td><td>입구에서 방어하는 기업으로 분류</td></tr>
+        <tr><td><b>옥타</b></td><td>신원 확인 역할. S&P 500 올해 수익률 상위 5위 안에 든 또 하나의 보안주</td></tr>
+        <tr><td><b>세일즈포스</b> (자막 확인 필요)</td><td>자막상 신원을 확인하는 기업으로 나열</td></tr>
+        <tr><td><b>지스케일러</b></td><td>신원을 확인하는 기업으로 분류</td></tr>
+        <tr><td><b>루브릭</b></td><td>털린 뒤 빨리 복구할 때 쓰는 기업</td></tr>
+        <tr><td><b>모더나</b></td><td>암 백신으로 올해 여덟 배 넘게 올라 S&P 500과 나스닥 수익률 1위</td></tr>
+        <tr><td><b>샌디스크 · 마이크론</b></td><td>상반기를 이끈 메모리주. 하반기에 크게 빠졌는데도 올해 수익률 상위에 남은 사례</td></tr>
+        <tr><td><b>델</b></td><td>최근 많이 빠졌는데도 올해 193% 상승한 사례</td></tr>
+        <tr><td><b>블루메너지</b> (자막 확인 필요)</td><td>화자가 "전력 대장"으로 부르는 회사. 많이 빠지고도 올해 144% 상승</td></tr>
+        <tr><td><b>AMD · 씨게이트 · 웨스턴 디지털 · 마벨</b></td><td>나스닥 올해 수익률 상위를 채운 AI 인프라 종목으로 나열</td></tr>
+        <tr><td><b>앱러빈</b></td><td>AI로 광고가 맞춤형으로 최적화돼 효율이 높아진다는 기대를 받는 광고 회사</td></tr>
+        <tr><td><b>유니티</b></td><td>게임이 급증하면 게임 광고도 늘 것이라는 기대. 3~4년간의 박스권을 뚫고 흑자 전환하며 올라올 준비를 한다고 설명</td></tr>
+        <tr><td><b>로블록스</b></td><td>AI로 플랫폼 안에 게임이 늘면 이용자와 광고 수익도 늘 수 있다는 기대</td></tr>
+        <tr><td><b>커뮤니케이션 ETF</b></td><td>광고·미디어·게임 회사를 모은 ETF. 화자는 상승 추세로 돌아설 준비를 하고 있어 눈여겨볼 만하다고 본다</td></tr>
+        <tr><td><b>알파벳 · 메타</b></td><td>커뮤니케이션 ETF에서 가장 큰 회사</td></tr>
+        <tr><td><b>디즈니</b></td><td>테마파크·크루즈 소비, 영화, 광고, 캐릭터 라이선스가 겹친 "겹 호재". 길게는 10년 박스권에서 이제 오르기 시작했다고 보며, 추천이라기보다 살펴볼 만한 종목이라고 선을 긋는다</td></tr>
+        <tr><td><b>넷플릭스</b></td><td>커뮤니케이션 ETF 구성 종목. 디즈니와 함께 민주당 정권에서 좀 더 수혜를 보는 주식의 예로도 언급</td></tr>
+        <tr><td><b>엔비디아</b></td><td>반등을 시도하는 중. 화자는 상반기 박스권을 예상하며, 길게 보는 투자자는 빠질 때 모아 갈 수 있다고 본다</td></tr>
+        <tr><td><b>엔트로픽</b></td><td>상장 이후 빠지는 듯하다가 신고가를 뚫고 올해 40.9% 상승. 서학개미 순매수 주간 1위, 월간 2위. 화자는 단기 과열로 보면서도 대기 매수세가 많다고 한다</td></tr>
+        <tr><td><b>비자 · 마스터카드</b></td><td>신고가를 뚫은 소비 관련주. 경기 침체 우려가 크면 오르기 어려운 주식이라는 점에서 소비가 견조하다는 근거로 언급</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 타임스탬프는 자막 표시 지연을 보정한 값이다 (미측정 기본값 2.2초 보정). 제목에 재업로드로 표시된 영상이며, 화자가 예고한 CES 미리 보기는 받은 자막에 없다. 시트리니와 도이치뱅크 보고서 내용은 화자가 요약해 전한 것이다. 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
