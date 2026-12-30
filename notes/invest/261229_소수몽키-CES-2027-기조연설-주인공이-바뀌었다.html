@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CES 2027 기조연설, AI를 까는 회사에서 AI로 돈 버는 회사로</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.step p { margin: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+.stocks { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stocks th, .stocks td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.stocks thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { white-space: nowrap; }
+.step .stocks { margin-top: 10px; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, .stocks tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media (max-width: 520px) {
+  .split { grid-template-columns: 1fr; }
+  .stocks td:first-child { white-space: normal; min-width: 92px; }
+}
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · CES 2027과 주도주</div>
+    <h1>CES 2027 기조연설, AI를 까는 회사에서 AI로 돈 버는 회사로</h1>
+    <div class="meta">소수몽키 · 2026.12.29 · 14분 38초 · <a href="https://www.youtube.com/watch?v=p_g2IAvye2A">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    CES 2027의 핵심은 로봇 시연이 아니라 기조연설 명단이다. 반도체·AI 인프라 회사가 대거 빠지고 음악·게임·광고·로보택시처럼 AI를 활용해 소비자에게 어필하는 회사가 들어왔고, 질문은 "기술이 되냐"에서 "돈이 되냐"로 넘어갔다. 단, 테마주는 행사 전에 먼저 오르고 뉴스가 나오면 빠진 경우가 많았다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, 기조연설 명단이 바뀌었다</h2>
+    <p class="sub">영상의 출발점 — 명단을 보면 CES가 무엇을 말하려는지 보인다 <time>3:07–5:19</time></p>
+    <div class="split">
+      <div class="card"><h4>CES 2026 — AI 인프라와 산업 현장</h4><p>개막 연설은 AMD의 리사 수. 지멘스는 산업 공정에 AI를 어떻게 적용할지, 캐터필러는 중장비용 AI를 이야기했다.</p></div>
+      <div class="card"><h4>CES 2027 — AI를 활용하는 소비자 회사</h4><p>음악의 워너 뮤직 그룹, 게임의 테이크투 인터랙티브, 광고의 WPP, 로보택시의 웨이모. 화자의 말로는 "타고 듣고 즐기고"에 광고까지다.</p></div>
+    </div>
+    <p>화자는 이를 최근 몇 년 사이 CES가 보여준 가장 큰 변화로 꼽는다. 퀄컴 같은 반도체 회사도 나오지만, 반도체가 없다는 뜻이 아니라 주된 흐름이 그렇다는 단서를 붙인다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>CES 기조연설 <em>keynote</em></h4>
+      <p>매년 1월 초에 열리는 CES에서 한 해를 여는 대표 연설. 2027년 행사는 60주년이다.</p>
+      <p class="aside"><b>읽는 법</b> — 화자는 CES를 기술 트렌드의 선행 지표로, 기조연설 명단을 그중 가장 중요한 신호로 본다. 다만 기조연설에 나온다고 주가가 무조건 좋은 것은 절대 아니라고 못 박는다.</p>
+    </div>
+
+    <div class="term">
+      <h4>AI 인프라 회사 / AI 활용 회사</h4>
+      <p>반도체·서버처럼 AI를 돌릴 기반을 대는 쪽과, AI를 써서 소비자에게 서비스를 파는 쪽.</p>
+      <p class="aside"><b>쉽게</b> — 화자의 구분으로는 돈을 쓰는 AI 인프라와, 돈을 벌고 소비자에게 어필하는 기업이다.</p>
+    </div>
+
+    <div class="term">
+      <h4>커뮤니케이션 섹터</h4>
+      <p>미디어·음악·게임·광고 회사들이 묶이는 주식 시장의 업종 분류. 알파벳과 메타도 여기 들어간다.</p>
+      <p class="aside"><b>쉽게</b> — 용어가 잘 와닿지 않아 화자는 미디어, 광고, 게임, 콘텐츠로 풀어 부른다.</p>
+    </div>
+
+    <div class="term">
+      <h4>꼴찌주의 반격 · 소외주의 반격</h4>
+      <p>1~2년째 하락하며 AI에 도태될 피해주로 지목됐던 회사들이, AI로 오히려 돈을 벌 수 있다며 돌아서는 흐름.</p>
+      <p class="aside"><b>포인트</b> — 화자가 직접 붙인 이름이다. 이번 기조연설을 그 반격을 보여주는 자리로 해석한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>피지컬 AI <em>physical AI</em></h4>
+      <p>화자의 설명으로는 곧 로봇. AI 홈, 모빌리티, 헬스케어, 확장 현실과 함께 CES 2027의 키워드로 소개된다.</p>
+      <p class="aside"><b>포인트</b> — 메인은 로봇과 자율주행이지만 "막 엄청 새로운 건 없죠"라고 평한다. 기타 유망 주제는 우주·양자·전력이다.</p>
+    </div>
+
+    <div class="term">
+      <h4>확장 현실</h4>
+      <p>스마트 글래스 같은 기기를 묶어 부르는 분야. 2027년 경쟁이 치열할 것으로 화자는 예상한다.</p>
+      <p class="aside"><b>포인트</b> — 당장 돈을 번다기보다 기대감 정도로 보라고 한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>선반영 · 뉴스에 팔아라</h4>
+      <p>행사 전에 기대감으로 주가가 미리 오르고, 정작 뉴스가 쏟아질 때는 빠지는 현상과 그것을 이르는 격언.</p>
+      <p class="aside"><b>읽는 법</b> — 기술과 테마는 먼저 달려갔다가 떨어진 경우가 많다. 항상 그런 것은 아니라고 화자는 덧붙인다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">결론까지 가는 6단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>뉴스를 보고 사면 늦는다 <time>0:03–0:25</time></h4>
+        <p>1월에 CES가 열리고 로봇이 어떻고 혁신상이 어떻고 하는 뉴스가 나온 뒤에는 주가가 이미 반영된 경우가 많다. 그래서 행사 전에 볼 지점을 미리 정리한다는 것이 영상의 전제다.</p>
+        <blockquote>"정작 뉴스 보고 투자하시면 좀 늦는 경우가 많아요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>그럼 무엇을 볼까 — 기조연설 명단 <time>1:14–1:57</time></h4>
+        <p>챗GPT가 나온 2022년 말 이후 2023년부터 2026년까지는 엔비디아를 비롯한 반도체·서버 등 AI 인프라 회사가 기조연설을 휩쓸었다. 2027년에는 AI를 활용하는 회사가 전면에 나섰다.</p>
+        <blockquote>"반도체 회사들이 거의 다 빠지고요. AI 인프라 회사들이 싹 빠지고 AI를 활용하는 회사들이 싹 들어옵니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>새 얼굴들의 공통점은 'AI 피해주'였다는 것 <time>5:38–6:57</time></h4>
+        <p>음악·게임·광고는 크게 보면 모두 커뮤니케이션 섹터이고, 얼마 전까지 AI에 밀려날 업종으로 꼽혔다. AI가 음악도 게임도 광고도 다 만든다는 우려에, 비용을 줄이고 AI를 활용해 반격할 수 있다고 답하는 자리가 이번 기조연설이라는 해석이다.</p>
+        <blockquote>"우리 AI로 오히려 돈을 벌 수 있어."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>왜 지금 이들인가 — 질문이 바뀌었다 <time>7:17–8:12</time></h4>
+        <p>해마다 CES가 AI에 던지는 질문이 한 칸씩 옮겨 왔고, 2027년의 질문은 수익성이다. 그래서 현금 흐름과 마진이 줄지 않고 오히려 늘어나는 회사에 기대감이 붙는다고 화자는 본다.</p>
+        <table class="stocks">
+          <thead><tr><th>연도</th><th>그해의 질문</th></tr></thead>
+          <tbody>
+            <tr><td>2024</td><td>제품에 AI가 들어갔는가?</td></tr>
+            <tr><td>2025</td><td>그래서 AI가 뭘 할 수 있는데?</td></tr>
+            <tr><td>2026</td><td>진짜 AI가 현장에서 실행되나?</td></tr>
+            <tr><td><b>2027</b></td><td><b>그래서 돈이 되냐?</b></td></tr>
+          </tbody>
+        </table>
+        <blockquote>"그래서 그 춤추는 로봇, 덤블링하는 로봇이 돈을 벌 수 있는 거야?"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>그래도 젠슨 황의 입은 변수다 <time>8:13–9:34</time></h4>
+        <p>2026년에는 메모리가 중요하다는 말이 메모리 랠리를 부추겼고, 냉각이 필요 없다는 말에 냉각 관련주가 빠졌다. 2025년에는 양자컴퓨터가 오래 걸릴 것 같다는 말에 관련주가 하루 만에 폭락한 것으로 화자는 기억한다. 이번 발언도 반도체·AI 인프라주가 돌아서는 계기가 될 수 있다. 다만 엔비디아 자신은 화자가 낸 통계에서 CES 다음 날 성적이 별로 좋지 않았다.</p>
+        <blockquote>"정작 그 CES 하고 나서부터는 주가가 빠진 경우가 많았거든요."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>로봇·로보택시는 유망하지만 아직 기대감 <time>9:35–12:52</time></h4>
+        <p>메인 키워드가 휴머노이드와 로보택시인 것은 맞다. 그러나 미국에는 제대로 된 로봇주가 마땅치 않고, 그나마 꼽히는 테슬라도 매출 대부분이 자동차다. 돈의 질문을 통과하지 못했으니 화자는 건드리지 않고 지켜보며, 2027년 상반기에는 미디어·광고·콘텐츠 쪽도 보자고 정리한다. AI 인프라를 버리자는 말은 아니다. 활용 회사가 돈을 벌면 그 돈이 다시 인프라로 간다.</p>
+        <blockquote>"AI로 돈을 많이 벌면 당연히 다시 또 AI 인프라에 투자가 이어지겠죠."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">CES 밖에서도 통하는 원칙</p>
+
+    <div class="insight"><h4>① 무대 위의 내용보다 누구를 무대에 세웠는지를 먼저 본다</h4><p>발표 내용은 당일에야 알 수 있지만 명단은 미리 공개된다. 주최 측이 마이크를 누구에게 주는지는 그 업계가 다음에 무엇을 말하고 싶은지에 대한 압축된 신호다. 한 해 명단만 볼 때보다 전년과 나란히 놓을 때 변화가 드러난다.</p></div>
+
+    <div class="insight"><h4>② 기술이 성숙하면 질문은 "되나"에서 "남나"로 바뀐다</h4><p>있는가, 할 수 있는가, 실제로 돌아가는가를 차례로 통과한 기술은 마지막에 돈이 되는지를 추궁받는다. 어떤 기술이든 지금 어느 질문 앞에 서 있는지 알면, 감탄할 때인지 손익을 따질 때인지 구분할 수 있다.</p></div>
+
+    <div class="insight"><h4>③ 피해자로 낙인찍힌 쪽은 '반박할 증거'를 내는 순간 다시 평가받는다</h4><p>모두가 망한다고 믿는 업종은 기대가 낮다. 같은 위협을 비용 절감과 새 수익의 도구로 바꿔 보여줄 수 있다면 이야기의 방향이 뒤집힌다. 볼 것은 해명이 아니라 마진과 현금 흐름이 실제로 버티는지다.</p></div>
+
+    <div class="insight"><h4>④ 날짜가 정해진 호재는 그날이 오기 전에 가격이 된다</h4><p>모두가 아는 일정에는 기대가 먼저 쌓이고, 정작 당일에는 더 살 이유가 줄어든다. 예정된 이벤트에서 따질 것은 "좋은 소식이 나올까"가 아니라 "이미 얼마나 올라 있나"다.</p></div>
+
+    <div class="insight"><h4>⑤ 유망한 분야와 지금 살 만한 종목은 다른 문제다</h4><p>산업의 방향이 맞아도 그 산업에서 매출이 나는 회사가 없으면 사는 것은 실적이 아니라 기대감이다. 방향에 동의하면서도 손대지 않는 것은 모순이 아니라 두 질문을 나눠서 답한 결과다.</p></div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>1월 초 CES 2027 기조연설의 실제 발언</b> — 워너 뮤직, 테이크투, WPP가 AI 시대의 대응책으로 무엇을 내놓는지. 화자는 연설이 나오면 내용을 다시 브리핑하겠다고 예고했다.</li>
+      <li><b>젠슨 황이 들고나올 새 재료</b> — 어떤 분야를 띄우거나 깎아내리는지, 반도체·AI 인프라주의 반응이 일시적인지 돌아서는 계기가 되는지.</li>
+      <li><b>행사 전 선반영의 크기</b> — 로봇 관련주와 휴머노이드 ETF는 1~2주 전부터 이미 움직이기 시작했다. 뉴스가 나온 뒤 빠지는 과거 패턴이 반복되는지.</li>
+      <li><b>커뮤니케이션 업종의 마진과 현금 흐름</b> — 'AI로 돈 버는 회사'라는 이야기가 줄지 않는 마진으로 확인되는지.</li>
+      <li><b>로봇·로보택시의 매출 발생</b> — 테슬라의 자동차 쏠림이 바뀌는지, 기대감 단계를 벗어나는 회사가 나오는지.</li>
+      <li><b>스마트 글래스 경쟁</b> — 메타, 그리고 구글과 삼성의 협업 제품이 맞붙는 구도.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사와 그 이유</p>
+    <table class="stocks">
+      <thead><tr><th>회사</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>엔비디아</b></td><td>젠슨 황의 발언이 AI 인프라주를 흔드는 변수. 다만 화자의 통계로는 CES 전에 올랐다가 다음 날 빠진 경우가 많았다</td></tr>
+        <tr><td><b>AMD</b></td><td>CES 2026 개막 연설을 맡은 AI 인프라 시대의 대표 사례. 화자는 2026년 주가가 좋았던 것으로 기억한다</td></tr>
+        <tr><td><b>지멘스</b></td><td>2026년 기조연설 기업. 산업 공정에 AI를 적용하는 쪽으로, 2027년 명단과의 비교 대상</td></tr>
+        <tr><td><b>캐터필러</b></td><td>2026년 기조연설 기업. 중장비용 AI 사례로, 역시 비교 대상</td></tr>
+        <tr><td><b>워너 뮤직 그룹</b></td><td>음악 회사 최초의 CES 기조연설. AI가 음악을 창작하는 시대의 대응을 말할 회사로 소개</td></tr>
+        <tr><td><b>스포티파이</b></td><td>커뮤니케이션 ETF에 담긴 음악 회사의 예</td></tr>
+        <tr><td><b>테이크투 인터랙티브</b></td><td>GTA를 만든 게임 회사로 기조연설에 참여. AI가 게임을 다 만든다는 우려에 답할 회사</td></tr>
+        <tr><td><b>알파벳</b></td><td>로보택시 웨이모가 기조연설에 나선다. 커뮤니케이션 섹터이면서 스마트 글래스 경쟁에도 이름이 오른다</td></tr>
+        <tr><td><b>WPP</b></td><td>기조연설에 나서는 상장 광고 대행사. AI 시대에 광고 대행사가 필요한가라는 질문에 답하는 자리</td></tr>
+        <tr><td><b>퀄컴</b></td><td>반도체 회사도 여전히 기조연설에 나온다는 단서로 언급</td></tr>
+        <tr><td><b>XLC</b></td><td>광고·미디어·게임 회사가 모인 커뮤니케이션 ETF. 화자가 주목하는 업종을 한 번에 보여주는 예</td></tr>
+        <tr><td><b>넷플릭스</b></td><td>커뮤니케이션 ETF에 담긴 미디어 회사의 예</td></tr>
+        <tr><td><b>로블록스 · 유니티</b></td><td>같은 묶음에 속한 회사의 예로 이름만 언급</td></tr>
+        <tr><td><b>메타</b></td><td>커뮤니케이션 섹터의 큰 회사이자 스마트 글래스 관련주</td></tr>
+        <tr><td><b>디즈니</b></td><td>앞선 영상에서 대표적인 미디어·광고 회사로 다뤘다고 재언급</td></tr>
+        <tr><td><b>테슬라</b></td><td>미국에서 그나마 로봇주라 할 만한 회사이자 로보택시 관련주. 화자는 매출 대부분이 자동차라 로봇은 기대감으로 봐야 한다고 본다</td></tr>
+        <tr><td><b>우버 · 리프트</b></td><td>로보택시 관련주. 화자는 당장 돈을 버는 단계는 아니라며 참고만 하라고 한다</td></tr>
+        <tr><td><b>현대차 · LG전자</b></td><td>휴머노이드 관련주가 대부분 한국 쪽이라는 설명의 예</td></tr>
+        <tr><td><b>어질리티 로봇</b></td><td>미국 휴머노이드 회사. CEO의 CES 만찬 연설 기대감에 이미 급등한 것으로 안다며, 행사 후에 보면 늦다는 근거로 제시</td></tr>
+        <tr><td><b>휴머노이드 ETF</b></td><td>로봇주 모음 ETF. 최근 하락을 멈추고 오르기 시작했지만 화자는 사지 않는 편이며 단기 테마성일 수 있다고 경계</td></tr>
+        <tr><td><b>아마존</b></td><td>로보택시 관련주 목록에 포함. 역시 참고용</td></tr>
+        <tr><td><b>삼성</b></td><td>구글과 협업해 스마트 글래스를 만드는 것으로 안다고 언급</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 타임스탬프는 자동자막 지연을 보정한 값입니다 (미측정 기본값 2.2초 보정). 자막 후반부에 "2017년"으로 찍힌 대목은 문맥상 2027년의 오인식으로 보고 옮겼습니다. 영상 끝의 유료 특강 안내는 제외했습니다. 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
