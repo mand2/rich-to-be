@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코스피 9,000에서 5,177로 — 2026년 증시 결산과 2027년 변수 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step p { margin: 0 0 8px; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 12px; }
+th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+th { background: var(--wash); font-weight: 700; }
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+.stocks { font-size: 14px; margin: 0; }
+.stocks th, .stocks td { border: 0; border-top: 1px solid var(--line); padding: 9px 8px; }
+.stocks thead th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { white-space: nowrap; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+  a { color: inherit; text-decoration: underline; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 2026 증시 결산</div>
+    <h1>코스피 9,000에서 5,177로 — 2026년 증시 결산과 2027년에 지켜볼 변수</h1>
+    <div class="meta">더 루틴 THE ROUTINE.(옛 한경코리아마켓) · 임현우×빈난새 · 2026.12.30 · 1시간 8분 41초 · <a href="https://www.youtube.com/watch?v=WTUs4Y__dv4">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    2026년 코스피는 연초 대비 23% 가까이 올라 나스닥(7%)을 앞섰지만, 한때 9,000까지 갔다가 5,177로 끝난 '한여름 밤의 꿈' 같은 해였다. 전쟁이 올린 유가와 금리, 레버리지 청산, AI 투자 자금에 대한 의심이 차례로 시장을 무너뜨렸다. 이 우려들은 2027년으로 이어지고, 망가진 수급의 회복이 펀더멘털보다 더 중요할 수도 있다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 도입 — 마지막 방송, 그리고 한 해의 두 얼굴</h2>
+    <p class="sub">한경코리아마켓이라는 이름으로 하는 마지막 라이브에서 올해 장을 짧게 결산했다 <time>0:40–1:32</time> <time>26:26–27:34</time></p>
+    <p>영상의 대부분은 채널 개편 소식과 시청자 소통이고, 시장 이야기는 빈난새 기자의 8분 남짓한 결산에 모여 있다. 그 결산은 같은 한 해를 두 가지로 읽는 데서 출발한다.</p>
+    <div class="split">
+      <div class="card"><h4>연초와 연말만 보면</h4><p>코스피는 23% 가까이, 나스닥은 7% 올랐다. 가운데가 없다고 생각하면 나름 많이 오른 해다.</p></div>
+      <div class="card"><h4>가운데를 보면</h4><p>변동성이 엄청났다. 코스피는 4분기에만 24%가량 떨어져 주요국 지수 중 최악의 성적을 냈다.</p></div>
+    </div>
+    <blockquote>"연초 대비로 치면은 마치 이 여름에 이것이 한여름 밤의 꿈처럼" <time>26:56</time></blockquote>
+
+    <p style="margin-top:20px"><b>채널은 이렇게 바뀐다.</b> 이름만 '더 루틴'으로 바뀌므로 새로 구독할 필요가 없다. 한국경제신문 1호 사내 벤처로, 신문 기자 2명과 한국경제TV 기자 2명, PD 1명이 함께한다. 평상시 체제는 2027년 1월 4일에 시작한다.</p>
+    <table>
+      <tr><th>콘텐츠</th><th>진행</th><th>편성</th></tr>
+      <tr><td>모닝 루틴</td><td>임현우</td><td>평일 오전 8시, 그대로 유지</td></tr>
+      <tr><td>빈틈없이 (신설 데일리 라이브)</td><td>빈난새</td><td>오전 6시 30분. 간밤의 미국 증시 정리와 국내 증시 프리뷰</td></tr>
+      <tr><td>빈틈없이 마켓</td><td>빈난새</td><td>유지. 주 1회로 할지 2회로 할지는 미정</td></tr>
+      <tr><td>개념 정리</td><td>신인규</td><td>주 1회, 주말 팟캐스트. 개가 나올 예정</td></tr>
+      <tr><td>지적 루틴</td><td>이민재</td><td>새 콘텐츠. 편성은 추후 공지</td></tr>
+      <tr><td>긴급 라이브</td><td>빈난새</td><td>큰 이슈가 터질 때 수시로</td></tr>
+    </table>
+    <p>유료 콘텐츠도 구상 중이지만 모닝 루틴과 빈틈없이 시리즈는 유료화와 상관없다고 했다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">설명 없이 빠르게 지나간 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>컨센서스 <em>consensus</em></h4>
+      <p>시장 참가자 다수가 공유하는 예상.</p>
+      <p class="aside"><b>포인트</b> — 연초 컨센서스는 페드(미국 연방준비제도)가 금리를 더 내린다는 것이었다. 올해는 그 반대로 흘렀다.</p>
+    </div>
+
+    <div class="term">
+      <h4>레버리지 <em>leverage</em></h4>
+      <p>빚을 일으켜 투자 규모를 키우는 것. 레버리지 ETF는 지수나 종목의 움직임을 몇 배로 따라가게 만든 상품이다.</p>
+      <p class="aside"><b>포인트</b> — 여름 급락 때 AI 하드웨어에 큰 레버리지로 투자한 펀드와 국내 레버리지 ETF가 줄줄이 청산됐다.</p>
+    </div>
+
+    <div class="term">
+      <h4>네오 클라우드 <em>neocloud</em></h4>
+      <p>AI용 연산 자원을 빌려주는 신흥 클라우드 기업.</p>
+      <p class="aside"><b>포인트</b> — 화자는 이들을 '엄청난 부채로 투자를 하고 있는' 곳으로 짚는다. 그래서 금리가 오르면 먼저 의심받는다.</p>
+    </div>
+
+    <div class="term">
+      <h4>잉여 현금 흐름 <em>free cash flow</em></h4>
+      <p>벌어들인 현금에서 투자에 쓴 돈을 빼고 남는 현금.</p>
+      <p class="aside"><b>읽는 법</b> — 적자면 버는 것보다 투자에 쓰는 돈이 많다는 뜻이다. 빅테크의 적자가 AI 투자를 계속할 수 있느냐는 우려로 이어졌다.</p>
+    </div>
+
+    <div class="term">
+      <h4>CDS 프리미엄 <em>credit default swap</em></h4>
+      <p>빌려준 돈을 떼일 위험에 대비하는 보험료 같은 지표.</p>
+      <p class="aside"><b>읽는 법</b> — 치솟을수록 시장이 부도 위험을 크게 본다는 신호다. 네오 클라우드 우려가 커진 10월 무렵 많이 올랐다.</p>
+    </div>
+
+    <div class="term">
+      <h4>원격 접속 규제</h4>
+      <p>중국이 싱가포르, 말레이시아 등 동남아 데이터 센터를 통해 엔비디아의 최고급 칩을 원격으로 쓰던 길까지 막겠다는 미국의 규제.</p>
+      <p class="aside"><b>포인트</b> — 칩의 수출만이 아니라 다른 나라에 있는 칩을 쓰는 것까지 막는다. 유예는 2027년 2월 17일에 끝난다.</p>
+    </div>
+
+    <div class="term">
+      <h4>산타 랠리</h4>
+      <p>연말에 주가가 오르는 현상.</p>
+      <p class="aside"><b>포인트</b> — 올해 나스닥의 랠리는 수급이 많이 빠진 상태에서 얇은 거래량이 끌어올린 모습이었다고 화자는 설명한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>수급</h4>
+      <p>주식을 사려는 돈과 팔려는 물량의 균형.</p>
+      <p class="aside"><b>포인트</b> — 화자는 여름 이후 수급이 '완전히 망가져 버렸다'고 보고, 회복 여부를 내년의 핵심 변수로 꼽는다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">전쟁이 바꾼 금리 → 급등과 청산 → AI 자금 의심 → 겹친 악재 → 갈린 연말 → 내년 변수까지 7단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>미국·이란 전쟁이 금리의 방향을 뒤집었다 <time>27:37–28:11</time></h4>
+        <p>연초만 해도 페드가 금리를 더 내린다는 것이 컨센서스였다. 그런데 전쟁으로 유가가 오르고, 인플레이션이 다시 올라오면서 페드는 결국 금리를 올리게 됐다. 화자는 이것이 올해 막판의 큰 리스크이자 내년에도 이어질 리스크라고 본다.</p>
+        <blockquote>"이 전쟁만 없었어도 어 많은 것이 좀 달라지지 않았을까" <time>27:41</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>메모리가 만든 급등, 레버리지가 만든 급락 <time>28:13–28:59</time></h4>
+        <p>그 와중에도 코스피는 6월에 메모리 반도체를 앞세워 9,000까지 갔다. 하지만 7, 8월을 거치며 급격히 무너졌다. AI 하드웨어에 큰 레버리지로 투자한 시추에이셔널 어웨어니스 같은 헤지펀드와 국내 레버리지 ETF들이 줄줄이 청산된 때다. 미국 증시도 많이 빠졌지만 코스피의 낙폭에 비하면 작았다.</p>
+        <blockquote>"코스피가 9,000까지 갔었던 이 사실 말하자면 미친 급등이었죠." <time>28:17</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>반등 뒤에 온 질문 — AI 투자할 돈은 있나 <time>29:00–29:43</time></h4>
+        <p>8월에 반등한 시장은 10월부터 다시 흔들렸다. 1번에서 시작된 금리 인상이 여기서 AI와 만난다. 고금리 속에서 부채로 투자하는 네오 클라우드와 잉여 현금 흐름이 적자인 빅테크가 투자를 이어 갈 수 있느냐는 우려가 커졌고, CDS 프리미엄이 치솟았다.</p>
+        <blockquote>"과연 극복하면서 계속 AI 투자가 이어질 수 있을까?" <time>29:26</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>약해진 시장에 악재가 겹쳤다 <time>29:45–31:12</time></h4>
+        <p>중간 선거만 끝나면 괜찮겠지 하던 기대도 빗나갔다. 이후의 충격이 차례로 이어졌다.</p>
+        <table>
+          <tr><th>사건</th><th>시장이 걱정한 것</th></tr>
+          <tr><td>민주당의 중간 선거 승리</td><td>이란 전쟁으로 트럼프 행정부와 공화당 지지가 흔들린 결과. 데이터 센터 규제 우려가 다시 커지며 급락</td></tr>
+          <tr><td>젠슨 황 퇴진</td><td>엔비디아를 이끌던 인물의 이탈. 화자는 뒤에 정치적인 역학 관계도 있을 것이라고 덧붙인다</td></tr>
+          <tr><td>미국의 대중국 AI 칩 규제 확대</td><td>원격 접속까지 막히면 중국이 엔비디아 칩을 못 사고, 메모리 수요도 함께 줄어 재고가 풀린다</td></tr>
+          <tr><td>앤스로픽 상장</td><td>역사적인 상장이었지만 안 그래도 나쁜 수급에는 부담</td></tr>
+        </table>
+        <blockquote>"뭐 터져도 이런 게 터지나." <time>30:09</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>연말의 갈림 — 나스닥은 랠리, 코스피는 빈손 <time>31:12–31:33</time></h4>
+        <p>나스닥은 얇은 거래량 속에 나름의 산타 랠리를 보였다. 반면 앞선 우려를 모두 떠안은 코스피는 랠리 없이 한 해를 마쳤다.</p>
+        <blockquote>"모든 우려들이 고스란히 반영되어 있는 어 코스피는 조금 어 랠리는 보지 못한 채로 결국 마무리를 했습니다." <time>31:27</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>그래서 2027년은 — 풀리지 않은 문제가 그대로 넘어간다 <time>31:35–33:28</time></h4>
+        <p>화자가 '굉장히 임의적으로' 정리했다고 밝힌 내년 변수들이다. 대부분 올해 시장을 흔든 문제의 연장선에 있다.</p>
+        <table>
+          <tr><th>변수</th><th>걱정하는 경로</th></tr>
+          <tr><td>페드의 금리</td><td>예상보다 많이 올리면 경기 침체까지 올 수 있다</td></tr>
+          <tr><td>AI 칩 수출 통제</td><td>원격 접속이 끊기면 동남아 데이터 센터의 GPU가 매물로 나와 공급 과잉이 될 수 있다. 중국이 히토류 규제로 맞설 가능성도 거론된다</td></tr>
+          <tr><td>AI 수익화</td><td>올해 내내 한 걱정. 앤스로픽의 첫 연간 보고서가 이슈가 된다</td></tr>
+          <tr><td>AI 해킹과 보안</td><td>대규모 사고로 번지면 AI 모델 자체를 규제하자는 논의가 시작되고, 수익화 문제와도 연결된다</td></tr>
+          <tr><td>메모리</td><td>계속 증명해야 하는 시대</td></tr>
+          <tr><td>재정과 정치</td><td>프랑스 대선이 국채 금리를 크게 밀어 올릴 수 있고, 달러가 강세로 갈 수도 있다</td></tr>
+          <tr><td>수급</td><td>여름 이후 망가진 수급이 회복되고 외국인이 국내 증시로 돌아올 것인가</td></tr>
+        </table>
+        <blockquote>"수급도 펀더멘털보다 더 중요할 수도 있다." <time>33:23</time></blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>올해의 뉴스 — 시청자는 코스피보다 젠슨 황을 골랐다 <time>34:16–49:09</time> <time>1:03:34–1:04:21</time></h4>
+        <p>한국경제신문 1면 기사 32개를 토너먼트로 겨뤘다. 4강은 '코스피 사상 첫 5,000', '워런 버핏의 영면', '젠슨 황 퇴진', '스페이스X 상장'이었다. 결승 투표에서는 200명이 참여해 젠슨 황 퇴진이 56%, 코스피 5,000이 44%를 얻었다. 결산에서 본 대로 두 뉴스는 따로 떨어진 사건이 아니다.</p>
+        <blockquote>"코스피가 저렇게 올랐던 것도 또 내렸던 것도 또 젠슨황이 굉장히 또 역할을 했으니까" <time>1:04:12</time></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">영상 밖에서도 통하는 원칙</p>
+
+    <div class="insight">
+      <h4>① 시작과 끝만 잇는 숫자는 견뎌야 했던 길을 지운다</h4>
+      <p>같은 기간의 같은 자산도 언제 들어갔느냐에 따라 전혀 다른 경험이 된다. 연간 수익률처럼 두 점을 이은 숫자를 볼 때는 중간의 고점과 저점을 함께 봐야 한다. 성과를 평가할 때도, 내가 버틸 수 있는지 가늠할 때도 마찬가지다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>② 올라갈 때 쓴 빚이 내려올 때의 속도를 정한다</h4>
+      <p>빌린 돈으로 만든 상승은 하락이 시작되면 판단과 무관하게 팔아야 하는 물량으로 바뀐다. 그래서 낙폭은 나쁜 소식의 크기만으로 정해지지 않는다. 무엇이 올랐는지와 함께 누구의 돈으로 올랐는지를 물어야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>③ 충격은 멀리서 와서 가장 약한 고리를 끊는다</h4>
+      <p>먼 곳의 사건은 원자재, 물가, 금리를 차례로 거쳐 전혀 상관없어 보이던 산업의 자금 사정에 닿는다. 사건이 내 분야와 직접 관련 있는지만 따지면 놓친다. 중간 단계를 이어 보고, 그 끝에서 돈을 빌려 버티는 곳이 어디인지 찾아야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>④ 수요는 사고 싶은 마음과 살 수 있는 길이 둘 다 있어야 성립한다</h4>
+      <p>제품이 좋고 원하는 사람이 많아도 규제가 통로를 막으면 매출이 되지 않는다. 이미 풀린 물건이 매물로 돌아와 공급이 될 수도 있다. 큰 고객이 한 곳에 몰려 있는 사업일수록 제품 경쟁력만큼 접근이 막힐 가능성을 따져야 한다.</p>
+    </div>
+
+    <div class="insight">
+      <h4>⑤ 뉴스의 무게는 놀라움보다 지속 시간으로 잰다</h4>
+      <p>출연진이 4강에서 쓴 기준은 이슈가 얼마나 오래 유지되느냐, 아직 진행 중이냐였다. 충격적인 소식도 끝난 일이면 기록이 되고, 덜 놀라워도 진행 중이면 다음 결정에 영향을 준다. 정보가 넘칠 때는 '내년에도 이 이야기를 하고 있을까'가 좋은 거름망이 된다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <p class="sub">날짜가 있는 것부터</p>
+    <ul class="watch">
+      <li><b>2월 17일, 원격 접속 규제 유예 종료</b> — 실제로 접속이 끊기는지, 동남아 데이터 센터에서 GPU가 매물로 얼마나 나오는지, 중국이 히토류로 맞대응하는지.</li>
+      <li><b>3월 말, 앤스로픽의 첫 연간 보고서</b> — AI로 돈을 벌고 있는지 확인할 자료.</li>
+      <li><b>4월, 프랑스 대선</b> — 국채 금리를 밀어 올리는지, 달러가 강세로 가는지.</li>
+      <li><b>페드의 금리 인상 폭</b> — 예상보다 많이 올려 경기 침체 우려로 번지는지.</li>
+      <li><b>외국인의 국내 증시 복귀</b> — 여름 이후 망가진 수급이 돌아서는 신호.</li>
+      <li><b>AI 해킹의 규모</b> — 대규모 보안 사고로 커져 AI 모델 규제 논의가 시작되는지.</li>
+      <li><b>메모리 반도체</b> — 실적과 수요를 계속 증명하는지.</li>
+      <li><b>휴머노이드 로봇</b> — 내년에 기대만큼 실제로 쓰이는지. 빈난새 기자가 뉴스 토너먼트에서 내년의 중요한 이슈로 꼽았다 <time>39:14</time>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">결산과 뉴스 토너먼트에서 나온 회사와 그 이유 (비상장 포함). 추천으로 언급된 종목은 없다</p>
+    <table class="stocks">
+      <thead><tr><th>회사</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>엔비디아</b></td><td>젠슨 황 퇴진과 대중국 칩 규제의 당사자. 중국이 칩을 못 사면 메모리 수요까지 줄어든다는 우려의 출발점</td></tr>
+        <tr><td><b>앤스로픽</b></td><td>역사적인 상장이었지만 나쁜 수급에 부담을 줬다. 내년 3월 말 첫 연간 보고서가 AI 수익화의 시험대</td></tr>
+        <tr><td><b>구글</b></td><td>해킹에 뚫린 사례. AI 보안 문제가 심각해지고 있다는 근거</td></tr>
+        <tr><td><b>삼성전자</b></td><td>올해 1면 뉴스 후보로 등장. 노사 성과급 합의와 애플의 접는 폰에 대한 맞불</td></tr>
+        <tr><td><b>애플</b></td><td>접는 폰 출시가 1면 뉴스 후보</td></tr>
+        <tr><td><b>현대차</b></td><td>로봇의 미국 공장 투입. 휴머노이드가 기대만큼 될지를 상징하는 뉴스로 꼽혔다</td></tr>
+        <tr><td><b>유니트리</b></td><td>이민재 기자가 최근 중국에서 방문한 로봇 기업. 로봇 발전이 정말 빠르다고 느낀 사례</td></tr>
+        <tr><td><b>스페이스X</b></td><td>상장으로 우주 산업 투자에 대한 관심을 키운 뉴스. 국내에서도 많이 투자했고, 미국 증시에서 중요할 것으로 봤다</td></tr>
+        <tr><td><b>테슬라</b></td><td>스페이스X의 무산된 합병 이야기에서 주주들이 짧게 언급됐다</td></tr>
+        <tr><td><b>홈플러스 · MBK</b></td><td>홈플러스 파산 관련 뉴스. 토종 사모펀드의 신뢰가 많이 무너진 계기이자 MBK의 큰 오점이 될 것이라는 평가</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리 (미측정 기본값 2.2초 보정). 진행자 이름은 영상 제목을 따랐고 '신인규', '이민재', '지적 루틴'은 자막 표기를 그대로 옮겼다. 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
