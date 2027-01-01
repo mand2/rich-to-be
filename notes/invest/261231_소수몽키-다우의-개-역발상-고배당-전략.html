@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1년에 한 번 못난이 열 종목, 다우의 개 2026년 결산</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; min-width: 0; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.step p { margin: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+.stocks { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stocks th, .stocks td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.stocks thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.stocks td:first-child { white-space: nowrap; }
+.step .stocks { margin-top: 10px; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, .stocks tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media (max-width: 520px) {
+  .split { grid-template-columns: 1fr; }
+  .stocks td:first-child { white-space: normal; min-width: 92px; }
+}
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · 배당주와 투자 전략</div>
+    <h1>1년에 한 번 못난이 열 종목, 다우의 개 2026년 결산</h1>
+    <div class="meta">소수몽키 · 2026.12.31 · 13분 38초 · <a href="https://www.youtube.com/watch?v=g5cqGRALSe4">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    다우 30종목 중 배당률이 가장 높은 열 개를 연말에 똑같이 사서 1년 묻어두는 '다우의 개' 전략이 2026년에 배당 포함 21.6%로 다우·S&P 500·나스닥을 모두 앞섰다. 다만 10년으로 보면 다우를 근소하게 이기는 정도라서, 오래 묻어둘 돈이라면 나스닥과 S&P 500이 낫다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, 신경 끄는 투자가 시장을 이긴 해</h2>
+    <p class="sub">영상의 출발점 — 매일 뉴스 보고 단타 쳐야만 돈을 버는 건 아니다 <time>0:24–2:10</time></p>
+    <p>본업이 있는 사람은 그냥 넣어 놓고 놔두고 싶은 것이 솔직한 마음이다. 화자는 매년 연말 소개해 온 '허무할 정도로 간단한' 전략을 열어 보고 깜짝 놀랐다고 한다. 세 지수를 모두 앞섰을 뿐 아니라, 미·이란 전쟁으로 모든 지수가 마이너스를 찍었을 때조차 마이너스가 없었기 때문이다.</p>
+    <p>전략의 재료는 다우 지수다. 화자는 미국 3대 지수를 투자자의 성향으로 구분한다.</p>
+    <table class="stocks">
+      <thead><tr><th>지수</th><th>어떤 사람에게 맞나</th></tr></thead>
+      <tbody>
+        <tr><td><b>나스닥</b></td><td>핫하고 화끈하고 유망해 보이는 주식을 좋아하는 사람</td></tr>
+        <tr><td><b>S&P 500</b></td><td>무난하게 가고 싶은 사람</td></tr>
+        <tr><td><b>다우</b></td><td>배당, 고배당, 더 안정적인 것을 원하는 사람</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상에 등장한 개념을 쉬운 말로</p>
+
+    <div class="term">
+      <h4>다우 지수</h4>
+      <p>100년 넘은, 미국에서 가장 오래된 지수 중 하나. 30개 종목 정도로 구성되며 가치주·배당주로 불리는 기업이 많다.</p>
+      <p class="aside"><b>쉽게</b> — 최소 몇십 년 이상 살아남아 좀 올드하게 느껴지는 주식들. 핫하지 않은 대신 우량하다.</p>
+    </div>
+
+    <div class="term">
+      <h4>다우의 개</h4>
+      <p>다우 30종목 중 배당률이 가장 높은 열 개를 같은 금액씩 사서 1년 보유하고, 연말에 새 열 개로 바꾸는 역발상 고배당 전략.</p>
+      <p class="aside"><b>비유</b> — 다우의 강아지들 열 종목이 알아서 움직여서 돈을 벌어 온다.</p>
+    </div>
+
+    <div class="term">
+      <h4>못난이</h4>
+      <p>화자가 다우의 개 열 종목을 부르는 말. 우량주지만 주가가 빠졌거나 소외된 종목이다.</p>
+      <p class="aside"><b>포인트</b> — 나쁜 회사라는 뜻이 아니다. 다우 안에서 배당률이 가장 높은 열 종목이라는 뜻이다.</p>
+    </div>
+
+    <div class="term">
+      <h4>토털 리턴 <em>total return</em></h4>
+      <p>주가 수익률에 배당률을 합친 수익률. 다우의 개 성과는 배당을 포함한 값이다.</p>
+      <p class="aside"><b>읽는 법</b> — 버라이즌은 주가 25.9%에 배당률 6.8%를 더해 32.7%로 계산한다.</p>
+    </div>
+
+    <div class="term">
+      <h4>편입 · 편출</h4>
+      <p>지수나 종목 묶음에 새로 들어오는 것과 빠져나가는 것.</p>
+      <p class="aside"><b>포인트</b> — 다우의 개에서는 편출이 곧 수익 실현이고, 편입이 곧 소외주 매수다.</p>
+    </div>
+
+    <div class="term">
+      <h4>다우의 저주</h4>
+      <p>다우 지수에 들어오면 부진하고, 쫓겨나면 오히려 좋더라는 경험칙.</p>
+      <p class="aside"><b>포인트</b> — 화자는 우스갯소리라고 하면서도 통계적으로 신기하게 맞고 확률이 상당히 높다고 말한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 영상의 논리 흐름</h2>
+    <p class="sub">결론까지 가는 7단계</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>올해 다우는 재미없는 주식이 이겼다 <time>2:13–4:57</time></h4>
+        <p>다우 지수 자체는 대단하지 않았지만 개별 종목은 탄탄하게 오른 것이 많았다. 1등은 73% 오른 시스코였고, 코카콜라가 34.6%, P&G가 23% 올랐다. 반대로 나이키는 반토막이 났고, 엔비디아·알파벳·마이크로소프트 같은 빅테크가 하위 10위권에 들었다.</p>
+        <blockquote>"올해 제가 그냥 반도체고 뭐고 할 거 같지 말고 코카콜라에 넣어 놓고 그냥 잠이나 잤으면은"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>그런데 그걸 미리 고르기는 어렵다 <time>4:42–5:09</time></h4>
+        <p>비자와 마스터는 상위권인데 아멕스는 하위권이고, 코카콜라는 좋았는데 맥도날드는 안 좋았다. 지나고 나면 해설할 수 있어도 미리 집어내기는 쉽지 않다. 화자가 웬만하면 지수를 꼭 가져가자고 하는 이유다.</p>
+        <blockquote>"시장 지수 빠질 때 사 모으는 게 마음 편하고 성과도 좋다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>그래서 판단을 뺀 규칙이 있다 <time>5:10–6:11</time></h4>
+        <p>다우 30종목 중 배당률 상위 열 개를 고르고, 100만 원이면 10만 원씩, 1,000만 원이면 100만 원씩 나눠 산다. 전쟁이 나든 걱정이 되든 1년을 그냥 가져간 뒤, 다음 연말에 딱 한 번 새 열 종목으로 교체한다. 화자가 만든 것이 아니라 논문으로 검증해 책까지 낸 사람의 주장이며, 화자는 10년째 모니터링하고 있다.</p>
+        <blockquote>"너무 간단해서 이게 다야 싶을 텐데"</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>규칙 안에 '싸게 사서 오르면 판다'가 들어 있다 <time>6:12–6:33</time></h4>
+        <p>1년에 한 번 교체하는 것만으로 많이 오른 종목은 차익 실현이 되고, 많이 빠진 종목은 새로 편입된다. 단순해 보여도 결국 우량한 소외주에 투자하는 전략이라는 설명이다.</p>
+        <blockquote>"다우 지수에 있는 우량주 30개에서 못난이들을 사서 오르면 파는 작업을 1년에 한 번씩 반복한다고 보시면 되겠습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>올해는 그 못난이들이 크게 이겼다 <time>6:43–8:19</time></h4>
+        <p>1년 전 소개한 종목은 버라이즌, 셰브론, 머크, 암젠, P&G, 코카콜라, 나이키, 유나이티드 헬스케어, 홈디포, 존슨앤존슨이다. 화자도 큰 기대를 하지 않았지만 열 개 중 여덟 개가 올랐고, 시장을 앞선 것도 여덟 개였다. 나이키가 무너졌어도 분산 덕에 전체는 이겼다.</p>
+        <blockquote>"열 개에 분산하면 나이키가 반 토막이 났어도 그래도 이렇게 시장을 이기더라."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>하지만 길게 보면 우위는 근소하다 <time>8:21–9:51</time></h4>
+        <p>화자가 매년 비교해 온 결과, 다우를 이긴 승률은 67%이고 작년과 올해는 2년 연속 이겼다. 그러나 차이는 크지 않고, 장기로는 나스닥과 S&P 500이 앞선다. 화자가 평소 라이브에서 다우 이야기를 잘 하지 않는 이유이기도 하다.</p>
+        <table class="stocks">
+          <thead><tr><th>최근 10년</th><th>연 상승률 (화자 제시)</th></tr></thead>
+          <tbody>
+            <tr><td><b>나스닥</b></td><td>18%</td></tr>
+            <tr><td><b>S&P 500</b></td><td>13.8%</td></tr>
+            <tr><td><b>다우의 개</b></td><td>13% (배당 포함)</td></tr>
+            <tr><td><b>다우 지수</b></td><td>12.1%</td></tr>
+          </tbody>
+        </table>
+        <blockquote>"지수 묻어두려면 그냥 나스닥, S&P 500 묻어두시는 게 좋고 이런 전략도 있다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">7</div>
+      <div class="body">
+        <h4>그리고 못난이 명단은 다시 바뀐다 <time>9:57–10:34</time></h4>
+        <p>새 명단으로 화자가 부른 이름은 나이키, 셰브론, 홈디포, 맥도날드, 유나이티드 헬스케어, 머크, P&G, 골드만삭스, IBM이다. 열 종목이라고 했지만 자막에서 확인되는 것은 아홉 개다. 올해 부진했던 맥도날드·골드만삭스·IBM이 새로 들어왔고, 많이 오른 종목은 자연스럽게 빠졌다.</p>
+        <blockquote>"내년에 또 오르는 것 편출. 못난이 편입. 요게 이제 무한 반복되는 전략이라고 보시면 될 것 같아요."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">＋</span> 덧붙인 이야기, 다우의 저주</h2>
+    <p class="sub">올해 6월에 자리를 바꾼 두 회사의 엇갈린 결과 <time>10:41–12:39</time></p>
+    <div class="split">
+      <div class="card"><h4>쫓겨난 버라이즌</h4><p>올해 주가 25.9%, 배당을 합친 토털 리턴 32.7%. 제일 별로라고 여겨지던 종목이 기염을 토했다. 화자도 투자하지는 않았다고 한다.</p></div>
+      <div class="card"><h4>들어온 알파벳</h4><p>상대적으로 부진해 버라이즌과의 격차가 30% 넘게 벌어졌다. 화자는 "다우의 저주를 피하지 못했다"고 표현한다.</p></div>
+    </div>
+    <p>화자는 2024년 엔비디아도 편입 뒤 부진했고, 애플·마이크로소프트·아마존도 그랬다고 말한다. 미국 주식을 오래 하다 보니 반복되는 것이 보여 기록해 오고 있다는 설명이다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">다우 밖에서도 통하는 원칙</p>
+
+    <div class="insight"><h4>① 좋은 규칙은 하기 싫은 일을 대신 시켜 준다</h4><p>오른 것을 팔고 미움받는 것을 사는 일은 머리로는 알아도 손이 나가지 않는다. 날짜와 기준을 미리 정해 두면 그 순간의 기분을 묻지 않아도 된다. 규칙의 가치는 똑똑함보다 지킬 수 있을 만큼 단순한가에 있다.</p></div>
+
+    <div class="insight"><h4>② 역발상은 '망하지 않을 것'의 울타리 안에서만 성립한다</h4><p>싸졌다는 이유만으로 아무거나 사는 것과, 먼저 우량한 후보군을 정해 놓고 그 안에서 소외된 것을 고르는 것은 다르다. 무엇을 살지보다 어디서 고를지를 먼저 정해야 반등을 기다릴 근거가 생긴다.</p></div>
+
+    <div class="insight"><h4>③ 기대가 낮은 묶음은 한두 개가 무너져도 버틴다</h4><p>누가 살아날지 모른다면 맞히려 애쓰는 대신 똑같이 나눠 담는 편이 낫다. 분산의 목적은 실패를 없애는 것이 아니라, 실패 하나가 전체 결과를 정하지 못하게 하는 것이다.</p></div>
+
+    <div class="insight"><h4>④ 가장 좋았던 해의 성적표로 전략을 고르지 않는다</h4><p>1년 성과가 눈부실수록 긴 기간의 평균과 나란히 놓고 봐야 한다. 비교 상대도 중요하다. 한 기준을 이겼다는 말이 다른 대안보다 낫다는 뜻은 아니므로, 내가 실제로 고를 수 있는 선택지와 견준다.</p></div>
+
+    <div class="insight"><h4>⑤ 유행은 돌기 때문에 스타일을 바꾸는 비용이 크다</h4><p>성장주, 배당주, 중소형주가 번갈아 주목받는 시장에서 매번 갈아타면 늘 지나간 것을 사게 되기 쉽다. 자기에게 맞는 방식을 정해 묵묵히 유지하는 것도 하나의 경쟁력이다.</p></div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 앞으로 지켜볼 것</h2>
+    <ul class="watch">
+      <li><b>2027년 연말의 성적</b> — 작년과 올해 2년 연속 시장을 이긴 전략이 3년째에도 이기는지. 화자가 집계한 다우 대비 승률은 67%다.</li>
+      <li><b>새로 들어온 맥도날드·골드만삭스·IBM</b> — 올해 부진했던 세 종목이 못난이 편입 뒤 살아나는지.</li>
+      <li><b>명단에 남은 나이키</b> — 반토막이 난 상태로 다시 포함됐다. 화자는 중국에서 살아날 기미가 안 보이고 턴어라운드를 못 하고 있다고 본다.</li>
+      <li><b>배당주 인기의 지속</b> — 올해 막판까지 좋았던 배당주·가치주 흐름이 이어지는지, 유행이 다시 성장주로 도는지.</li>
+      <li><b>다우에 들어온 알파벳</b> — 편입 뒤 '쉬어 가는' 기간이 내년에도 계속되는지.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span> 언급 종목</h2>
+    <p class="sub">화자가 짚은 회사와 그 이유</p>
+    <table class="stocks">
+      <thead><tr><th>회사</th><th>왜 언급했나</th></tr></thead>
+      <tbody>
+        <tr><td><b>시스코</b></td><td>올해 다우 1등, 73% 상승. 통신 장비 회사인데 하반기에 보안 장비 교체 수혜로 주목받았다고 설명</td></tr>
+        <tr><td><b>암젠</b></td><td>올해 다우 상위권의 대형 제약주. 작년에 소개한 다우의 개 종목</td></tr>
+        <tr><td><b>셰브론</b></td><td>미·이란 전쟁 수혜를 본 에너지 회사. 작년과 새 명단에 모두 포함</td></tr>
+        <tr><td><b>코카콜라</b></td><td>34.6% 상승. 화끈하지 않아도 지나고 나면 쏠쏠한 우량주의 사례이자 작년 다우의 개 종목</td></tr>
+        <tr><td><b>트래블러스</b></td><td>금리 인상기에 좋았던 보험 회사</td></tr>
+        <tr><td><b>머크</b></td><td>올해 좋았던 제약사. 작년과 새 명단에 모두 포함</td></tr>
+        <tr><td><b>비자 · 마스터</b></td><td>올해 상위권. 같은 카드사인 아멕스와 엇갈린 사례로 언급</td></tr>
+        <tr><td><b>애플</b></td><td>혁신이 없다는 말을 들으면서도 올해 주가가 좋았던 빅테크. 과거 다우 편입 뒤 부진했던 사례로도 언급</td></tr>
+        <tr><td><b>존슨앤존슨</b></td><td>올해 다우 상위권의 제약 회사. 작년 다우의 개 종목</td></tr>
+        <tr><td><b>P&G</b></td><td>생필품을 팔아 23% 오른, 무시할 수 없는 사례. 작년과 새 명단에 모두 포함</td></tr>
+        <tr><td><b>나이키</b></td><td>올해 반토막. 몰빵하면 안 된다는 교훈의 근거이며, 작년과 새 명단에 모두 포함</td></tr>
+        <tr><td><b>세일즈포스</b></td><td>올해 다우 하위권. 소프트웨어 피해주가 됐다고 설명</td></tr>
+        <tr><td><b>보잉</b></td><td>올해 힘을 못 쓴 하위권 종목</td></tr>
+        <tr><td><b>엔비디아</b></td><td>다우 하위 10위권에 든 것이 충격적이라고 평가. 2024년 다우의 저주에 걸린 사례로도 언급</td></tr>
+        <tr><td><b>알파벳</b></td><td>올해 6월 다우에 편입된 뒤 상대적으로 부진해, 다우의 저주를 맞은 사례로 소개</td></tr>
+        <tr><td><b>마이크로소프트</b></td><td>올해 다우 하위권의 빅테크. 과거 다우의 저주 사례로도 언급</td></tr>
+        <tr><td><b>아멕스</b></td><td>비자·마스터와 달리 하위권. 개별주 고르기가 어렵다는 근거</td></tr>
+        <tr><td><b>골드만삭스</b></td><td>올해 부진해 연말에 하위권으로 밀렸고, 새 명단에 편입</td></tr>
+        <tr><td><b>맥도날드</b></td><td>코카콜라와 달리 부진했던 종목. 새 명단에 편입</td></tr>
+        <tr><td><b>IBM</b></td><td>올해 하락해 새 명단에 편입</td></tr>
+        <tr><td><b>버라이즌</b></td><td>아무도 기대하지 않던 못난이가 토털 리턴 32.7%를 낸 대표 사례. 올해 6월 다우에서 편출</td></tr>
+        <tr><td><b>유나이티드 헬스케어</b></td><td>의료보험 회사. 작년과 새 명단에 모두 포함</td></tr>
+        <tr><td><b>홈디포</b></td><td>건자재·인테리어 회사. 작년과 새 명단에 모두 포함</td></tr>
+        <tr><td><b>아마존</b></td><td>과거 다우 편입 뒤 부진했던 사례로 언급</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리. 타임스탬프는 자동자막 지연을 보정한 값입니다 (미측정 기본값 2.2초 보정). 알파벳의 다우 편입 시점은 자막에 "2016년 6월"과 "올해 6월"이 함께 나와, 반복해서 말한 "올해 6월"로 적었습니다. 새 다우의 개 명단은 자막에서 아홉 종목만 확인됩니다. 화자는 이 전략을 추천하는 것이 아니라 소개하는 것이라고 밝혔습니다. 영상 끝의 유료 특강 안내는 제외했습니다. 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
