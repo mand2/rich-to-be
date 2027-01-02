@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4개의 통장과 ETF로 단단한 투자 만들기 — 스터디 노트</title>
+<style>
+:root {
+  --accent: #1d4ed8;
+  --ink: #16181d;
+  --muted: #6b7280;
+  --line: #e5e3de;
+  --wash: #f7f6f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+.note {
+  max-width: 720px; margin: 0 auto; padding: 32px 28px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink); font-size: 15px; line-height: 1.72;
+  word-break: keep-all;
+}
+
+header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 26px; }
+.label { font-size: 11px; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+h1 { font-size: 27px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.meta a { color: var(--muted); }
+
+.conclusion {
+  border-left: 3px solid var(--accent); background: var(--wash);
+  padding: 16px 18px; margin-bottom: 34px; font-size: 15.5px;
+}
+.tag {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: var(--accent); margin-bottom: 6px;
+}
+
+section { margin-bottom: 34px; }
+h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+.num {
+  display: inline-block; min-width: 26px; height: 22px; margin-right: 8px;
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 22px; border-radius: 3px;
+}
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card { border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; }
+
+.term { border-top: 1px solid var(--line); padding: 13px 0; }
+.term h4 { margin: 0 0 5px; font-size: 15px; }
+.term h4 em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.term p { margin: 0; }
+.aside {
+  margin-top: 7px !important; background: var(--wash); padding: 8px 11px;
+  border-radius: 4px; font-size: 13.5px; color: #3f4450;
+}
+.aside b { color: var(--accent); font-weight: 700; }
+
+.step { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); }
+.marker {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.step .body { flex: 1; }
+.step h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.step p { margin: 0; }
+blockquote {
+  margin: 9px 0 0; padding-left: 12px; border-left: 2px solid var(--line);
+  color: #3f4450; font-size: 14px;
+}
+
+.insight { padding: 12px 0; border-top: 1px solid var(--line); }
+.insight h4 { margin: 0 0 4px; font-size: 15px; }
+.insight p { margin: 0; font-size: 14.5px; }
+
+.watch { margin: 0; padding-left: 18px; }
+.watch li { margin-bottom: 9px; }
+
+.facts { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 18px; }
+.facts th, .facts td { border-top: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; }
+.facts thead th { background: var(--wash); font-size: 12px; color: var(--muted); font-weight: 600; }
+.facts td:first-child { white-space: nowrap; }
+
+footer {
+  margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--muted);
+}
+
+@page { size: A4; margin: 14mm; }
+.card, .term, .step, .insight, .conclusion, blockquote, .facts tr { break-inside: avoid; page-break-inside: avoid; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+@media (max-width: 560px) { .split { grid-template-columns: 1fr; } }
+@media print {
+  .note { max-width: none; padding: 0; font-size: 10.5pt; }
+  section { margin-bottom: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+
+  <header>
+    <div class="label">STUDY NOTE · ETF · 계좌 활용 · 강의 모집 안내</div>
+    <h1>4개의 통장과 ETF로 단단한 투자 만들기 — 곰희스쿨 18기 안내</h1>
+    <div class="meta">박곰희TV · 2027.1.1 · 7분 51초 · <a href="https://www.youtube.com/watch?v=DMG1b31jQXc">원본 영상</a></div>
+  </header>
+
+  <div class="conclusion">
+    <span class="tag">한 줄 결론</span>
+    개별 자산을 깊이 몰라도 위탁 계좌·ISA·연금저축·IRP 네 통장에 ETF를 나눠 담으면 누구나 안정적인 포트폴리오를 만들 수 있다. 그 과정을 한 달간 함께 해 보는 유료 강의의 모집 영상이며, 화자는 유튜브에 없는 비법은 없고 영상과 책을 꾸준히 본 사람은 수강료를 아껴 투자하는 편이 나을 수도 있다고 말한다.
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> 먼저, 이 영상의 성격</h2>
+    <p class="sub">영상의 출발점 — 투자 해설이 아니라 강의 모집 안내다 <time>0:13–0:49</time></p>
+    <p>화자가 정기적으로 여는 '곰희스쿨'의 18기 ETF 클래스를 알리는 짧은 영상이다. 네 개의 통장을 어떻게 나눠 쓰고 그 안에 ETF를 어떻게 담는지를 다루며, 유튜브에서 주로 다뤄 온 내용의 총정리라고 소개한다. 통장별 구체적인 상품이나 비중은 나오지 않으므로, 이 노트는 <b>커리큘럼에 드러난 순서와 구조</b>를 중심으로 정리했다.</p>
+    <p>화자는 수강이 맞는 사람과 맞지 않는 사람을 직접 나눈다 <time>6:26–6:49</time>.</p>
+    <div class="split">
+      <div class="card"><h4>과정이 맞는 사람</h4><p>영상이 너무 많아서 무엇부터 봐야 할지 모르겠는 사람.</p></div>
+      <div class="card"><h4>스스로 하는 게 나을 수 있는 사람</h4><p>올라오는 영상을 꾸준히 챙겨 보고 책도 여러 번 읽은 사람. 수강료를 아껴 더 투자하는 것이 낫다고 말한다.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> 용어 사전</h2>
+    <p class="sub">영상은 용어를 따로 풀이하지 않는다 — 커리큘럼 안에서 맡은 역할로 정리</p>
+
+    <div class="term">
+      <h4>네 개의 통장</h4>
+      <p>위탁 계좌, ISA, 연금저축, IRP. 화자가 유튜브에서 계속 말해 온 틀이다.</p>
+      <p class="aside"><b>포인트</b> — 핵심 질문은 둘이다. 네 통장을 어떻게 나눠 쓰는가, 그 안에 ETF를 어떻게 담는가.</p>
+    </div>
+
+    <div class="term">
+      <h4>ETF</h4>
+      <p>네 통장을 채우는 공통 재료. 국내외 주식과 채권을 모두 ETF로 담는 법을 배운다.</p>
+      <p class="aside"><b>포인트</b> — 화자가 ETF를 쓰는 이유는 개별 자산을 깊이 모르더라도 쉽고 안정적인 포트폴리오를 만들 수 있어서다.</p>
+    </div>
+
+    <div class="term">
+      <h4>ISA</h4>
+      <p>2주 차 배당 투자의 무대. 여기에 담을 '나의 배당 ETF 포트폴리오'를 완성한다.</p>
+      <p class="aside"><b>포인트</b> — 그 전에 자산과 소비재를 구분하고 채권, 리츠, 고배당주, 커버드콜을 배운다.</p>
+    </div>
+
+    <div class="term">
+      <h4>연금저축 · IRP</h4>
+      <p>3주 차에 함께 다루는 두 연금 계좌. '나만의 연금 ETF 포트폴리오'를 짠다.</p>
+      <p class="aside"><b>포인트</b> — 자산 배분과 리밸런싱, 금과 달러가 이 주에 묶여 있다.</p>
+    </div>
+
+    <div class="term">
+      <h4>위탁 계좌</h4>
+      <p>4주 차, 마지막에 채우는 통장. 국내외 주식과 채권을 ETF로 담는다.</p>
+    </div>
+
+    <div class="term">
+      <h4>CMA</h4>
+      <p>네 통장에는 들지 않지만, 1주 차에 계좌 전체를 열 때 함께 준비하는 계좌.</p>
+    </div>
+
+    <div class="term">
+      <h4>관리 시트</h4>
+      <p>포트폴리오를 혼자서 계속 관리하기 위한 도구. 1주 차에 준비하고, 이번 기수에 맞춰 새로 만들었다고 한다.</p>
+      <p class="aside"><b>포인트</b> — 수업이 끝난 뒤를 위한 장치다. 사용법도 하나하나 알려 준다고 말한다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> 단계별 절차</h2>
+    <p class="sub">통장을 매주 하나씩 채워 가는 4주, 그리고 그 이후</p>
+
+    <div class="step">
+      <div class="marker">1</div>
+      <div class="body">
+        <h4>사기 전에 바탕부터 깐다 <time>0:56–1:05</time></h4>
+        <p>첫째 주는 투자 마인드, 투자란 무엇인지, ETF란 무엇인지에서 시작한다. 이어 CMA를 포함한 계좌 전체를 열고 관리 시트를 준비한다. 담을 그릇과 기록할 곳이 먼저 있어야 다음 주부터 채울 수 있다.</p>
+        <blockquote>"통장을 하나씩 직접 채워 가는 방식으로 진행이 됩니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">2</div>
+      <div class="body">
+        <h4>ISA를 배당 ETF로 채운다 <time>1:05–1:16</time></h4>
+        <p>그릇이 준비되면 배당 투자부터 시작한다. 자산과 소비재를 구분한 다음 채권, 리츠, 고배당주, 커버드콜을 배우고, ISA에 담을 배당 포트폴리오를 완성한다.</p>
+        <blockquote>"ISA 계좌에서 담을 나의 배당 ETF 포트폴리오를 완성합니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">3</div>
+      <div class="body">
+        <h4>연금저축과 IRP에서 배분을 배운다 <time>1:16–1:24</time></h4>
+        <p>셋째 주는 자산 배분과 리밸런싱으로 넘어간다. 금과 달러까지 재료를 넓혀 연금 포트폴리오를 짠다.</p>
+        <blockquote>"나만의 연금 ETF 포트폴리오를 짜 봅니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">4</div>
+      <div class="body">
+        <h4>위탁 계좌로 네 통장을 완성한다 <time>1:24–1:37</time></h4>
+        <p>마지막 주에는 국내외 주식과 채권을 ETF로 담는 법을 배운다. 여기서 화자는 전 과정을 관통하는 전제를 밝힌다. 개별 자산을 깊이 몰라도 ETF로 충분히 만들 수 있다는 것이다.</p>
+        <blockquote>"ETF를 활용하면 누구나 쉽고 안정적인 포트폴리오를 만들 수 있습니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">5</div>
+      <div class="body">
+        <h4>끝난 뒤 혼자 이어 간다 <time>1:39–2:03</time></h4>
+        <p>네 통장을 채우는 것이 끝이 아니다. 화자는 과정이 끝나도 스스로 계속할 수 있게 구성했다며, 포트폴리오는 한 번 만들면 평생 쓸 수 있다고 말한다. 관리 시트와 교재도 그 용도로 준비했다.</p>
+        <blockquote>"시장이 흔들려도 꾸준히 이어갈 수 있는 단단한 투자를 만드는 것, 그것이 이번 수업의 목표입니다."</blockquote>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="marker">6</div>
+      <div class="body">
+        <h4>그래서 비법은 없다 <time>6:49–7:07</time></h4>
+        <p>목표가 꾸준히 이어 가는 것이므로 수업이 주는 것도 새로운 정보가 아니다. 그동안 말해 온 것을 정리해 현실로 옮기고 실전에 쓰게 하는 것이 주목적이라고 못 박는다.</p>
+        <blockquote>"유튜브에서 얘기해 주지 않는 비결이나 비법 같은 것들이 있지 않을까라고 생각을 하셨다면 그런 건 없습니다."</blockquote>
+      </div>
+    </div>
+
+    <table class="facts">
+      <thead><tr><th>모집 정보</th><th>영상에서 안내한 내용</th></tr></thead>
+      <tbody>
+        <tr><td><b>모집 기간</b></td><td>1월 1일 ~ 1월 8일 금요일. 오프라인은 선착순 마감</td></tr>
+        <tr><td><b>오프라인</b></td><td>1월 9·16·23·30일 토요일 오전 10시 ~ 오후 4시, 강남역 인근</td></tr>
+        <tr><td><b>온라인</b></td><td>현장 강의 녹화본을 1월 11·18·25일, 2월 1일 월요일 오전 10시에 공개. 결제일로부터 6주간 무제한 시청</td></tr>
+        <tr><td><b>과제</b></td><td>매주 책·영상·행동·실전 네 종류</td></tr>
+        <tr><td><b>조 활동</b></td><td>7~8명이 한 조, 참여는 선택. 신청할 때 참여 여부를 고른다</td></tr>
+        <tr><td><b>제공물</b></td><td>200페이지가 넘는 분량의 교재와 굿즈. 온라인 수강생에게는 수업 전에 택배로 발송</td></tr>
+        <tr><td><b>수강료</b></td><td>영상에서 금액을 말하지 않는다</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> 인사이트</h2>
+    <p class="sub">강의를 듣지 않아도 가져갈 수 있는 원칙</p>
+
+    <div class="insight">
+      <h4>① 무엇을 살지보다 어디에 담을지를 먼저 정한다</h4>
+      <p>이 커리큘럼은 상품이 아니라 통장을 기준으로 나뉜다. 그릇마다 역할을 정해 두면 그 안에 넣을 것의 범위도 좁아진다. 선택지가 너무 많아 막막할 때는 후보를 더 비교하기보다 칸부터 나누는 편이 빠르다.</p>
+    </div>
+    <div class="insight">
+      <h4>② 아는 것과 하는 것 사이에는 별도의 공정이 있다</h4>
+      <p>새로운 사실이 없는데도 수업이 성립하는 것은, 흩어진 지식을 순서대로 놓고 실제로 해 보는 일이 따로 필요하기 때문이다. 배워도 달라지지 않는다면 정보가 부족한지, 순서와 마감이 부족한지부터 가려 볼 일이다.</p>
+    </div>
+    <div class="insight">
+      <h4>③ 좋은 시스템은 만든 사람이 빠져도 돌아간다</h4>
+      <p>관리 시트와 교재는 수업 중이 아니라 수업 뒤를 위해 준비됐다. 무언가를 배우거나 가르칠 때 결과물의 기준은 '끝났을 때 이해했는가'보다 '도움 없이도 계속할 수 있는가'에 두는 것이 낫다.</p>
+    </div>
+    <div class="insight">
+      <h4>④ 돈을 내기 전에 '나는 이미 가진 것 아닌가'를 묻는다</h4>
+      <p>같은 내용도 정리가 안 된 사람에게는 값이 있고, 이미 소화한 사람에게는 중복이다. 강의든 도구든 상품의 좋고 나쁨보다 내가 지금 어느 단계에 있는지가 살지 말지를 가른다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span> 직접 해볼 것 · 확인할 것</h2>
+    <p class="sub">커리큘럼과 안내 사항에서</p>
+    <ul class="watch">
+      <li><b>네 통장 점검표 만들기</b> — 위탁 계좌, ISA, 연금저축, IRP 중 무엇이 열려 있고 각각 무엇이 담겨 있는지 한 장에 적는다. <time>0:33–0:42</time></li>
+      <li><b>영상 순서대로 빈칸 찾기</b> — 계좌 개설과 시트 준비 → ISA 배당 → 연금 자산 배분 → 위탁 계좌 가운데 어디서 멈춰 있는지 확인한다. <time>0:56–1:30</time></li>
+      <li><b>카드 내역 뽑아 나눠 보기</b> — 과제의 예로 나온 활동이라 수강하지 않아도 바로 해 볼 수 있다. <time>3:25–3:28</time></li>
+      <li><b>1월 8일 금요일 모집 마감</b> — 신청한다면 그 전에 영상에 나오지 않은 수강료를 확인하고, 내가 과정이 맞는 쪽인지 따져 본다. <time>7:10–7:13</time></li>
+      <li><b>사칭 링크 주의</b> — 신청 링크는 영상 아래 더보기 영역과 고정 댓글에 있는 것뿐이다. 다른 링크는 사칭일 수 있으니 피하라고 당부한다. <time>7:13–7:24</time></li>
+    </ul>
+  </section>
+
+  <footer>유튜브 자동 생성 자막 전문을 바탕으로 정리 (타임스탬프는 미측정 기본값 2.2초 보정). 원본은 채널 운영자가 자신의 유료 강의를 알리는 모집 영상이며, 이 노트는 수강 권유가 아닙니다. 발언자의 견해이며 투자 판단의 근거가 아닌 학습 자료입니다.</footer>
+</div>
+</body>
+</html>
